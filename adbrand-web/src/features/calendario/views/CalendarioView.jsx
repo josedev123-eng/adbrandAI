@@ -3,6 +3,7 @@
 // HU 34: al programar se elige uno de los anuncios aprobados.
 // HU 36: las publicaciones programadas se arrastran a otro día.
 // HU 35: los días que dura cada campaña se pintan con su color y el primero lleva su nombre.
+import AnunciosAutomaticos from './AnunciosAutomaticos'
 import MesContenido from './MesContenido'
 import Aviso from '../../../shared/components/Aviso'
 import { useState } from 'react'
@@ -36,7 +37,7 @@ function etiquetaAnuncio(anuncio) {
 }
 
 function campanaVacia() {
-  return { nombre: '', color: '#4F46E5', tipo: 'CAMPANA', fechaInicio: hoyIso(), fechaFin: hoyIso() }
+  return { nombre: '', color: '#4F46E5', tipo: 'CAMPANA', fechaInicio: hoyIso(), fechaFin: hoyIso(), anuncioAuto: false }
 }
 
 export default function CalendarioView({ alCrearAnuncio }) {
@@ -153,6 +154,8 @@ export default function CalendarioView({ alCrearAnuncio }) {
       </header>
 
       <MesContenido alCrearAnuncio={alCrearAnuncio} />
+
+      <AnunciosAutomaticos />
 
       <section className="tarjeta calendario">
         <div className="calendario-barra">
@@ -424,6 +427,17 @@ export default function CalendarioView({ alCrearAnuncio }) {
           </span>
           {erroresCampana.color && <small className="campo-error">{erroresCampana.color}</small>}
         </label>
+
+        {/* Anuncios automáticos: la casilla viene desmarcada hasta que el dueño la marque. */}
+        <label className="anuncio-auto-casilla">
+          <input
+            type="checkbox"
+            checked={Boolean(nuevaCampana.anuncioAuto)}
+            onChange={(evento) => cambiarCampoCampana('anuncioAuto', evento.target.checked)}
+          />
+          <span>Crear anuncio sugerido para esta fecha</span>
+        </label>
+        {nuevaCampana.anuncioAuto && <p className="aviso-tokens">⚠ Esto gastará tokens de tu plan.</p>}
 
         {erroresCampana.general && <p className="aviso aviso-error">{erroresCampana.general}</p>}
         <Aviso mensaje={avisoCampana} como="p" />

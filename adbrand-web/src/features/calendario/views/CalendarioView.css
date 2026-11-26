@@ -207,3 +207,21 @@
     font-size: 0.62rem;
   }
 }
+
+/* Anuncios automáticos (festivos y eventos propios). */
+.anuncios-auto { display: flex; flex-direction: column; gap: 10px; }
+.anuncios-auto-cabecera { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.anuncios-auto-cabecera h2 { margin: 0; }
+.anuncios-auto-cabecera p { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+.interruptor { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.interruptor input { width: 40px; height: 22px; accent-color: var(--primary); cursor: pointer; }
+/* Aviso de gasto de tokens: amarillo y en letra pequeña. */
+.aviso-tokens { margin: 0; padding: 6px 10px; border-radius: 8px; background: #fef3c7; color: #92400e; font-size: 0.78rem; }
+.anuncios-auto-festivos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; }
+.anuncios-auto-festivos label { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+.anuncios-auto-festivos small { margin-left: auto; color: var(--muted); }
+.anuncios-auto-listos h3 { margin: 0 0 4px; font-size: 0.95rem; }
+.anuncios-auto-listos ul { margin: 0; padding-left: 4px; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.anuncios-auto-listos small { color: var(--muted); }
+.anuncios-auto-simular { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; padding-top: 6px; border-top: 1px dashed var(--line); }
+.anuncio-auto-casilla { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer; }
