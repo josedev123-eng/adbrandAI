@@ -44,7 +44,8 @@ export function regenerarAnuncio(id) {
 // Devuelve { generacionId, oferta, redSocial, opciones: [{ id, numero, estilo, texto, imagen, proveedorImagen,
 // imagenSimulada, textoSimulado, elegida }] }. "imagen" ya viene lista para <img src>.
 export function generarOpciones(datos) {
-  return apiRequest('/contenido/anuncios/opciones', { method: 'POST', body: datos, tiempoMaximo: TIEMPO_IA })
+  // Las 4 opciones (texto para 3 redes + 4 imágenes) pueden tardar más que otras llamadas a la IA: hasta 5 minutos.
+  return apiRequest('/contenido/anuncios/opciones', { method: 'POST', body: datos, tiempoMaximo: 300_000 })
 }
 
 // Guarda la opción elegida como anuncio (pasa por el filtro). Devuelve { anuncio, opcion }.
@@ -82,15 +83,31 @@ export function disponibilidadVideoIa() {
 
 // Devuelve { id, estado: 'CREANDO' | 'LISTO' | 'FALLIDO', progreso, error, usados, limite }.
 export function iniciarVideoIa(anuncioId) {
-  return apiRequest(`/contenido/anuncios/${anuncioId}/video-ia`, { method: 'POST' })
+  return apiRequest(`/contenido/anuncios/${anuncioId}/video-ia`, { method: 'POST', tiempoMaximo: TIEMPO_IA })
+}
+
+// El último video con IA de este anuncio (null si nunca se pidió): para verlo otra vez sin gastar otro.
+export function ultimoVideoIa(anuncioId) {
+  return apiRequest(`/contenido/anuncios/${anuncioId}/video-ia`)
 }
 
 export function consultarVideoIa(videoId) {
-  return apiRequest(`/contenido/video-ia/${videoId}`)
+  // Cuando el video termina, esta consulta lo descarga de la IA y le pone el titular y la marca: puede pasar de 30 s.
+  return apiRequest(`/contenido/video-ia/${videoId}`, { tiempoMaximo: TIEMPO_IA })
+}
+
+// Editar el video sin gastar: titular, texto, con o sin logo y eslogan, y el texto arriba o abajo.
+export function editarVideoIa(videoId, { titular, texto, conLogo, conEslogan, posicion }) {
+  return apiRequest(`/contenido/video-ia/${videoId}/edicion`, {
+    method: 'PUT',
+    body: { titular, texto, conLogo, conEslogan, posicion },
+    // Rehacer el MP4 cuadro por cuadro puede tardar 1 a 3 minutos.
+    tiempoMaximo: 300_000,
+  })
 }
 
 export function descargarVideoIa(videoId) {
-  return apiDescargar(`/contenido/video-ia/${videoId}/archivo`)
+  return apiDescargar(`/contenido/video-ia/${videoId}/archivo`, { tiempoMaximo: TIEMPO_IA })
 }
 
 // HU 61: la imagen final del anuncio (JPG) con el logo, los colores y el eslogan del kit.

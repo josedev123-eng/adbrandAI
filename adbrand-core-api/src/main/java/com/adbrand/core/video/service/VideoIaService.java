@@ -44,9 +44,18 @@ public class VideoIaService {
                                  BigDecimal costoEstimado) {
     }
 
+    // titular, texto, conLogo, conEslogan, posicion y editable: para "Editar texto del video" (V84 y V85).
     public record EstadoVideo(Long id, String estado, Integer progreso, String error, BigDecimal costo, long usados,
-                              int limite) {
+                              int limite, String titular, String texto, boolean conLogo, boolean conEslogan,
+                              String posicion, boolean editable) {
     }
+
+    // Lo que el dueño cambia al editar el video. posicion: ARRIBA o ABAJO.
+    public record Edicion(String titular, String texto, boolean conLogo, boolean conEslogan, String posicion) {
+    }
+
+    public static final int MAX_TITULAR = 150;
+    public static final int MAX_TEXTO = 200;
 
     private final VideoIaRepository videos;
     private final ClienteVideoOpenRouter openRouter;
@@ -139,7 +148,7 @@ public class VideoIaService {
             if (trabajo.completado()) {
                 byte[] crudo = openRouter.descargar(video.getTrabajoId());
                 Guion guion = plantilla.guionDe(usuarioId, video.getContenidoId());
-                video.listo(ComposicionVideoIa.componer(crudo, guion), trabajo.costo());
+                video.listo(ComposicionVideoIa.componer(crudo, guion), trabajo.costo(), crudo, guion.frase());
                 consumos.save(ConsumoImagen.video(usuarioId, "openrouter", false, trabajo.costo()));
             } else if (trabajo.terminado()) {
                 log.warn("El video con IA {} no salió: {}", videoId, trabajo.error());
@@ -153,6 +162,59 @@ public class VideoIaService {
             videos.save(video);
         }
         return respuesta(video, usadosDelMes(usuarioId));
+    }
+
+    // Editar el video sin gastar: se vuelve a dibujar el titular, el texto, el logo y el eslogan (arriba o abajo)
+    // sobre la animación original de la IA. No se pide otro video ni cuenta para los 3 del mes.
+    @Transactional
+    public EstadoVideo editar(Long usuarioId, Long videoId, Edicion edicion) {
+        VideoIa video = buscar(usuarioId, videoId);
+        if (video.getEstado() != VideoIa.Estado.LISTO) {
+            throw new SolicitudInvalidaException("VIDEO_NO_LISTO", "Espera a que el video esté listo para editarlo.");
+        }
+        String titular = limpiar(edicion.titular());
+        String texto = limpiar(edicion.texto());
+        if (titular.length() > MAX_TITULAR) {
+            throw new SolicitudInvalidaException("TITULAR_LARGO",
+                    "El titular del video puede tener hasta " + MAX_TITULAR + " caracteres.");
+        }
+        if (texto.length() > MAX_TEXTO) {
+            throw new SolicitudInvalidaException("TEXTO_LARGO",
+                    "El texto del video puede tener hasta " + MAX_TEXTO + " caracteres.");
+        }
+        String posicion = "ARRIBA".equalsIgnoreCase(edicion.posicion()) ? "ARRIBA" : "ABAJO";
+        byte[] original = video.getVideoOriginal();
+        if (original == null && video.getTrabajoId() != null && !imagenes.mock()) {
+            // Videos hechos antes de V84: se vuelve a bajar la animación de la IA (bajarla no se cobra de nuevo).
+            try {
+                original = openRouter.descargar(video.getTrabajoId());
+                video.setVideoOriginal(original);
+            } catch (RuntimeException ex) {
+                log.warn("No se pudo recuperar la animación original del video {}: {}", videoId, ex.getMessage());
+            }
+        }
+        if (original == null) {
+            throw new SolicitudInvalidaException("VIDEO_NO_EDITABLE",
+                    "Este video ya no se puede editar. Los próximos videos con IA sí se podrán editar.");
+        }
+        Guion guion = plantilla.guionDe(usuarioId, video.getContenidoId());
+        var diseno = new ComposicionVideoIa.Diseno(titular, texto, edicion.conLogo(), edicion.conEslogan(),
+                "ARRIBA".equals(posicion));
+        video.editado(ComposicionVideoIa.componer(original, guion, diseno), titular, texto.isEmpty() ? null : texto,
+                edicion.conLogo(), edicion.conEslogan(), posicion);
+        return respuesta(videos.save(video), usadosDelMes(usuarioId));
+    }
+
+    private static String limpiar(String texto) {
+        return texto == null ? "" : texto.trim().replaceAll("\\s+", " ");
+    }
+
+    // El último video del anuncio (o vacío si nunca se pidió): así la web lo muestra al volver, sin crear otro.
+    @Transactional(readOnly = true)
+    public java.util.Optional<EstadoVideo> ultimoDelAnuncio(Long usuarioId, Long contenidoId) {
+        return videos.findFirstByUsuarioIdAndContenidoIdAndEstadoNotOrderByIdDesc(usuarioId, contenidoId,
+                        VideoIa.Estado.FALLIDO)
+                .map(video -> respuesta(video, usadosDelMes(usuarioId)));
     }
 
     @Transactional(readOnly = true)
@@ -195,7 +257,10 @@ public class VideoIaService {
     }
 
     private EstadoVideo respuesta(VideoIa video, long usados) {
+        boolean editable = video.getEstado() == VideoIa.Estado.LISTO
+                && (video.getVideoOriginal() != null || video.getTrabajoId() != null);
         return new EstadoVideo(video.getId(), video.getEstado().name(), video.getProgreso(), video.getError(),
-                video.getCosto(), usados, config.limiteMes());
+                video.getCosto(), usados, config.limiteMes(), video.getTitular(), video.getTexto(), video.isConLogo(),
+                video.isConEslogan(), video.getPosicion(), editable);
     }
 }

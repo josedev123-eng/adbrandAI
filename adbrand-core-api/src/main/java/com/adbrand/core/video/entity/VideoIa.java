@@ -53,6 +53,27 @@ public class VideoIa {
     @Column(columnDefinition = "BYTEA")
     private byte[] video;
 
+    // V84: la animación de la IA tal cual llegó (sin titular ni marca), para poder editar el video gratis.
+    @Basic(fetch = FetchType.LAZY)
+    @Column(name = "video_original", columnDefinition = "BYTEA")
+    private byte[] videoOriginal;
+
+    // V84/V85: cómo va el texto encima del video: titular, texto de apoyo, logo, eslogan y si va arriba o abajo.
+    @Column(length = 150)
+    private String titular;
+
+    @Column(length = 200)
+    private String texto;
+
+    @Column(name = "con_logo", nullable = false)
+    private boolean conLogo = true;
+
+    @Column(name = "con_eslogan", nullable = false)
+    private boolean conEslogan = true;
+
+    @Column(nullable = false, length = 10)
+    private String posicion = "ABAJO";
+
     @Column(name = "fecha_creacion", nullable = false, updatable = false)
     private LocalDateTime fechaCreacion;
 
@@ -83,6 +104,24 @@ public class VideoIa {
         fechaFin = LocalDateTime.now();
     }
 
+    // Guarda también la animación original de la IA y el titular que se le puso.
+    public void listo(byte[] mp4, BigDecimal costoFinal, byte[] original, String titularPuesto) {
+        listo(mp4, costoFinal);
+        videoOriginal = original;
+        titular = titularPuesto;
+    }
+
+    // El mismo video con otro texto, logo, eslogan o posición (no se vuelve a pedir a la IA).
+    public void editado(byte[] mp4, String nuevoTitular, String nuevoTexto, boolean nuevoConLogo,
+                        boolean nuevoConEslogan, String nuevaPosicion) {
+        video = mp4;
+        titular = nuevoTitular;
+        texto = nuevoTexto;
+        conLogo = nuevoConLogo;
+        conEslogan = nuevoConEslogan;
+        posicion = nuevaPosicion;
+    }
+
     public void fallido(String motivo, BigDecimal costoFinal) {
         estado = Estado.FALLIDO;
         error = motivo == null ? "No se pudo crear el video." : motivo.substring(0, Math.min(300, motivo.length()));
@@ -102,6 +141,13 @@ public class VideoIa {
     public BigDecimal getCosto() { return costo; }
     public String getError() { return error; }
     public byte[] getVideo() { return video; }
+    public byte[] getVideoOriginal() { return videoOriginal; }
+    public void setVideoOriginal(byte[] videoOriginal) { this.videoOriginal = videoOriginal; }
+    public String getTitular() { return titular; }
+    public String getTexto() { return texto; }
+    public boolean isConLogo() { return conLogo; }
+    public boolean isConEslogan() { return conEslogan; }
+    public String getPosicion() { return posicion; }
     public LocalDateTime getFechaCreacion() { return fechaCreacion; }
     public LocalDateTime getFechaFin() { return fechaFin; }
 }

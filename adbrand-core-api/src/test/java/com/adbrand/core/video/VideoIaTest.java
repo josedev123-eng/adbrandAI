@@ -163,6 +163,49 @@ class VideoIaTest {
     }
 
     @Test
+    void editarElVideoVuelveADibujarElTitularSobreLaAnimacionOriginalSinPedirOtro() {
+        conPlan(LimiteConsumoIa.PLAN, "Premium");
+        byte[] animacion = VideoAnuncioService.codificar(guion());
+        VideoIa guardado = VideoIa.nuevo(7L, 9L, "google/veo-3.1-lite");
+        guardado.setTrabajoId("trabajo-1");
+        guardado.listo(new byte[] {1, 2, 3}, new BigDecimal("0.24"), animacion, "Recargue su jornada con estilo");
+        when(videos.findByIdAndUsuarioId(1L, 7L)).thenReturn(Optional.of(guardado));
+
+        var editado = servicio(false).editar(7L, 1L,
+                new VideoIaService.Edicion("  2x1   solo hoy ", "Válido hasta el domingo", false, false, "ARRIBA"));
+
+        assertThat(editado.titular()).isEqualTo("2x1 solo hoy");
+        assertThat(editado.texto()).isEqualTo("Válido hasta el domingo");
+        assertThat(editado.conLogo()).isFalse();
+        assertThat(editado.conEslogan()).isFalse();
+        assertThat(editado.posicion()).isEqualTo("ARRIBA");
+        assertThat(editado.editable()).isTrue();
+        assertThat(guardado.getVideo()).isNotEqualTo(new byte[] {1, 2, 3});
+        assertThat(new String(Arrays.copyOfRange(guardado.getVideo(), 4, 8), StandardCharsets.US_ASCII)).isEqualTo("ftyp");
+        verify(openRouter, never()).crear(anyString(), anyString());
+        verify(openRouter, never()).descargar(anyString());
+        assertThatThrownBy(() -> servicio(false).editar(7L, 1L, new VideoIaService.Edicion("x".repeat(151), null, true, true, "ABAJO")))
+                .isInstanceOf(SolicitudInvalidaException.class).hasMessageContaining("150");
+        assertThatThrownBy(() -> servicio(false).editar(7L, 1L, new VideoIaService.Edicion("Hola", "x".repeat(201), true, true, "ABAJO")))
+                .isInstanceOf(SolicitudInvalidaException.class).hasMessageContaining("200");
+    }
+
+    @Test
+    void unVideoViejoSinAnimacionGuardadaLaVuelveABajarParaEditarlo() {
+        byte[] animacion = VideoAnuncioService.codificar(guion());
+        VideoIa viejo = VideoIa.nuevo(7L, 9L, "google/veo-3.1-lite");
+        viejo.setTrabajoId("trabajo-1");
+        viejo.listo(new byte[] {1, 2, 3}, new BigDecimal("0.24"));
+        when(videos.findByIdAndUsuarioId(1L, 7L)).thenReturn(Optional.of(viejo));
+        when(openRouter.descargar("trabajo-1")).thenReturn(animacion);
+
+        servicio(false).editar(7L, 1L, new VideoIaService.Edicion("Nuevo titular", null, true, true, "ABAJO"));
+
+        assertThat(viejo.getVideoOriginal()).isEqualTo(animacion);
+        verify(openRouter, never()).crear(anyString(), anyString());
+    }
+
+    @Test
     void alVideoDeLaIaLePoneElTitularYElCierreDeMarca() {
         byte[] deLaIa = VideoAnuncioService.codificar(guion());
 

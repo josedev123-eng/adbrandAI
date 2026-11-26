@@ -1,9 +1,23 @@
 // View HU 66: botón "Video con IA" del plan Premium. Con otro plan sale con candado y lleva a Planes.
 import { useVideoConIa } from '../viewmodels/useVideoConIa'
 import IconoCandado, { IncluidoEnPlan } from '../../../shared/components/IconoCandado'
+import EditarVideoIa from './EditarVideoIa'
 
 export default function VideoConIa({ anuncioId, irAPlanes }) {
-  const { disponibilidad, video, creando, error, crear } = useVideoConIa(anuncioId)
+  const {
+    disponibilidad,
+    video,
+    urlVideo,
+    creando,
+    error,
+    crear,
+    descargar,
+    editando,
+    aplicando,
+    abrirEdicion,
+    cerrarEdicion,
+    aplicarEdicion,
+  } = useVideoConIa(anuncioId)
   if (!disponibilidad) return null
 
   const quedan = Math.max(0, disponibilidad.limite - disponibilidad.usados)
@@ -41,7 +55,23 @@ export default function VideoConIa({ anuncioId, irAPlanes }) {
           <span>Tarda de 1 a 3 minutos. Puedes seguir aquí; se descargará solo al terminar.</span>
         </div>
       )}
-      {video?.estado === 'LISTO' && <p className="publicar-nota">¡Listo! Tu video con IA se descargó.</p>}
+      {urlVideo && (
+        <div className="video-ia-listo">
+          <video src={urlVideo} controls playsInline aria-label="Tu video con IA" style={{ width: '100%', maxWidth: 320, borderRadius: 12 }} />
+          <button type="button" className="boton-secundario" onClick={descargar} disabled={aplicando}>
+            Descargar video
+          </button>
+          {video?.editable && !editando && (
+            <button type="button" className="boton-secundario" onClick={abrirEdicion}>
+              ✏️ Editar texto del video
+            </button>
+          )}
+          {editando && (
+            <EditarVideoIa video={video} aplicando={aplicando} alAplicar={aplicarEdicion} alCancelar={cerrarEdicion} />
+          )}
+          <p className="publicar-ayuda">Este es el video de este anuncio. Si pides otro, se usa otro de tus {disponibilidad.limite} del mes.</p>
+        </div>
+      )}
       {error && <p className="campo-error">{error}</p>}
     </div>
   )

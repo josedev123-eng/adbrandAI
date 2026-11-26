@@ -125,7 +125,7 @@ public class VideoAnuncioService {
         if (t < SEGUNDOS_IMAGEN) {
             escenaAnuncio(g, guion, t);
         } else {
-            escenaMarca(g, guion, t - SEGUNDOS_IMAGEN);
+            escenaMarca(g, guion, t - SEGUNDOS_IMAGEN, true);
         }
         g.dispose();
         return lienzo;
@@ -134,11 +134,16 @@ public class VideoAnuncioService {
     // HU 66: el cierre de marca (logo, nombre, eslogan y "Pide por WhatsApp") en el segundo "t" desde que empieza.
     // Lo usa el video con IA para terminar igual que el video de plantilla.
     public static BufferedImage cuadroMarca(Guion guion, double t) {
+        return cuadroMarca(guion, t, true);
+    }
+
+    // HU 66: el video con IA puede terminar sin el logo (el dueño lo quita al editar el video).
+    public static BufferedImage cuadroMarca(Guion guion, double t, boolean conLogo) {
         BufferedImage lienzo = new BufferedImage(ANCHO, ALTO, BufferedImage.TYPE_3BYTE_BGR);
         Graphics2D g = lienzo.createGraphics();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-        escenaMarca(g, guion, t);
+        escenaMarca(g, guion, t, conLogo);
         g.dispose();
         return lienzo;
     }
@@ -180,7 +185,7 @@ public class VideoAnuncioService {
     }
 
     // Escena 2: la marca. Fondo del color principal, logo (o iniciales), nombre, eslogan y WhatsApp, con un fundido.
-    private static void escenaMarca(Graphics2D g, Guion guion, double t) {
+    private static void escenaMarca(Graphics2D g, Guion guion, double t, boolean conLogo) {
         g.setPaint(new GradientPaint(0, 0, guion.colorMarca(), 0, ALTO, guion.colorMarca().darker().darker()));
         g.fillRect(0, 0, ANCHO, ALTO);
         float alfa = (float) Math.min(1.0, t / 0.6);
@@ -189,21 +194,24 @@ public class VideoAnuncioService {
         int tamano = 300;
         int x = (ANCHO - tamano) / 2;
         int y = 300;
-        g.setColor(Color.WHITE);
-        g.fillOval(x - 12, y - 12, tamano + 24, tamano + 24);
-        if (guion.logo() != null) {
-            g.setClip(new java.awt.geom.Ellipse2D.Double(x, y, tamano, tamano));
-            g.drawImage(guion.logo(), x, y, tamano, tamano, null);
-            g.setClip(null);
-        } else {
-            g.setColor(guion.colorMarca());
-            g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 120));
-            centrar(g, MarcaDelNegocio.iniciales(guion.nombre()), y + tamano / 2 + 42);
+        // Sin logo: solo el nombre, el eslogan y el WhatsApp, un poco más arriba.
+        if (conLogo) {
+            g.setColor(Color.WHITE);
+            g.fillOval(x - 12, y - 12, tamano + 24, tamano + 24);
+            if (guion.logo() != null) {
+                g.setClip(new java.awt.geom.Ellipse2D.Double(x, y, tamano, tamano));
+                g.drawImage(guion.logo(), x, y, tamano, tamano, null);
+                g.setClip(null);
+            } else {
+                g.setColor(guion.colorMarca());
+                g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 120));
+                centrar(g, MarcaDelNegocio.iniciales(guion.nombre()), y + tamano / 2 + 42);
+            }
         }
 
         g.setColor(Color.WHITE);
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 56));
-        int lineaY = y + tamano + 120;
+        int lineaY = conLogo ? y + tamano + 120 : 520;
         for (String linea : partir(guion.nombre(), g.getFontMetrics(), ANCHO - 80)) {
             centrar(g, linea, lineaY);
             lineaY += 66;

@@ -33,7 +33,19 @@ public final class ComposicionVideoIa {
     private ComposicionVideoIa() {
     }
 
+    // Lo que el dueño elige en "Editar texto del video". titular y texto pueden ir vacíos (sin texto encima).
+    public record Diseno(String titular, String texto, boolean conLogo, boolean conEslogan, boolean arriba) {
+        // Como sale el video la primera vez: el titular del anuncio abajo, con logo y eslogan.
+        public static Diseno de(Guion guion) {
+            return new Diseno(guion.frase(), null, true, true, false);
+        }
+    }
+
     public static byte[] componer(byte[] videoIa, Guion guion) {
+        return componer(videoIa, guion, Diseno.de(guion));
+    }
+
+    public static byte[] componer(byte[] videoIa, Guion guion, Diseno diseno) {
         File entrada = null;
         File salida = null;
         try {
@@ -53,13 +65,15 @@ public final class ComposicionVideoIa {
             int numero = 0;
             while ((cuadro = lector.getNativeFrame()) != null) {
                 BufferedImage original = AWTUtil.toBufferedImage(cuadro);
-                codificador.encodeImage(conTitular(original, guion, numero / (double) fps));
+                codificador.encodeImage(conTitular(original, guion, diseno, numero / (double) fps));
                 numero++;
             }
-            // Cierre de marca.
+            // Cierre de marca (con o sin logo y eslogan, según lo que eligió el dueño).
+            Guion cierre = diseno.conEslogan() ? guion : new Guion(guion.imagen(), guion.frase(), guion.nombre(), null,
+                    guion.logo(), guion.colorMarca(), guion.whatsapp());
             int cuadrosMarca = (int) (SEGUNDOS_MARCA * fps);
             for (int i = 0; i < cuadrosMarca; i++) {
-                codificador.encodeImage(VideoAnuncioService.cuadroMarca(guion, i / (double) fps));
+                codificador.encodeImage(VideoAnuncioService.cuadroMarca(cierre, i / (double) fps, diseno.conLogo()));
             }
             codificador.finish();
             return Files.readAllBytes(salida.toPath());
@@ -76,8 +90,9 @@ public final class ComposicionVideoIa {
         }
     }
 
-    // Un cuadro de la IA, llevado a 720 x 1280 (recortado al centro si no es 9:16), con el titular que aparece suave.
-    static BufferedImage conTitular(BufferedImage original, Guion guion, double t) {
+    // Un cuadro de la IA, llevado a 720 x 1280 (recortado al centro si no es 9:16), con el titular y el texto que
+    // aparecen suave (abajo o arriba) y el logo chico en la esquina contraria.
+    static BufferedImage conTitular(BufferedImage original, Guion guion, Diseno diseno, double t) {
         BufferedImage lienzo = new BufferedImage(ANCHO, ALTO, BufferedImage.TYPE_3BYTE_BGR);
         Graphics2D g = lienzo.createGraphics();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
@@ -88,27 +103,65 @@ public final class ComposicionVideoIa {
         int h = (int) Math.ceil(original.getHeight() * escala);
         g.drawImage(original, (ANCHO - w) / 2, (ALTO - h) / 2, w, h, null);
 
-        if (guion.frase() != null && !guion.frase().isBlank()) {
-            g.setPaint(new GradientPaint(0, ALTO * 0.55f, new Color(0, 0, 0, 0), 0, ALTO, new Color(0, 0, 0, 190)));
-            g.fillRect(0, (int) (ALTO * 0.55), ANCHO, (int) (ALTO * 0.45));
+        Font fuenteTitular = new Font(Font.SANS_SERIF, Font.BOLD, 50);
+        Font fuenteTexto = new Font(Font.SANS_SERIF, Font.PLAIN, 34);
+        List<String> titular = vacio(diseno.titular()) ? List.of()
+                : partir(diseno.titular(), g.getFontMetrics(fuenteTitular), ANCHO - 100);
+        List<String> texto = vacio(diseno.texto()) ? List.of()
+                : partir(diseno.texto(), g.getFontMetrics(fuenteTexto), ANCHO - 100);
+
+        if (!titular.isEmpty() || !texto.isEmpty()) {
+            // Sombra suave detrás del texto para que se lea sobre cualquier foto.
+            if (diseno.arriba()) {
+                g.setPaint(new GradientPaint(0, 0, new Color(0, 0, 0, 190), 0, ALTO * 0.45f, new Color(0, 0, 0, 0)));
+                g.fillRect(0, 0, ANCHO, (int) (ALTO * 0.45));
+            } else {
+                g.setPaint(new GradientPaint(0, ALTO * 0.55f, new Color(0, 0, 0, 0), 0, ALTO, new Color(0, 0, 0, 190)));
+                g.fillRect(0, (int) (ALTO * 0.55), ANCHO, (int) (ALTO * 0.45));
+            }
             double aparicion = Math.min(1.0, Math.max(0.0, (t - 0.6) / 0.8));
             if (aparicion > 0) {
+                int alto = titular.size() * 62 + (texto.isEmpty() ? 0 : 16 + texto.size() * 44);
+                int desliz = (int) ((1 - aparicion) * 50);
+                int y = diseno.arriba() ? 150 - desliz : ALTO - 150 - alto + 50 + desliz;
                 g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, (float) aparicion));
                 g.setColor(Color.WHITE);
-                g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 50));
-                List<String> lineas = partir(guion.frase(), g.getFontMetrics(), ANCHO - 100);
-                int y = ALTO - 170 - (lineas.size() - 1) * 62 + (int) ((1 - aparicion) * 50);
-                for (String linea : lineas) {
+                g.setFont(fuenteTitular);
+                for (String linea : titular) {
                     g.drawString(linea, 50, y);
                     y += 62;
                 }
+                if (!texto.isEmpty()) {
+                    y += titular.isEmpty() ? 0 : 4;
+                    g.setFont(fuenteTexto);
+                    for (String linea : texto) {
+                        g.drawString(linea, 50, y);
+                        y += 44;
+                    }
+                }
                 g.setColor(guion.colorMarca());
-                g.fillRoundRect(50, y - 28, 120, 10, 10, 10);
+                g.fillRoundRect(50, y - 24, 120, 10, 10, 10);
                 g.setComposite(AlphaComposite.SrcOver);
             }
         }
+
+        if (diseno.conLogo() && guion.logo() != null) {
+            // El logo chico en la esquina contraria al texto.
+            int tamano = 110;
+            int x = ANCHO - tamano - 36;
+            int y = diseno.arriba() ? ALTO - tamano - 60 : 60;
+            g.setColor(Color.WHITE);
+            g.fillOval(x - 6, y - 6, tamano + 12, tamano + 12);
+            g.setClip(new java.awt.geom.Ellipse2D.Double(x, y, tamano, tamano));
+            g.drawImage(guion.logo(), x, y, tamano, tamano, null);
+            g.setClip(null);
+        }
         g.dispose();
         return lienzo;
+    }
+
+    private static boolean vacio(String texto) {
+        return texto == null || texto.isBlank();
     }
 
     private static List<String> partir(String texto, FontMetrics medidas, int anchoMaximo) {
