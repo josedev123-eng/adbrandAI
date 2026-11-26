@@ -52,6 +52,22 @@ class ImagenesMesSerializer(serializers.Serializer):
     empresas = ImagenesEmpresaSerializer(many=True)
 
 
+class TokensPorModeloSerializer(serializers.Serializer):
+    modelo = serializers.CharField()
+    promedio = serializers.IntegerField()
+    anuncios = serializers.IntegerField()
+
+
+class TokensPorAnuncioSerializer(serializers.Serializer):
+    """Cuánto gasta de verdad un anuncio frente a los 2 000 tokens con que se fijaron los planes."""
+
+    dias = serializers.IntegerField()
+    promedio_real = serializers.IntegerField()
+    anuncios_medidos = serializers.IntegerField()
+    usado_en_planes = serializers.IntegerField()
+    por_modelo = TokensPorModeloSerializer(many=True)
+
+
 class ConsumoMesSerializer(serializers.Serializer):
     """El panel completo: el mes, el total, el detalle por empresa (HU 17) y las alertas (HU 19)."""
 
@@ -60,6 +76,7 @@ class ConsumoMesSerializer(serializers.Serializer):
     empresas = ConsumoEmpresaSerializer(many=True)
     alertas = AlertaConsumoSerializer(many=True)
     imagenes = ImagenesMesSerializer()
+    tokens_por_anuncio = TokensPorAnuncioSerializer(required=False)
 
 
 FORMATO_MES = "Usa el formato AAAA-MM."

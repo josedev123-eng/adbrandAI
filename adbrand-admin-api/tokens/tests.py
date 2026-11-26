@@ -370,6 +370,33 @@ def imagen(usuario_id, tipo, proveedor="cloudflare", simulado=False, fecha=None,
     )
 
 
+class TokensPorAnuncioTests(APITestCase):
+    """Tokens reales en los planes: el panel muestra cuánto gasta de verdad un anuncio frente a lo usado en los planes."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.tecnico = crear_admin("TECNICO")
+
+    def setUp(self):
+        iniciar_sesion(self.client, self.tecnico)
+
+    def test_promedia_solo_anuncios_reales_y_dice_con_cuanto_se_fijaron_los_planes(self):
+        for total in (1000, 1400):
+            ConsumoToken.objects.create(usuario_id=1, origen="ANUNCIO", modelo="gemini-flash", tokens_total=total,
+                                        simulado=False, fecha=timezone.now())
+        ConsumoToken.objects.create(usuario_id=1, origen="ANUNCIO", modelo="simulado", tokens_total=9999,
+                                    simulado=True, fecha=timezone.now())
+        ConsumoToken.objects.create(usuario_id=1, origen="KIT_MARCA", modelo="gemini-flash", tokens_total=5000,
+                                    simulado=False, fecha=timezone.now())
+
+        datos = self.client.get(URL).data["tokens_por_anuncio"]
+
+        self.assertEqual(datos["promedio_real"], 1200)
+        self.assertEqual(datos["anuncios_medidos"], 2)
+        self.assertEqual(datos["usado_en_planes"], 2000)
+        self.assertEqual(datos["por_modelo"][0]["modelo"], "gemini-flash")
+
+
 @override_settings(LIMITE_RETOQUES_MES=3)
 class ConsumoImagenesTests(APITestCase):
     """Control de gasto de imágenes: borradores (gratis) y retoques (de pago) por empresa en el mes actual."""

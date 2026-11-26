@@ -47,6 +47,43 @@ function GraficoEmpresas({ empresas }) {
   )
 }
 
+// Tokens reales en los planes: cuánto gasta de verdad un anuncio frente a los tokens con que se fijaron los planes.
+function TokensPorAnuncio({ datos }) {
+  const medido = datos.anuncios_medidos > 0
+  const sube = medido && datos.promedio_real > datos.usado_en_planes
+  return (
+    <section className="tarjeta consumo-imagenes" aria-label="Tokens por anuncio">
+      <h2>Tokens por anuncio</h2>
+      <div className="consumo-imagenes-cifras">
+        <div>
+          <strong>{medido ? datos.promedio_real.toLocaleString('es-PE') : '—'}</strong>
+          <span>real (últimos {datos.dias} días, {datos.anuncios_medidos} anuncios)</span>
+        </div>
+        <div>
+          <strong className="consumo-imagenes-limite">{datos.usado_en_planes.toLocaleString('es-PE')}</strong>
+          <span>usado para fijar los planes</span>
+        </div>
+      </div>
+      <p className={sube ? 'consumo-aviso-tokens consumo-aviso-tokens-alto' : 'consumo-aviso-tokens'}>
+        {!medido
+          ? 'Aún no hay anuncios reales este mes para medir.'
+          : sube
+            ? 'Los anuncios gastan más de lo previsto: conviene revisar los límites de los planes o el modelo de IA.'
+            : 'Los planes cubren el gasto real de los anuncios.'}
+      </p>
+      {datos.por_modelo.length > 0 && (
+        <ul className="consumo-modelos">
+          {datos.por_modelo.map((fila) => (
+            <li key={fila.modelo}>
+              {fila.modelo}: {fila.promedio.toLocaleString('es-PE')} tokens por anuncio ({fila.anuncios})
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
 // Control de gasto de las IA de imágenes en el mes: borradores (gratis) y retoques (de pago) por empresa.
 function ImagenesDelMes({ imagenes }) {
   return (
@@ -175,6 +212,7 @@ export default function ConsumoTokensView() {
             )}
           </section>
 
+          {consumo.tokens_por_anuncio && <TokensPorAnuncio datos={consumo.tokens_por_anuncio} />}
           {consumo.imagenes && <ImagenesDelMes imagenes={consumo.imagenes} />}
         </>
       )}

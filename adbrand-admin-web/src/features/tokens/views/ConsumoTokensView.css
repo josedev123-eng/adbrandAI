@@ -100,3 +100,8 @@
 .consumo-estado { display: inline-block; white-space: nowrap; padding: 3px 10px; border-radius: 999px; font-size: .75rem; font-weight: 700; background: var(--ok-soft); color: var(--ok); }
 .consumo-estado-limite { background: var(--bad-soft); color: var(--bad); }
 @media (max-width: 560px) { .consumo-imagenes-cifras { grid-template-columns: 1fr; } }
+
+/* Tokens por anuncio: real frente a lo usado para fijar los planes. */
+.consumo-aviso-tokens { margin: 8px 0 0; color: var(--ok, #15803d); font-weight: 600; font-size: 0.9rem; }
+.consumo-aviso-tokens-alto { color: var(--bad, #b91c1c); }
+.consumo-modelos { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 0.85rem; }

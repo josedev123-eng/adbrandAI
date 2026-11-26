@@ -1,4 +1,6 @@
-from django.db.models import Count, Max, Q, Sum
+from datetime import timedelta
+
+from django.db.models import Avg, Count, Max, Q, Sum
 from django.utils import timezone
 
 from moderacion.models import PerfilNegocio
@@ -113,6 +115,31 @@ def consumo_del_mes_actual():
         "empresas": filas,
         "alertas": alertas,
         "imagenes": imagenes_del_mes(inicio),
+        "tokens_por_anuncio": tokens_por_anuncio(),
+    }
+
+
+# Con cuántos tokens por anuncio se fijaron los planes (V78): Gratis 5, Básico 15, Pro 40, Premium 100 anuncios.
+TOKENS_POR_ANUNCIO_PLANES = 2000
+
+
+def tokens_por_anuncio(dias=30):
+    """Mejora "tokens reales en los planes": cuánto gasta de verdad un anuncio (con sus 4 opciones) en los últimos
+    días, solo con generaciones reales (no simuladas), por modelo de IA. Sirve para comparar con los 2 000 tokens por
+    anuncio con que se fijaron los planes: si el real sube mucho, conviene ajustar los límites."""
+    desde = timezone.now() - timedelta(days=dias)
+    reales = ConsumoToken.objects.filter(fecha__gte=desde, simulado=False, origen="ANUNCIO")
+    por_modelo = [
+        {"modelo": fila["modelo"] or "sin nombre", "promedio": round(fila["promedio"] or 0), "anuncios": fila["anuncios"]}
+        for fila in reales.values("modelo").annotate(promedio=Avg("tokens_total"), anuncios=Count("id")).order_by("-anuncios")
+    ]
+    total = reales.aggregate(promedio=Avg("tokens_total"), anuncios=Count("id"))
+    return {
+        "dias": dias,
+        "promedio_real": round(total["promedio"] or 0),
+        "anuncios_medidos": total["anuncios"],
+        "usado_en_planes": TOKENS_POR_ANUNCIO_PLANES,
+        "por_modelo": por_modelo,
     }
 
 

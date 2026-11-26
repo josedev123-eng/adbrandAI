@@ -161,6 +161,24 @@ describe('ConsumoTokensView (HU-17)', () => {
     expect(barras.map((barra) => barra.dataset.tokens)).toEqual([formatearTokens(1500), formatearTokens(300)])
   })
 
+  it('muestra cuánto gasta de verdad un anuncio frente a lo usado en los planes', async () => {
+    obtenerConsumoActual.mockResolvedValue({
+      ...consumoCon(1800, [ROSA]),
+      tokens_por_anuncio: {
+        dias: 30,
+        promedio_real: 1200,
+        anuncios_medidos: 8,
+        usado_en_planes: 2000,
+        por_modelo: [{ modelo: 'gemini-flash', promedio: 1200, anuncios: 8 }],
+      },
+    })
+    render(<ConsumoTokensView />)
+
+    const seccion = await screen.findByRole('region', { name: 'Tokens por anuncio' })
+    expect(within(seccion).getByText('Los planes cubren el gasto real de los anuncios.')).toBeInTheDocument()
+    expect(within(seccion).getByText(/gemini-flash: 1,200 tokens por anuncio/)).toBeInTheDocument()
+  })
+
   it('muestra el control de gasto de imágenes con IA por empresa', async () => {
     obtenerConsumoActual.mockResolvedValue({
       ...consumoCon(1800, [ROSA, CAFE]),
