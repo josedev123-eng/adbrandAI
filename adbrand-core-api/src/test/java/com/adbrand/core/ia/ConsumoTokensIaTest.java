@@ -36,7 +36,7 @@ class ConsumoTokensIaTest {
     }
 
     private ServicioIa servicio(boolean mock) {
-        IaProperties props = new IaProperties("http://ia", "", "Qwen/Qwen3", "/chat", 5, mock);
+        IaProperties props = new IaProperties("http://ia", "", "Qwen/Qwen3", "/chat", 5, mock, null);
         return new ServicioIa(cliente, props, new RegistroConsumoIa(consumos, props));
     }
 

@@ -84,15 +84,19 @@ public class ServicioIa {
 
     private <T> T llamar(Supplier<T> llamada) {
         for (int intento = 0; ; intento++) {
+            long inicio = System.currentTimeMillis();
             try {
-                return llamada.get();
+                T resultado = llamada.get();
+                log.info("La IA de texto respondió en {} s", (System.currentTimeMillis() - inicio) / 1000);
+                return resultado;
             } catch (RestClientException ex) {
                 if (intento < REINTENTOS && esPasajero(ex)) {
                     log.info("La IA está saturada ({}); reintento {} de {}", ex.getMessage(), intento + 1, REINTENTOS);
                     esperar(esperaBaseMs * (1L << intento));
                     continue;
                 }
-                log.warn("Falló la llamada al servidor de IA: {}", ex.getMessage());
+                log.warn("Falló la llamada al servidor de IA tras {} s: {}", (System.currentTimeMillis() - inicio) / 1000,
+                        ex.getMessage());
                 throw new IaNoDisponibleException("No se pudo conectar con la IA", ex);
             }
         }

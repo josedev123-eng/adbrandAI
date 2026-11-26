@@ -31,7 +31,8 @@ public class ClienteIa {
         SolicitudChatIa solicitud = new SolicitudChatIa(
                 ia.model(),
                 List.of(new MensajeIa("system", sistema), new MensajeIa("user", usuario)),
-                false);
+                false,
+                ia.esfuerzoRazonamiento());
 
         return restClientIa.post()
                 .uri(ia.chatPath())

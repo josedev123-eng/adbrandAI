@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 class EstadoServiceTest {
 
     private static EstadoService servicio(String baseUrl, boolean mock) {
-        return new EstadoService(new IaProperties(baseUrl, "clave-secreta", "modelo", "/chat", 5, mock));
+        return new EstadoService(new IaProperties(baseUrl, "clave-secreta", "modelo", "/chat", 5, mock, null));
     }
 
     @Test

@@ -26,7 +26,7 @@ class ServicioIaTest {
     private final ClienteIa cliente = mock(ClienteIa.class);
 
     private ServicioIa servicio(boolean mock) {
-        return new ServicioIa(cliente, new IaProperties("http://ia", "", "modelo", "/chat", 5, mock),
+        return new ServicioIa(cliente, new IaProperties("http://ia", "", "modelo", "/chat", 5, mock, null),
                 mock(RegistroConsumoIa.class));
     }
 

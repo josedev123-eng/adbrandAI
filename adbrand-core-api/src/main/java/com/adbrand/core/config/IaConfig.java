@@ -2,6 +2,8 @@ package com.adbrand.core.config;
 
 import java.net.http.HttpClient;
 import java.time.Duration;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -15,9 +17,13 @@ import org.springframework.web.client.RestClient;
 @EnableConfigurationProperties({IaProperties.class, ImagenProperties.class, VideoIaProperties.class})
 public class IaConfig {
 
+    private static final Logger log = LoggerFactory.getLogger(IaConfig.class);
+
     @Bean
     public RestClient restClientIa(IaProperties ia) {
         Duration espera = Duration.ofSeconds(ia.timeoutSeconds());
+        log.info("IA de texto: modelo={}, espera máxima={} s, razonamiento={}", ia.model(), ia.timeoutSeconds(),
+                ia.esfuerzoRazonamiento() == null ? "por defecto" : ia.esfuerzoRazonamiento());
         HttpClient httpClient = HttpClient.newBuilder()
                 .version(HttpClient.Version.HTTP_1_1)
                 .connectTimeout(Duration.ofSeconds(10))
