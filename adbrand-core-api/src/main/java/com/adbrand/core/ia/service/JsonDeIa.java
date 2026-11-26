@@ -20,6 +20,15 @@ public final class JsonDeIa {
             texto = texto.replaceFirst("^```[a-zA-Z]*\\s*", "");
             texto = texto.replaceFirst("\\s*```$", "");
         }
+        // Algunos modelos escriben algo antes o después del JSON ("Aquí tienes: {...} ¡Éxitos!"): se toma solo el
+        // objeto, para no tener que pedir los textos de uno en uno (eso hacía que crear un anuncio pasara de 3 min).
+        if (!texto.startsWith("{") && !texto.startsWith("[")) {
+            int inicio = texto.indexOf('{');
+            int fin = texto.lastIndexOf('}');
+            if (inicio >= 0 && fin > inicio) {
+                texto = texto.substring(inicio, fin + 1);
+            }
+        }
         return texto;
     }
 

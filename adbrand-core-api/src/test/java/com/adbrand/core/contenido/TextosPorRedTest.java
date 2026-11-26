@@ -83,4 +83,14 @@ class TextosPorRedTest {
         assertThat(whatsapp.textoParaPublicar()).startsWith("Texto de Instagram");
         assertThat(whatsapp.red()).isEqualTo("INSTAGRAM");
     }
+
+    // Si el modelo escribe algo antes o después del JSON, igual se leen las opciones (no se piden de una en una).
+    @Test
+    void seLeeElJsonAunqueVengaConTextoAlrededor() {
+        var lista = JsonDeIa.listaDeObjetos(
+                "Claro, aquí tienes tus opciones:\n{\"opciones\": [{\"texto\": \"Uno\"}, {\"texto\": \"Dos\"}]}\n¡Éxitos!",
+                "opciones", "texto", "escena");
+
+        assertThat(lista).extracting(JsonDeIa.TextoConExtra::texto).containsExactly("Uno", "Dos");
+    }
 }
