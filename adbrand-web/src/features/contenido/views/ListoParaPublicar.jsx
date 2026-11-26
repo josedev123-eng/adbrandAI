@@ -1,4 +1,5 @@
 // View: "Listo para publicar". El texto con hashtags para copiar, compartir por WhatsApp y el afiche con QR.
+import { useState } from "react";
 import { useListoParaPublicar } from "../viewmodels/useListoParaPublicar";
 import ImagenConMarca from "./ImagenConMarca";
 import VideoConIa from "./VideoConIa";
@@ -67,6 +68,53 @@ function RevisionLegal({ observaciones, condiciones, alCambiar }) {
       </small>
     </details>
   );
+}
+
+// WhatsApp deja mandar texto a un chat con un enlace, pero el estado necesita la imagen: por eso son dos caminos
+// distintos detrás de un solo botón.
+function CompartirWhatsapp({ alChat, alEstado, subiendoEstado }) {
+  const [abierto, setAbierto] = useState(false)
+  if (subiendoEstado) {
+    return (
+      <button type="button" className="boton-whatsapp" disabled>
+        Preparando tu estado…
+      </button>
+    )
+  }
+  if (!abierto) {
+    return (
+      <button type="button" className="boton-whatsapp" aria-expanded="false" onClick={() => setAbierto(true)}>
+        Compartir por WhatsApp
+      </button>
+    )
+  }
+  return (
+    <div className="whatsapp-opciones" role="group" aria-label="¿A dónde lo compartes?">
+      <button
+        type="button"
+        className="boton-whatsapp"
+        onClick={() => {
+          setAbierto(false)
+          alChat()
+        }}
+      >
+        💬 A un chat o grupo
+      </button>
+      <button
+        type="button"
+        className="boton-whatsapp"
+        onClick={() => {
+          setAbierto(false)
+          alEstado()
+        }}
+      >
+        ⭕ A mi estado
+      </button>
+      <button type="button" className="boton-enlace" onClick={() => setAbierto(false)}>
+        Cancelar
+      </button>
+    </div>
+  )
 }
 
 // "irAMiCuenta" lleva a poner el celular si falta. El afiche y la imagen usan el logo, los colores y el eslogan del kit.
@@ -167,21 +215,12 @@ export default function ListoParaPublicar({
           <button type="button" className="boton-primario" onClick={copiar}>
             {copiado ? "¡Copiado!" : "Copiar texto con hashtags"}
           </button>
-          <button
-            type="button"
-            className="boton-whatsapp"
-            onClick={compartirWhatsapp}
-          >
-            Enviar por WhatsApp
-          </button>
-          <button
-            type="button"
-            className="boton-whatsapp"
-            onClick={subirAEstado}
-            disabled={subiendoEstado}
-          >
-            {subiendoEstado ? "Preparando tu estado…" : "Subir a mi estado"}
-          </button>
+          {/* Un solo botón de WhatsApp que pregunta a dónde: a un chat (texto) o a tu estado (imagen vertical). */}
+          <CompartirWhatsapp
+            alChat={compartirWhatsapp}
+            alEstado={subirAEstado}
+            subiendoEstado={subiendoEstado}
+          />
         </div>
       </section>
       <section className="publicar-grupo" aria-label="Video">

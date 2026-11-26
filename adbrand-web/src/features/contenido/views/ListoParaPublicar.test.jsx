@@ -44,7 +44,8 @@ describe('ListoParaPublicar', () => {
     expect(await screen.findByText('#PanaderiaRosa')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '🖨 Afiche con QR para tu local' })).toBeInTheDocument()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Enviar por WhatsApp' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Compartir por WhatsApp' }))
+    await userEvent.click(screen.getByRole('button', { name: '💬 A un chat o grupo' }))
     // En la computadora abre WhatsApp Web directo (wa.me dejaba la web trabada).
     expect(clics.enlaces.some((href) => href.startsWith('https://web.whatsapp.com/send?text='))).toBe(true)
     clics.mockRestore()
@@ -122,7 +123,8 @@ describe('ListoParaPublicar', () => {
     render(<ListoParaPublicar anuncioId={5} />)
     await userEvent.click(screen.getByRole('button', { name: '📣 Listo para publicar' }))
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Subir a mi estado' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Compartir por WhatsApp' }))
+    await userEvent.click(screen.getByRole('button', { name: '⭕ A mi estado' }))
 
     expect(descargarImagenFinal).toHaveBeenCalledWith(5, 'VERTICAL', { hasta: '', stock: '' })
     expect(await screen.findByText(/Añadir estado/)).toBeInTheDocument()
