@@ -139,7 +139,11 @@ fun VistaPublicacion(
     videoIa: com.adbrand.domain.model.DisponibilidadVideoIa? = null,
     creandoVideoIa: Boolean = false,
     progresoVideoIa: Int? = null,
-    alCrearVideoIa: (alListo: (ByteArray) -> Unit) -> Unit = {}
+    alCrearVideoIa: (alListo: (ByteArray) -> Unit) -> Unit = {},
+    // HU 10: redes con su texto listo; cambiar no gasta tokens.
+    redPublicar: String? = null,
+    redesPublicar: List<String> = emptyList(),
+    alCambiarRed: (String) -> Unit = {}
 ) {
     val bitmap = remember(imagen) { imagen?.let(::decodificarBitmap) }
     val bitmapDiseno = remember(diseno) { diseno?.let { BitmapFactory.decodeByteArray(it, 0, it.size) } }
@@ -255,6 +259,25 @@ fun VistaPublicacion(
                     colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Color(0xFF1F9D55)),
                     modifier = Modifier.fillMaxWidth()
                 ) { Text(if (subiendoEstado) "Preparando tu estado…" else "Subir a mi estado de WhatsApp") }
+                // HU 10: el anuncio ya viene escrito para cada red; cambiar no gasta tokens.
+                if (redesPublicar.size > 1) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        redesPublicar.forEach { red ->
+                            androidx.compose.material3.FilterChip(
+                                selected = red == redPublicar,
+                                onClick = { alCambiarRed(red) },
+                                label = {
+                                    Text(when (red) { "FACEBOOK" -> "Facebook"; "WHATSAPP" -> "WhatsApp"; else -> "Instagram" })
+                                }
+                            )
+                        }
+                    }
+                    Text(
+                        "Cada red tiene su texto listo: cambiar no gasta tokens.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 // HU 64: lo que falta según las reglas de publicidad de INDECOPI (fecha de vigencia, stock…).
                 // Discreto: una línea que se abre al tocarla para ver el detalle.
                 if (observacionesLegales.isNotEmpty()) {

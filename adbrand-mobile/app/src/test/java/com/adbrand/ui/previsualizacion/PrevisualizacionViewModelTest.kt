@@ -54,6 +54,17 @@ class PrevisualizacionViewModelTest {
             compartidos += contenidoId to formato
             return Resultado.Exito(Unit)
         }
+        // HU 10: versión por red.
+        val redesPedidas = mutableListOf<String?>()
+        override suspend fun listoParaPublicar(contenidoId: Long, red: String?): Resultado<com.adbrand.domain.model.ListoParaPublicar> {
+            redesPedidas += red
+            val elegida = red ?: "INSTAGRAM"
+            return Resultado.Exito(
+                com.adbrand.domain.model.ListoParaPublicar(
+                    "Texto para $elegida", red = elegida, redes = listOf("INSTAGRAM", "FACEBOOK", "WHATSAPP")
+                )
+            )
+        }
         // HU 66: video con IA.
         var disponibilidad: Resultado<com.adbrand.domain.model.DisponibilidadVideoIa> =
             Resultado.Exito(com.adbrand.domain.model.DisponibilidadVideoIa(true, null, 1, 3))
@@ -383,6 +394,24 @@ class PrevisualizacionViewModelTest {
         advanceUntilIdle()
 
         assertEquals("Ya usaste tus 3 videos con IA de este mes. Se renuevan el día 1.", viewModel.estado.value.mensajeCompartir)
+    }
+
+    // HU 10: cambiar de red trae el texto de esa red (sin IA) y abre la imagen en su formato.
+    @Test
+    fun cambiarDeRedTraeSuTextoYSuFormato() = runTest {
+        val repositorio = RepositorioFalso(Resultado.Exito(Previsualizacion(kit(), listOf(anuncio()))))
+        val viewModel = PrevisualizacionViewModel(repositorio)
+        viewModel.cargar()
+        advanceUntilIdle()
+        viewModel.abrirPublicacion(anuncio())
+        advanceUntilIdle()
+
+        viewModel.cambiarRed("WHATSAPP")
+        advanceUntilIdle()
+
+        assertEquals("Texto para WHATSAPP", viewModel.estado.value.textoPublicar)
+        assertEquals("WHATSAPP", viewModel.estado.value.redPublicar)
+        assertEquals("VERTICAL", viewModel.estado.value.formato.codigo)
     }
 
     // La red define el formato con que se abre el anuncio: Estados de WhatsApp en vertical.

@@ -44,6 +44,9 @@ data class PrevisualizacionEstado(
     val subiendoEstado: Boolean = false,
     // El video es de los planes de pago: con el plan gratis el botón sale con candado.
     val videoDisponible: Boolean = true,
+    // HU 10: la red del texto y las que tienen su versión lista (cambiar de red no gasta tokens).
+    val redPublicar: String? = null,
+    val redesPublicar: List<String> = emptyList(),
     // HU 66: video con IA (Premium): si lo puede usar, cuántos le quedan y en qué va el que se está creando.
     val videoIa: com.adbrand.domain.model.DisponibilidadVideoIa? = null,
     val creandoVideoIa: Boolean = false,
@@ -131,7 +134,9 @@ class PrevisualizacionViewModel(
                     it.copy(
                         textoPublicar = listo.dato.texto,
                         observacionesLegales = listo.dato.observaciones,
-                        videoDisponible = listo.dato.videoDisponible
+                        videoDisponible = listo.dato.videoDisponible,
+                        redPublicar = listo.dato.red,
+                        redesPublicar = listo.dato.redes
                     )
                 }
             }
@@ -205,6 +210,29 @@ class PrevisualizacionViewModel(
                     alListo(resultado.dato)
                 }
                 is Resultado.Error -> _estado.update { it.copy(subiendoEstado = false, mensajeCompartir = resultado.mensaje) }
+            }
+        }
+    }
+
+    // HU 10: cambia a la versión del anuncio para otra red y abre la imagen en el formato de esa red.
+    fun cambiarRed(red: String) {
+        val id = _estado.value.publicacion?.id ?: return
+        if (red == _estado.value.redPublicar) return
+        viewModelScope.launch {
+            when (val listo = repositorio.listoParaPublicar(id, red)) {
+                is Resultado.Exito -> {
+                    _estado.update {
+                        it.copy(
+                            textoPublicar = listo.dato.texto,
+                            observacionesLegales = listo.dato.observaciones,
+                            redPublicar = listo.dato.red,
+                            redesPublicar = listo.dato.redes
+                        )
+                    }
+                    val formato = formatoDe(listo.dato.red ?: red)
+                    if (formato != _estado.value.formato.codigo) cargarEn(formato) else cargarDiseno(id)
+                }
+                is Resultado.Error -> _estado.update { it.copy(mensajeCompartir = listo.mensaje) }
             }
         }
     }

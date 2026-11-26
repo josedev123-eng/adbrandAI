@@ -12,10 +12,13 @@ data class LogoMarca(
 // HU 62 y 64: el anuncio listo para publicar (texto con hashtags y WhatsApp) y lo que conviene corregir
 // según las reglas de publicidad de INDECOPI (titulo + detalle; vacío si está todo bien).
 // videoDisponible: el video para Reels y Estados es de los planes de pago (false con el plan gratis).
+// HU 10: "red" es la red de este texto y "redes" las que tienen su versión lista (cambiar no gasta tokens).
 data class ListoParaPublicar(
     val texto: String,
     val observaciones: List<Pair<String, String>> = emptyList(),
-    val videoDisponible: Boolean = true
+    val videoDisponible: Boolean = true,
+    val red: String? = null,
+    val redes: List<String> = emptyList()
 )
 
 // HU 66: video con IA (plan Premium, 3 al mes). motivo: "PLAN" (no tiene el plan) o "LIMITE" (ya usó los del mes).

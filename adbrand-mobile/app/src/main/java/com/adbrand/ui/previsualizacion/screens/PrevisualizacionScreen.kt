@@ -296,7 +296,10 @@ fun PrevisualizacionScreen(
             videoIa = estado.videoIa,
             creandoVideoIa = estado.creandoVideoIa,
             progresoVideoIa = estado.progresoVideoIa,
-            alCrearVideoIa = viewModel::crearVideoIa
+            alCrearVideoIa = viewModel::crearVideoIa,
+            redPublicar = estado.redPublicar,
+            redesPublicar = estado.redesPublicar,
+            alCambiarRed = viewModel::cambiarRed
         )
     }
 }

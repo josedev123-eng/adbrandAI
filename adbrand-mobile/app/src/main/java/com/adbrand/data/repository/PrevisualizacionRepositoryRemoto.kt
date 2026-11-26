@@ -115,8 +115,12 @@ class PrevisualizacionRepositoryRemoto : PrevisualizacionRepository {
         }
     }
 
-    override suspend fun listoParaPublicar(contenidoId: Long): Resultado<com.adbrand.domain.model.ListoParaPublicar> {
-        val respuesta = com.adbrand.core.network.ClienteApi.ejecutarAsync("GET", "contenido/anuncios/$contenidoId/publicar")
+    override suspend fun listoParaPublicar(contenidoId: Long): Resultado<com.adbrand.domain.model.ListoParaPublicar> =
+        listoParaPublicar(contenidoId, null)
+
+    override suspend fun listoParaPublicar(contenidoId: Long, red: String?): Resultado<com.adbrand.domain.model.ListoParaPublicar> {
+        val ruta = "contenido/anuncios/$contenidoId/publicar" + (red?.let { "?red=$it" } ?: "")
+        val respuesta = com.adbrand.core.network.ClienteApi.ejecutarAsync("GET", ruta)
             .getOrElse { return errorDeRed(it) }
         if (!respuesta.esExitosa) return Resultado.Error("No se pudo preparar el texto para publicar.", respuesta.codigo)
         return runCatching {
@@ -128,7 +132,9 @@ class PrevisualizacionRepositoryRemoto : PrevisualizacionRepository {
             }
             Resultado.Exito(
                 com.adbrand.domain.model.ListoParaPublicar(
-                    json.getString("textoParaPublicar"), observaciones, json.optBoolean("videoDisponible", true)
+                    json.getString("textoParaPublicar"), observaciones, json.optBoolean("videoDisponible", true),
+                    json.optString("red").takeIf { it.isNotBlank() && it != "null" },
+                    json.optJSONArray("redes")?.let { r -> (0 until r.length()).map { r.getString(it) } }.orEmpty()
                 )
             )
         }

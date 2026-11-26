@@ -20,6 +20,10 @@ interface PrevisualizacionRepository {
     suspend fun listoParaPublicar(contenidoId: Long): Resultado<com.adbrand.domain.model.ListoParaPublicar> =
         Resultado.Error("No disponible")
 
+    // HU 10: la versión del anuncio para otra red (ya escrita al crearlo: no gasta tokens).
+    suspend fun listoParaPublicar(contenidoId: Long, red: String?): Resultado<com.adbrand.domain.model.ListoParaPublicar> =
+        listoParaPublicar(contenidoId)
+
     // HU 65: el video vertical del anuncio (MP4 de 8 s) para Reels, TikTok o Estados de WhatsApp.
     suspend fun video(contenidoId: Long): Resultado<ByteArray> = Resultado.Error("No disponible")
 
