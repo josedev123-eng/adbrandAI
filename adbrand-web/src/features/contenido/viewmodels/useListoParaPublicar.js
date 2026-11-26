@@ -35,6 +35,18 @@ export function useListoParaPublicar(anuncioId) {
     }
   }
 
+  // HU 10: cambia a la versión del anuncio para otra red (Instagram, Facebook o WhatsApp). Ya se escribió al crear
+  // el anuncio, así que no gasta tokens.
+  async function cambiarRed(red) {
+    if (!publicacion || red === publicacion.red) return
+    setError(null)
+    try {
+      setPublicacion(await prepararPublicacion(anuncioId, red))
+    } catch (e) {
+      setError(e?.message || 'No se pudo cambiar de red.')
+    }
+  }
+
   async function copiar() {
     if (!publicacion) return
     try {
@@ -154,6 +166,7 @@ export function useListoParaPublicar(anuncioId) {
 
   return {
     publicacion,
+    cambiarRed,
     textoFinal,
     subiendoEstado,
     avisoEstado,

@@ -56,3 +56,9 @@
 .video-ia-avance { display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; color: var(--muted); }
 .video-ia-avance::before { content: ''; display: block; height: 6px; border-radius: 3px; background: var(--borde, #e5e7eb); }
 .video-ia-barra { height: 6px; margin-top: -12px; border-radius: 3px; background: var(--ia); transition: width 0.6s ease; }
+
+/* HU 10: elegir la red; cada una tiene su texto listo. */
+.publicar-redes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.publicar-red { padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--fg); font-weight: 600; cursor: pointer; }
+.publicar-red-activa { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+.publicar-redes small { flex-basis: 100%; color: var(--muted); font-size: 0.8rem; }

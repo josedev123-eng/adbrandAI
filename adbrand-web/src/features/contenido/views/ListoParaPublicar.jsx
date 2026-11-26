@@ -80,6 +80,7 @@ export default function ListoParaPublicar({
 }) {
   const {
     publicacion,
+    cambiarRed,
     textoFinal,
     condiciones,
     cambiarCondicion,
@@ -124,11 +125,29 @@ export default function ListoParaPublicar({
         WhatsApp.
       </p>
       {/* HU 61: la imagen final con el logo, los colores y el eslogan del kit de marca. */}
+      {/* HU 10: el anuncio ya viene escrito para cada red; cambiar no gasta tokens. */}
+      {publicacion.redes?.length > 1 && (
+        <div className="publicar-redes" role="group" aria-label="Red social">
+          {REDES.filter((red) => publicacion.redes.includes(red.valor)).map((red) => (
+            <button
+              key={red.valor}
+              type="button"
+              className={publicacion.red === red.valor ? 'publicar-red publicar-red-activa' : 'publicar-red'}
+              aria-pressed={publicacion.red === red.valor}
+              onClick={() => cambiarRed(red.valor)}
+            >
+              {red.nombre}
+            </button>
+          ))}
+          <small>Cada red tiene su texto listo: cambiar no gasta tokens.</small>
+        </div>
+      )}
       <ImagenConMarca
+        key={publicacion.red ?? redSocial}
         anuncioId={anuncioId}
         texto={textoFinal}
         condiciones={condiciones}
-        formatoInicial={REDES.find((red) => red.valor === redSocial)?.formato}
+        formatoInicial={REDES.find((red) => red.valor === (publicacion.red ?? redSocial))?.formato}
       />
       <RevisionLegal
         observaciones={publicacion.observaciones ?? []}

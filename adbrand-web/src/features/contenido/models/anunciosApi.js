@@ -64,8 +64,9 @@ export function usarVersion(opcionId, numero) {
 }
 
 // Listo para publicar: texto con hashtags (marca + rubro + Perú) y enlace "Pedir por WhatsApp" si hay celular.
-export function prepararPublicacion(id) {
-  return apiRequest(`/contenido/anuncios/${id}/publicar`)
+// HU 10: "red" pide la versión del anuncio para esa red (ya escrita al crearlo: no gasta tokens).
+export function prepararPublicacion(id, red) {
+  return apiRequest(`/contenido/anuncios/${id}/publicar${red ? `?red=${red}` : ''}`)
 }
 
 // HU 65: video corto del anuncio (MP4 vertical de 8 s) para Reels, TikTok o Estados de WhatsApp. Tarda unos segundos.

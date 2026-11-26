@@ -50,6 +50,27 @@ describe('ListoParaPublicar', () => {
     clics.mockRestore()
   })
 
+  it('HU 10: cambia a la versión de otra red sin volver a llamar a la IA', async () => {
+    prepararPublicacion
+      .mockResolvedValueOnce({ ...CON_WHATSAPP, red: 'INSTAGRAM', redes: ['INSTAGRAM', 'FACEBOOK', 'WHATSAPP'] })
+      .mockResolvedValueOnce({
+        ...CON_WHATSAPP,
+        textoParaPublicar: 'Texto más largo para Facebook #PanaderiaRosa',
+        red: 'FACEBOOK',
+        redes: ['INSTAGRAM', 'FACEBOOK', 'WHATSAPP'],
+      })
+    render(<ListoParaPublicar anuncioId={5} />)
+    await userEvent.click(screen.getByRole('button', { name: '📣 Listo para publicar' }))
+
+    const redes = await screen.findByRole('group', { name: 'Red social' })
+    expect(screen.getByRole('button', { name: 'Instagram' })).toHaveAttribute('aria-pressed', 'true')
+    await userEvent.click(screen.getByRole('button', { name: 'Facebook' }))
+
+    expect(prepararPublicacion).toHaveBeenLastCalledWith(5, 'FACEBOOK')
+    expect(await screen.findByText(/Texto más largo para Facebook/)).toBeInTheDocument()
+    expect(redes).toHaveTextContent('cambiar no gasta tokens')
+  })
+
   it('sin celular no ofrece el afiche y explica cómo activarlo', async () => {
     prepararPublicacion.mockResolvedValue({ ...CON_WHATSAPP, enlaceWhatsapp: null, tieneWhatsapp: false })
     const irAMiCuenta = vi.fn()
