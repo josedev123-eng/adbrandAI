@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Splash del sistema (Android 12+): papel, sello AB y empalme con Compose. -->
+    <!-- Splash del sistema (Android 12+): papel de fondo y el logo AB. sobre el índigo de la marca (igual que el
+         ícono de la app y la web). -->
     <style name="Theme.Adbrand" parent="Theme.Adbrand.Base">
         <item name="android:navigationBarColor">@color/papel_fondo</item>
         <item name="android:windowLightNavigationBar">true</item>
@@ -10,7 +11,7 @@
         <item name="android:enforceStatusBarContrast">false</item>
         <item name="android:windowSplashScreenBackground">@color/papel_fondo</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
-        <item name="android:windowSplashScreenIconBackgroundColor">@color/tinta_verde</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/ic_launcher_background</item>
         <item name="android:windowSplashScreenAnimationDuration">300</item>
     </style>
 </resources>

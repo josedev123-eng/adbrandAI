@@ -21,16 +21,39 @@ object GestorSesion : AlmacenSesion {
         if (preferencias != null) return
         synchronized(this) {
             if (preferencias != null) return
-            val claveMaestra = MasterKey.Builder(contexto.applicationContext)
-                .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
-                .build()
-            preferencias = EncryptedSharedPreferences.create(
-                contexto.applicationContext,
-                ARCHIVO,
-                claveMaestra,
-                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-            )
+            val app = contexto.applicationContext
+            preferencias = try {
+                crear(app)
+            } catch (error: Exception) {
+                // La sesión cifrada no se puede leer con la llave de este teléfono (pasa al reinstalar la app,
+                // restaurar un respaldo o cambiar el bloqueo de pantalla en algunos equipos). Antes la app se
+                // cerraba al abrirla; ahora se borra esa sesión vieja y el usuario solo vuelve a iniciar sesión.
+                android.util.Log.w("GestorSesion", "La sesión guardada no se pudo leer; se borra y se crea una nueva.", error)
+                borrarSesionIlegible(app)
+                crear(app)
+            }
+        }
+    }
+
+    private fun crear(app: Context): SharedPreferences {
+        val claveMaestra = MasterKey.Builder(app)
+            .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
+            .build()
+        return EncryptedSharedPreferences.create(
+            app,
+            ARCHIVO,
+            claveMaestra,
+            EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+        )
+    }
+
+    // Borra el archivo de la sesión y la llave maestra del Keystore, para crear ambos de nuevo.
+    private fun borrarSesionIlegible(app: Context) {
+        app.deleteSharedPreferences(ARCHIVO)
+        runCatching {
+            java.security.KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+                .deleteEntry(MasterKey.DEFAULT_MASTER_KEY_ALIAS)
         }
     }
 
