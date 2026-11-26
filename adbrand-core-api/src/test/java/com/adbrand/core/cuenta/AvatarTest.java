@@ -66,14 +66,14 @@ class AvatarTest {
     void puedeUsarElLogoDelKit() throws Exception {
         KitMarca kit = new KitMarca();
         kit.setLogoImagen(base64Png(512, 512));
-        when(kits.findFirstByUsuarioIdOrderByFechaActualizacionDescIdDesc(5L)).thenReturn(Optional.of(kit));
+        when(kits.kitActivo(5L)).thenReturn(Optional.of(kit));
 
         assertThat(servicio.cambiar(5L, null, true).avatarImagen()).startsWith("data:image/png;base64,");
     }
 
     @Test
     void sinLogoEnElKitLoDiceClaro() {
-        when(kits.findFirstByUsuarioIdOrderByFechaActualizacionDescIdDesc(5L)).thenReturn(Optional.of(new KitMarca()));
+        when(kits.kitActivo(5L)).thenReturn(Optional.of(new KitMarca()));
 
         assertThatThrownBy(() -> servicio.cambiar(5L, null, true))
                 .isInstanceOf(SolicitudInvalidaException.class).hasMessageContaining("todavía no tiene logo");

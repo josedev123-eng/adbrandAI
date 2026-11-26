@@ -87,6 +87,10 @@ class KitMarcaServiceTest {
         assertThat(kit.simulado()).isFalse();
 
         assertThat(guardado.getUsuarioId()).isEqualTo(1L);
+        // V77: el kit nuevo queda activo y el anterior deja de serlo.
+        assertThat(guardado.isActivo()).isTrue();
+        assertThat(kit.activo()).isTrue();
+        verify(kits).desactivarTodos(1L);
         assertThat(guardado.getNombreNegocio()).isEqualTo("Panadería Doña Rosa");
         assertThat(guardado.getSector()).isEqualTo("Panadería");
         assertThat(guardado.getPaletaSugerida()).isEqualTo("Verde y crema");

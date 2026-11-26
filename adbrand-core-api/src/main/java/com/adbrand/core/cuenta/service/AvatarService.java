@@ -38,7 +38,7 @@ public class AvatarService {
     public UsuarioResponse cambiar(Long usuarioId, String imagen, boolean usarLogoDelKit) {
         BufferedImage original;
         if (usarLogoDelKit) {
-            String logo = kits.findFirstByUsuarioIdOrderByFechaActualizacionDescIdDesc(usuarioId)
+            String logo = kits.kitActivo(usuarioId)
                     .map(kit -> kit.getLogoImagen())
                     .filter(base64 -> base64 != null && !base64.isBlank())
                     .orElseThrow(() -> new SolicitudInvalidaException("SIN_LOGO",

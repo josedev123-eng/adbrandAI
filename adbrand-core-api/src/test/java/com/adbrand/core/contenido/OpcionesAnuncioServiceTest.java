@@ -96,7 +96,7 @@ class OpcionesAnuncioServiceTest {
 
         when(perfilService.obtener(1L)).thenReturn(new PerfilNegocioResponse(
                 1L, "Panadería Doña Rosa", "Panadería", "Familias del barrio", Tono.CERCANO, null, null));
-        when(kits.findFirstByUsuarioIdOrderByFechaActualizacionDescIdDesc(1L)).thenReturn(Optional.empty());
+        when(kits.kitActivo(1L)).thenReturn(Optional.empty());
         when(filtro.revisar(anyString())).thenReturn(ResultadoRevision.sinObservaciones());
         when(contenidos.save(any(Contenido.class))).thenAnswer(invocacion -> {
             Contenido contenido = invocacion.getArgument(0);
@@ -331,7 +331,7 @@ class OpcionesAnuncioServiceTest {
         KitMarca kit = new KitMarca();
         kit.setPaletaColores("#d97724 - Ámbar horneado\n#6E3B1E - Marrón tostado");
         kit.setEstiloVisual("ARTESANAL");
-        when(kits.findFirstByUsuarioIdOrderByFechaActualizacionDescIdDesc(1L)).thenReturn(Optional.of(kit));
+        when(kits.kitActivo(1L)).thenReturn(Optional.of(kit));
         when(ia.generarTexto(anyString(), anyString(), any(), any()))
                 .thenReturn("{\"opciones\": [\"Uno\", \"Dos\", \"Tres\", \"Cuatro\"]}");
 

@@ -70,7 +70,7 @@ class PrevisualizacionServiceTest {
 
     @Test
     void sinKitDevuelveNullYLosAnunciosIgualSeListan() {
-        when(kits.findFirstByUsuarioIdOrderByFechaActualizacionDescIdDesc(1L)).thenReturn(Optional.empty());
+        when(kits.kitActivo(1L)).thenReturn(Optional.empty());
         when(contenidos.findByUsuarioIdOrderByFechaCreacionDescIdDesc(1L))
                 .thenReturn(List.of(anuncio("Hoy hay ofertas")));
 
@@ -83,7 +83,7 @@ class PrevisualizacionServiceTest {
 
     @Test
     void conKitDevuelveElKitMasRecienteYLosAnuncios() {
-        when(kits.findFirstByUsuarioIdOrderByFechaActualizacionDescIdDesc(1L)).thenReturn(Optional.of(kit()));
+        when(kits.kitActivo(1L)).thenReturn(Optional.of(kit()));
         when(contenidos.findByUsuarioIdOrderByFechaCreacionDescIdDesc(1L))
                 .thenReturn(List.of(anuncio("Primero"), anuncio("Segundo")));
 
@@ -98,7 +98,7 @@ class PrevisualizacionServiceTest {
 
     @Test
     void comoMaximoDevuelveVeinteAnuncios() {
-        when(kits.findFirstByUsuarioIdOrderByFechaActualizacionDescIdDesc(1L)).thenReturn(Optional.empty());
+        when(kits.kitActivo(1L)).thenReturn(Optional.empty());
         when(contenidos.findByUsuarioIdOrderByFechaCreacionDescIdDesc(1L))
                 .thenReturn(IntStream.range(0, 25).mapToObj(i -> anuncio("Anuncio " + i)).toList());
 
@@ -162,7 +162,7 @@ class PrevisualizacionServiceTest {
     void enFormatoVerticalElTextoLargoSeAcortaYSeMarcaComoRecortado() {
         String largo = "Este viernes el pan de yema viene doble: trae a quien quieras y llévate dos panes por el precio "
                 + "de uno, recién salidos del horno.";
-        when(kits.findFirstByUsuarioIdOrderByFechaActualizacionDescIdDesc(1L)).thenReturn(Optional.empty());
+        when(kits.kitActivo(1L)).thenReturn(Optional.empty());
         when(contenidos.findByUsuarioIdOrderByFechaCreacionDescIdDesc(1L)).thenReturn(List.of(anuncio(largo), anuncio("2x1 hoy")));
 
         PrevisualizacionResponse respuesta = servicio.obtener(1L, FormatoAnuncio.VERTICAL);

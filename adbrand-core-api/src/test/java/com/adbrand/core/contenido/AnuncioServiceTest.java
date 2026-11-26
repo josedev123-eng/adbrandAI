@@ -260,7 +260,7 @@ class AnuncioServiceTest {
         KitMarca kit = new KitMarca();
         kit.setTipografiaPrimaria("Georgia");
         kit.setVozMarca("Elegante y sobria, trata de usted al cliente.");
-        when(kits.findFirstByUsuarioIdOrderByFechaActualizacionDescIdDesc(1L)).thenReturn(Optional.of(kit));
+        when(kits.kitActivo(1L)).thenReturn(Optional.of(kit));
         when(ia.generarTexto(anyString(), anyString(), any(), any())).thenReturn("Texto del anuncio");
 
         servicio.generar(1L, new GenerarAnuncioRequest("2 panetones por S/ 35", RedSocial.INSTAGRAM));
@@ -290,7 +290,7 @@ class AnuncioServiceTest {
         perfilConTono(Tono.CERCANO);
         KitMarca kit = new KitMarca();
         kit.setVozMarca("Divertida, con juegos de palabras.");
-        when(kits.findFirstByUsuarioIdOrderByFechaActualizacionDescIdDesc(1L)).thenReturn(Optional.of(kit));
+        when(kits.kitActivo(1L)).thenReturn(Optional.of(kit));
         when(ia.generarTexto(anyString(), anyString(), any(), any())).thenReturn("Versión regenerada");
         when(contenidos.findById(10L)).thenReturn(Optional.of(contenidoDe(10L, "Promo", RedSocial.FACEBOOK)));
 

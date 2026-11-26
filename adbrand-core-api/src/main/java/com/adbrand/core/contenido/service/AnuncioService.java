@@ -39,9 +39,9 @@ public class AnuncioService {
         this.kits = kits;
     }
 
-    // HU 31: la identidad del kit editado más reciente; null si el negocio aún no tiene kit.
+    // HU 31 y V77: la identidad del kit activo; null si el negocio aún no tiene kit.
     private IdentidadMarca identidadActual(Long usuarioId) {
-        return kits.findFirstByUsuarioIdOrderByFechaActualizacionDescIdDesc(usuarioId)
+        return kits.kitActivo(usuarioId)
                 .map(IdentidadMarca::desde)
                 .orElse(null);
     }

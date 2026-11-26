@@ -64,6 +64,12 @@ public class KitMarcaController {
     }
 
     // HU 29: guarda el logo diseñado en el editor interactivo como una versión nueva del kit.
+    // V77: elige el kit que usan los anuncios.
+    @PutMapping("/{id}/activo")
+    public KitMarcaGeneradoResponse activar(@RequestAttribute("usuarioId") Long usuarioId, @PathVariable Long id) {
+        return servicio.activar(usuarioId, id);
+    }
+
     @PutMapping("/{id}/logo")
     public KitMarcaGeneradoResponse guardarLogo(@RequestAttribute("usuarioId") Long usuarioId, @PathVariable Long id,
                                                 @Valid @RequestBody LogoDiseno logo) {

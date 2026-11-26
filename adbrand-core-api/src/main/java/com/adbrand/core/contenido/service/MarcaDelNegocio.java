@@ -52,7 +52,7 @@ public class MarcaDelNegocio {
 
     @Transactional(readOnly = true)
     public Marca de(Long usuarioId) {
-        KitMarca kit = kits.findFirstByUsuarioIdOrderByFechaActualizacionDescIdDesc(usuarioId).orElse(null);
+        KitMarca kit = kits.kitActivo(usuarioId).orElse(null);
         String nombre = kit != null && noVacio(kit.getNombreNegocio()) ? kit.getNombreNegocio() : nombreDelNegocio(usuarioId);
         List<Color> colores = colores(kit == null ? null : kit.getPaletaColores());
         return new Marca(

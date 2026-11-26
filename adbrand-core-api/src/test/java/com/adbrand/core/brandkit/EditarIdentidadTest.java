@@ -134,9 +134,9 @@ class EditarIdentidadTest {
     void losAnunciosNuevosTomanElKitEditadoMasReciente() throws Exception {
         guardarIdentidad(duenio, IDENTIDAD).andExpect(status().isOk());
 
-        assertThat(kits.findFirstByUsuarioIdOrderByFechaActualizacionDescIdDesc(duenio.getId()))
+        assertThat(kits.kitActivo(duenio.getId()))
                 .get().extracting(KitMarca::getVozMarca)
                 .isEqualTo("Elegante y sobria, trata de usted al cliente.");
-        assertThat(kits.findFirstByUsuarioIdOrderByFechaActualizacionDescIdDesc(otraEmpresa.getId())).isEmpty();
+        assertThat(kits.kitActivo(otraEmpresa.getId())).isEmpty();
     }
 }

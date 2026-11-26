@@ -81,6 +81,13 @@ public class KitMarca {
     @Column(name = "logo_origen", length = 10)
     private String logoOrigen;
 
+    // V77: el kit que usa la cuenta (uno solo por cuenta). Editar un kit no lo cambia.
+    @Column(nullable = false)
+    private boolean activo;
+
+    public boolean isActivo() { return activo; }
+    public void setActivo(boolean activo) { this.activo = activo; }
+
     @Column(name = "fecha_creacion", nullable = false, updatable = false)
     private LocalDateTime fechaCreacion;
 

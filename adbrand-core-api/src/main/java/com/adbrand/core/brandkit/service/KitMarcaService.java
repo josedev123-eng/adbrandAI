@@ -68,6 +68,9 @@ public class KitMarcaService {
             kit.setVozMarca(comoTexto(node.get("voz_marca")));
             guardarIdentidad(kit, datos, node.get("eslogan_opciones"));
 
+            // V77: un kit recién generado pasa a ser el activo (el anterior deja de serlo).
+            kits.desactivarTodos(usuarioId);
+            kit.setActivo(true);
             return kits.save(kit);
         } catch (Exception e) {
             throw new RuntimeException("Error parseando respuesta de IA para Kit de Marca: " + e.getMessage(), e);
@@ -151,6 +154,22 @@ public class KitMarcaService {
                 kit.getPaletaSugerida(), kit.getValoresEslogan(),
                 kit.getEstiloVisual() == null || kit.getEstiloVisual().isBlank() ? "MODERNO" : kit.getEstiloVisual(),
                 kit.getSentimiento(), kit.getDiferencial(), null));
+    }
+
+    // V77: "Usar este kit". Solo un kit de la misma cuenta; el que estaba activo deja de estarlo.
+    @Transactional
+    public KitMarcaGeneradoResponse activar(Long usuarioId, Long kitId) {
+        KitMarca kit = kits.findById(kitId)
+                .filter(encontrado -> encontrado.getUsuarioId().equals(usuarioId))
+                .orElseThrow(() -> new RecursoNoEncontradoException(
+                        "KIT_MARCA_NO_ENCONTRADO", "Kit de Marca no encontrado: " + kitId));
+        if (!kit.isActivo()) {
+            kits.desactivarTodos(usuarioId);
+            kit = kits.findById(kitId).orElseThrow();
+            kit.setActivo(true);
+            kit = kits.save(kit);
+        }
+        return KitMarcaGeneradoResponse.desde(kit, false);
     }
 
     @Transactional(readOnly = true)

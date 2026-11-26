@@ -18,7 +18,9 @@ public record KitMarcaGeneradoResponse(
         String eslogan,
         java.util.List<String> esloganOpciones,
         String logoImagen,
-        String logoOrigen) {
+        String logoOrigen,
+        // V77: si es el kit que usan los anuncios.
+        boolean activo) {
 
     public static KitMarcaGeneradoResponse desde(com.adbrand.core.brandkit.entity.KitMarca kit, boolean simulado) {
         return new KitMarcaGeneradoResponse(
@@ -38,6 +40,7 @@ public record KitMarcaGeneradoResponse(
                 kit.getEsloganOpciones() == null ? java.util.List.of()
                         : kit.getEsloganOpciones().lines().map(String::trim).filter(s -> !s.isEmpty()).toList(),
                 kit.logoImagenDataUrl(),
-                kit.getLogoOrigen());
+                kit.getLogoOrigen(),
+                kit.isActivo());
     }
 }

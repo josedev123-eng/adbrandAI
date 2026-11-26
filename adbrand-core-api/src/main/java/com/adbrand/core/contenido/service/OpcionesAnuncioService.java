@@ -266,7 +266,7 @@ public class OpcionesAnuncioService {
     }
 
     private EstiloMarca estiloDelKit(Long usuarioId) {
-        return kits.findFirstByUsuarioIdOrderByFechaActualizacionDescIdDesc(usuarioId)
+        return kits.kitActivo(usuarioId)
                 .map(kit -> {
                     List<String> colores = new ArrayList<>();
                     Matcher encontrado = COLOR_HEX.matcher(kit.getPaletaColores() == null ? "" : kit.getPaletaColores());

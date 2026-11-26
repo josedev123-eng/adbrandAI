@@ -86,7 +86,7 @@ public class PrevisualizacionService {
     @Transactional(readOnly = true)
     public PrevisualizacionResponse obtener(Long usuarioId, FormatoAnuncio formato) {
         KitMarcaGeneradoResponse kit = kits
-                .findFirstByUsuarioIdOrderByFechaActualizacionDescIdDesc(usuarioId)
+                .kitActivo(usuarioId)
                 .map(encontrado -> KitMarcaGeneradoResponse.desde(encontrado, false))
                 .orElse(null);
 
