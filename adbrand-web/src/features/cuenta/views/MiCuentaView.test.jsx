@@ -152,7 +152,7 @@ describe('MiCuentaView: color del avatar', () => {
     expect(await screen.findByText('Tu plan y tu uso este mes')).toBeInTheDocument()
     expect(screen.getByText('Pro')).toBeInTheDocument()
     expect(screen.getByRole('progressbar', { name: 'IA del plan' })).toHaveAttribute('aria-valuenow', '16')
-    expect(screen.getByText(/te alcanza para ≈ 25 anuncios más/i)).toBeInTheDocument()
+    expect(screen.getByText(/te alcanza para ≈ 63 anuncios más/i)).toBeInTheDocument()
     expect(screen.getByRole('progressbar', { name: 'Retoques de imagen' })).toHaveAttribute('aria-valuenow', '0')
 
     await userEvent.click(screen.getByRole('button', { name: 'Cambiar de plan' }))

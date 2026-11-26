@@ -14,7 +14,7 @@ vi.mock('../models/pagosApi', () => ({
 
 const PLANES = [
   { id: 1, nombre: 'Básico', precio: 29.9, limiteTokens: 50000, descripcion: 'Para empezar.' },
-  { id: 2, nombre: 'Pro', precio: 59.9, limiteTokens: 150000, descripcion: 'Para crecer.' },
+  { id: 2, nombre: 'Pro', precio: 59.9, limiteTokens: 80000, descripcion: 'Para crecer.' },
   { id: 3, nombre: 'Premium', precio: 99.9, limiteTokens: 400000, descripcion: 'Sin límites prácticos.' },
 ]
 
@@ -42,7 +42,7 @@ describe('PlanesView', () => {
     render(<PlanesView />)
 
     const pro = await screen.findByRole('list', { name: 'Ventajas del plan Pro' })
-    expect(pro).toHaveTextContent('≈ 30 anuncios con 4 opciones al mes')
+    expect(pro).toHaveTextContent('≈ 40 anuncios con 4 opciones al mes')
     expect(pro).toHaveTextContent('Video para Reels y Estados de WhatsApp')
     expect(screen.getByRole('list', { name: 'Ventajas del plan Premium' })).toHaveTextContent('Atención preferente')
   })
