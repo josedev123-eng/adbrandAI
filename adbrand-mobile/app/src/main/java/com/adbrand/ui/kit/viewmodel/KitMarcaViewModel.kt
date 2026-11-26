@@ -33,7 +33,9 @@ const val TAMANO_MAXIMO_LOGO = 2 * 1024 * 1024
 
 data class KitMarcaEstado(
     val cargando: Boolean = true,
+    // El kit activo (V77) y todos los de la cuenta, para elegir cuál usan los anuncios.
     val kit: KitMarca? = null,
+    val kits: List<KitMarca> = emptyList(),
     // Cuestionario: nombre y rubro llegan solos del perfil de marca.
     val nombre: String = "",
     val rubro: String = "",
@@ -68,14 +70,33 @@ class KitMarcaViewModel(
         viewModelScope.launch {
             _estado.update { it.copy(cargando = true, error = null) }
             val kit = (kits.actual() as? Resultado.Exito)?.dato
+            val todos = (kits.listar() as? Resultado.Exito)?.dato.orEmpty()
             val datos = (perfil.obtener() as? Resultado.Exito)?.dato
             _estado.update {
                 it.copy(
                     cargando = false,
                     kit = kit,
+                    kits = todos,
                     nombre = it.nombre.ifBlank { datos?.nombreComercial.orEmpty() },
                     rubro = it.rubro.ifBlank { datos?.rubro.orEmpty() }
                 )
+            }
+        }
+    }
+
+    // V77: "Usar este kit". Los anuncios nuevos, la imagen final, el video y el afiche usan esa marca.
+    fun usarKit(kitId: Long) {
+        viewModelScope.launch {
+            when (val resultado = kits.activar(kitId)) {
+                is Resultado.Exito -> _estado.update {
+                    it.copy(
+                        kit = resultado.dato,
+                        kits = it.kits.map { k -> k.copy(activo = k.id == kitId) },
+                        exito = "Listo: tus anuncios usarán el kit de \"${resultado.dato.nombreNegocio}\".",
+                        error = null
+                    )
+                }
+                is Resultado.Error -> _estado.update { it.copy(error = resultado.mensaje) }
             }
         }
     }
@@ -123,7 +144,14 @@ class KitMarcaViewModel(
             )
             when (val resultado = kits.generar(datos)) {
                 is Resultado.Exito -> _estado.update {
-                    it.copy(generando = false, kit = resultado.dato, creandoOtro = false, exito = "¡Listo! Tu kit de marca está creado.")
+                    // V77: el kit nuevo queda activo y el anterior deja de serlo.
+                    it.copy(
+                        generando = false,
+                        kit = resultado.dato,
+                        kits = it.kits.map { k -> k.copy(activo = false) } + resultado.dato.copy(activo = true),
+                        creandoOtro = false,
+                        exito = "¡Listo! Tu kit de marca está creado."
+                    )
                 }
                 is Resultado.Error -> _estado.update { it.copy(generando = false, error = resultado.mensaje) }
             }

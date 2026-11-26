@@ -52,7 +52,9 @@ data class KitMarca(
     val eslogan: String = "",
     val esloganOpciones: List<String> = emptyList(),
     val logoImagen: String? = null,
-    val logoOrigen: String? = null
+    val logoOrigen: String? = null,
+    // V77: el kit que usan los anuncios (uno solo por cuenta).
+    val activo: Boolean = false
 )
 
 // HU 46: textoAjustado es el texto que entra en el formato elegido; recortado = se acortó con "…".

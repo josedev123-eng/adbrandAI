@@ -23,7 +23,13 @@ data class DatosKitMarca(
 // GET /api/kit-marca, POST /api/kit-marca/generar y, de la identidad de marca, logo/opciones, logo-imagen,
 // eslogan y manual (PDF).
 interface KitMarcaRepository {
+    // El kit activo (V77), el que usan los anuncios.
     suspend fun actual(): Resultado<KitMarca?>
+
+    // V77: todos los kits de la cuenta y "Usar este kit". Por defecto fallan (pruebas sin red).
+    suspend fun listar(): Resultado<List<KitMarca>> = Resultado.Error("No disponible")
+    suspend fun activar(kitId: Long): Resultado<KitMarca> = Resultado.Error("No disponible")
+
     suspend fun generar(datos: DatosKitMarca): Resultado<KitMarca>
     suspend fun proponerLogos(kitId: Long): Resultado<List<String>>
     suspend fun guardarLogo(kitId: Long, dataUrl: String, origen: String): Resultado<KitMarca>
@@ -33,15 +39,25 @@ interface KitMarcaRepository {
 
 class KitMarcaRepositoryRemoto : KitMarcaRepository {
 
-    override suspend fun actual(): Resultado<KitMarca?> {
+    override suspend fun actual(): Resultado<KitMarca?> = when (val todos = listar()) {
+        // V77: el kit activo; si ninguno viene marcado, el más reciente (id mayor).
+        is Resultado.Exito -> Resultado.Exito(todos.dato.firstOrNull { it.activo } ?: todos.dato.maxByOrNull { it.id ?: 0L })
+        is Resultado.Error -> todos
+    }
+
+    override suspend fun listar(): Resultado<List<KitMarca>> {
         val respuesta = ClienteApi.ejecutarAsync("GET", "kit-marca").getOrElse { return AnuncioJson.errorDeRed(it) }
         if (!respuesta.esExitosa) return AnuncioJson.error(respuesta, "No se pudo cargar tu kit de marca.")
         return leer {
             val lista = JSONArray(respuesta.cuerpo)
-            // El más reciente es el de id mayor.
-            val kits = (0 until lista.length()).map { kitDesde(lista.getJSONObject(it)) }
-            kits.maxByOrNull { it.id ?: 0L }
+            (0 until lista.length()).map { kitDesde(lista.getJSONObject(it)) }
         }
+    }
+
+    override suspend fun activar(kitId: Long): Resultado<KitMarca> {
+        val respuesta = ClienteApi.ejecutarAsync("PUT", "kit-marca/$kitId/activo", "{}").getOrElse { return AnuncioJson.errorDeRed(it) }
+        if (!respuesta.esExitosa) return AnuncioJson.error(respuesta, "No se pudo cambiar el kit activo.")
+        return leer { kitDesde(JSONObject(respuesta.cuerpo)) }
     }
 
     override suspend fun generar(datos: DatosKitMarca): Resultado<KitMarca> {
@@ -128,6 +144,7 @@ class KitMarcaRepositoryRemoto : KitMarcaRepository {
             logoDiseno = logo,
             eslogan = AnuncioJson.texto(json, "eslogan"),
             esloganOpciones = opciones,
+            activo = json.optBoolean("activo", false),
             logoImagen = AnuncioJson.texto(json, "logoImagen").ifBlank { null },
             logoOrigen = AnuncioJson.texto(json, "logoOrigen").ifBlank { null }
         )

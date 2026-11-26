@@ -97,6 +97,7 @@ fun KitMarcaScreen(viewModel: KitMarcaViewModel = viewModel()) {
             !estado.mostrarFormulario && estado.kit != null -> {
                 TuIdentidad(estado, viewModel)
                 TarjetaKit(estado.kit!!)
+                if (estado.kits.size > 1) TusKits(estado, viewModel)
                 BotonSecundario(texto = "Crear otro kit", onClick = viewModel::crearOtro, icono = Icons.Filled.AutoAwesome)
             }
             else -> Formulario(viewModel)
@@ -367,6 +368,38 @@ private fun TarjetaKit(kit: KitMarca) {
                 Text("Cómo habla tu marca", style = MaterialTheme.typography.labelLarge, color = TextoPrincipal)
             }
             Text(kit.vozMarca, style = MaterialTheme.typography.bodyMedium, color = TextoSecundario)
+        }
+    }
+}
+
+// V77: los kits de la cuenta. El activo es el que usan los anuncios; los demás se pueden activar.
+@Composable
+private fun TusKits(estado: KitMarcaEstado, viewModel: KitMarcaViewModel) {
+    Tarjeta {
+        Text("Tus kits", style = MaterialTheme.typography.titleLarge, color = TextoPrincipal)
+        Text(
+            "Tus anuncios usan el kit activo. Puedes cambiarlo cuando quieras.",
+            style = MaterialTheme.typography.bodySmall,
+            color = TextoSecundario
+        )
+        estado.kits.sortedByDescending { it.id ?: 0L }.forEach { kit ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    kit.nombreNegocio.ifBlank { "Kit ${kit.id}" },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextoPrincipal,
+                    modifier = Modifier.weight(1f)
+                )
+                if (kit.activo) {
+                    Text("✓ Kit activo", color = com.adbrand.core.theme.ExitoVerde, style = MaterialTheme.typography.labelLarge)
+                } else {
+                    TextButton(onClick = { kit.id?.let(viewModel::usarKit) }) { Text("Usar este kit") }
+                }
+            }
         }
     }
 }
