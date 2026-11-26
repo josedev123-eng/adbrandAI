@@ -39,7 +39,9 @@ class MesContenidoTest {
                 .filter(f -> f.nombre().equals("Navidad")).findFirst().orElseThrow();
 
         assertThat(navidad.ideaPara("Panadería y pastelería")).contains("Panetones");
-        assertThat(navidad.ideaPara("Servicios profesionales")).isEqualTo(navidad.idea());
+        // Un rubro sin idea propia para Navidad usa la idea de su tipo de negocio (no una de comida).
+        assertThat(navidad.ideaPara("Servicios profesionales")).contains("reserva tu cita");
+        assertThat(navidad.ideaPara("Consultoría")).isEqualTo(navidad.idea());
         assertThat(navidad.ideaPara(null)).isEqualTo(navidad.idea());
     }
 

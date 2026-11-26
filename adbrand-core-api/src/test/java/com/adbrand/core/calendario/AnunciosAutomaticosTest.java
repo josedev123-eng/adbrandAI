@@ -154,6 +154,56 @@ class AnunciosAutomaticosTest {
         assertThat(sugeridos("ERROR")).isPositive();
     }
 
+    @Test
+    void conProductoElegidoElAnuncioEsDeEseProductoYUsaSuFoto() {
+        servicio.guardar(cuenta, true, List.of(), HOY);
+        String foto = "data:image/png;base64,iVBORw0KGgo=";
+        var preferencia = servicio.guardarProducto(cuenta, "NAVIDAD", "Set de perfumes a S/ 89", foto, HOY);
+        assertThat(preferencia.festivos()).filteredOn(f -> f.codigo().equals("NAVIDAD")).singleElement()
+                .matches(f -> f.producto() != null && f.producto().conFoto());
+
+        servicio.simular(cuenta, HOY);
+
+        verify(opciones).generar(eq(cuenta), argThat(pedido -> "Navidad".equals(pedido.ocasion())
+                && pedido.oferta().startsWith("Set de perfumes a S/ 89") && foto.equals(pedido.foto())
+                && pedido.oferta().contains("ambiente de Navidad")), eq(OrigenConsumo.ANUNCIO_AUTOMATICO));
+    }
+
+    @Test
+    void lasFechasDeComidaNoSalenParaUnaTiendaDeCosmeticosYSuIdeaEsDeBelleza() {
+        jdbc.update("INSERT INTO perfil_negocio (usuario_id, nombre_comercial, rubro, publico_objetivo, tono) VALUES (?, ?, ?, ?, ?)",
+                cuenta, "Glow Cosméticos", "Cosméticos", "Mujeres jóvenes", "CERCANO");
+
+        var festivos = servicio.guardar(cuenta, true, List.of(), LocalDate.of(2026, 6, 1)).festivos();
+
+        assertThat(festivos).extracting(AnunciosAutomaticosService.Festivo::nombre)
+                .doesNotContain("Día del Ceviche", "Día del Pollo a la Brasa", "Día del Café Peruano")
+                .contains("Navidad");
+        var navidad = com.adbrand.core.calendario.service.FechasPeruanas.delAnio(2026).stream()
+                .filter(f -> f.nombre().equals("Navidad")).findFirst().orElseThrow();
+        assertThat(navidad.ideaPara("Cosméticos")).contains("belleza").doesNotContain("pavo");
+        assertThat(navidad.ideaPara("Ferretería")).contains("casa");
+        assertThat(navidad.idea()).doesNotContain("combos");
+    }
+
+    @Test
+    void sinActivarSeSugiereLaTarjetaNuevoYLaFechaGrandeQueSeAcercaHastaQueLaCierre() {
+        var sugerencia = servicio.sugerencia(cuenta, LocalDate.of(2026, 12, 18));
+        assertThat(sugerencia.nuevo()).isTrue();
+        assertThat(sugerencia.proximaFecha().codigo()).isEqualTo("NAVIDAD");
+
+        servicio.cerrarAviso(cuenta, "NAVIDAD-2026");
+        servicio.cerrarAviso(cuenta, "NUEVO");
+        var cerrada = servicio.sugerencia(cuenta, LocalDate.of(2026, 12, 18));
+        assertThat(cerrada.nuevo()).isFalse();
+        // Navidad ya no sale; el siguiente festivo dentro de los 15 días (Fin de Año) sí.
+        assertThat(cerrada.proximaFecha().codigo()).isEqualTo("FIN_DE_ANO");
+        // Lejos de una fecha grande no hay aviso, y con la función encendida no se sugiere nada.
+        assertThat(servicio.sugerencia(cuenta, LocalDate.of(2026, 8, 1)).proximaFecha()).isNull();
+        servicio.guardar(cuenta, true, List.of(), HOY);
+        assertThat(servicio.sugerencia(cuenta, HOY).nuevo()).isFalse();
+    }
+
     private Campana evento(String nombre, boolean anuncioAuto) {
         Campana campana = new Campana();
         campana.setUsuarioId(cuenta);

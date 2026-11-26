@@ -39,16 +39,24 @@ public class AnunciosAutomaticosService {
     public static final int DIAS_ANTES = 5;
     private static final DateTimeFormatter DIA = DateTimeFormatter.ofPattern("dd/MM");
 
-    public record Festivo(String codigo, String nombre, LocalDate fecha, boolean activo) {
+    // "producto": lo que el dueño eligió promocionar en esa fecha (null si no eligió).
+    public record Festivo(String codigo, String nombre, LocalDate fecha, boolean activo, Producto producto) {
     }
 
-    public record Preferencia(boolean activo, List<Festivo> festivos, List<Sugerido> listos) {
+    public record Producto(String descripcion, boolean conFoto) {
+    }
+
+    // "eventos": los eventos propios con la casilla marcada (también pueden llevar su producto).
+    public record Preferencia(boolean activo, List<Festivo> festivos, List<Festivo> eventos, List<Sugerido> listos) {
     }
 
     public record Sugerido(Long id, String nombre, LocalDate fecha, Long contenidoId) {
     }
 
     private record Pendiente(Long usuarioId, String origen, String clave, String nombre, LocalDate fecha, String idea) {
+    }
+
+    private record ProductoGuardado(String descripcion, String foto) {
     }
 
     private final JdbcTemplate jdbc;
@@ -77,8 +85,17 @@ public class AnunciosAutomaticosService {
     public Preferencia preferencia(Long usuarioId, LocalDate hoy) {
         boolean activo = activo(usuarioId);
         Set<String> excluidos = excluidos(usuarioId);
+        String rubro = rubroDe(usuarioId);
+        Map<String, ProductoGuardado> productos = productos(usuarioId);
         List<Festivo> festivos = proximosFestivos(hoy).stream()
-                .map(f -> new Festivo(codigoDe(f.nombre()), f.nombre(), f.fecha(), !excluidos.contains(codigoDe(f.nombre()))))
+                .filter(f -> f.aplicaA(rubro))
+                .map(f -> new Festivo(codigoDe(f.nombre()), f.nombre(), f.fecha(), !excluidos.contains(codigoDe(f.nombre())),
+                        resumen(productos.get(codigoDe(f.nombre())))))
+                .toList();
+        List<Festivo> eventos = campanas.findAll().stream()
+                .filter(c -> c.getUsuarioId().equals(usuarioId) && c.isAnuncioAuto() && !c.getFechaInicio().isBefore(hoy))
+                .map(c -> new Festivo("CAMPANA_" + c.getId(), c.getNombre(), c.getFechaInicio(), true,
+                        resumen(productos.get("CAMPANA_" + c.getId()))))
                 .toList();
         List<Sugerido> listos = jdbc.query("""
                 SELECT id, nombre, fecha, contenido_id FROM anuncio_sugerido
@@ -87,7 +104,7 @@ public class AnunciosAutomaticosService {
                 (rs, i) -> new Sugerido(rs.getLong("id"), rs.getString("nombre"), rs.getDate("fecha").toLocalDate(),
                         rs.getObject("contenido_id") == null ? null : rs.getLong("contenido_id")),
                 usuarioId);
-        return new Preferencia(activo, festivos, listos);
+        return new Preferencia(activo, festivos, eventos, listos);
     }
 
     // Encender o apagar, y los festivos que no quiere (códigos).
@@ -101,6 +118,92 @@ public class AnunciosAutomaticosService {
                 SET activo = EXCLUDED.activo, festivos_excluidos = EXCLUDED.festivos_excluidos, actualizado_en = now()""",
                 usuarioId, activo, excluidos);
         return preferencia(usuarioId, hoy);
+    }
+
+    // Para que el dueño descubra la función (solo si no la tiene encendida):
+    // - "nuevo": la tarjeta "Nuevo: anuncios listos para tus fechas" en Inicio, hasta que la active o la cierre;
+    // - "proximaFecha": el festivo de su rubro que llega en DIAS_AVISO días o menos ("🎁 Faltan 12 días para Navidad").
+    public static final int DIAS_AVISO = 15;
+
+    public record Sugerencia(boolean nuevo, Festivo proximaFecha) {
+    }
+
+    public Sugerencia sugerencia(Long usuarioId, LocalDate hoy) {
+        if (activo(usuarioId)) {
+            return new Sugerencia(false, null);
+        }
+        Set<String> cerrados = cerrados(usuarioId);
+        String rubro = rubroDe(usuarioId);
+        Festivo proxima = proximosFestivos(hoy).stream()
+                .filter(f -> f.aplicaA(rubro))
+                .filter(f -> !f.fecha().isAfter(hoy.plusDays(DIAS_AVISO)))
+                .filter(f -> !cerrados.contains(codigoDe(f.nombre()) + "-" + f.fecha().getYear()))
+                .findFirst()
+                .map(f -> new Festivo(codigoDe(f.nombre()), f.nombre(), f.fecha(), false, null))
+                .orElse(null);
+        return new Sugerencia(!cerrados.contains("NUEVO"), proxima);
+    }
+
+    // "Ahora no" o la X: no se vuelve a mostrar ese aviso ("NUEVO" o "NAVIDAD-2026").
+    public void cerrarAviso(Long usuarioId, String aviso) {
+        if (aviso == null || !aviso.matches("[A-Z0-9_]{1,60}(-\\d{4})?")) {
+            return;
+        }
+        Set<String> cerrados = new LinkedHashSet<>(cerrados(usuarioId));
+        cerrados.add(aviso);
+        jdbc.update("""
+                INSERT INTO preferencia_anuncio_auto (usuario_id, avisos_cerrados, actualizado_en) VALUES (?, ?, now())
+                ON CONFLICT (usuario_id) DO UPDATE SET avisos_cerrados = EXCLUDED.avisos_cerrados, actualizado_en = now()""",
+                usuarioId, String.join(",", cerrados));
+    }
+
+    private Set<String> cerrados(Long usuarioId) {
+        List<String> fila = jdbc.queryForList("SELECT avisos_cerrados FROM preferencia_anuncio_auto WHERE usuario_id = ?",
+                String.class, usuarioId);
+        return fila.isEmpty() ? Set.of() : separar(fila.get(0));
+    }
+
+    // El producto a promocionar en una fecha: foto opcional (data URL JPG o PNG) y una línea con el producto.
+    public Preferencia guardarProducto(Long usuarioId, String clave, String descripcion, String foto, LocalDate hoy) {
+        if (clave == null || !clave.matches("[A-Z0-9_]{1,80}")) {
+            throw new com.adbrand.core.shared.error.SolicitudInvalidaException("FECHA_INVALIDA", "Esa fecha no existe.");
+        }
+        String texto = descripcion == null ? "" : descripcion.trim();
+        if (texto.isEmpty() || texto.length() > 150) {
+            throw new com.adbrand.core.shared.error.SolicitudInvalidaException("PRODUCTO_INVALIDO",
+                    "Escribe qué quieres promocionar (hasta 150 caracteres).");
+        }
+        String fotoLimpia = foto == null || foto.isBlank() ? null : foto.trim();
+        if (fotoLimpia != null && (!fotoLimpia.matches("^data:image/(png|jpeg|jpg);base64,[A-Za-z0-9+/=\\s]+$")
+                || fotoLimpia.length() > 8_000_000)) {
+            throw new com.adbrand.core.shared.error.SolicitudInvalidaException("FOTO_INVALIDA",
+                    "La foto debe ser JPG o PNG de hasta 5 MB.");
+        }
+        jdbc.update("""
+                INSERT INTO producto_auto (usuario_id, clave, descripcion, foto, actualizado_en) VALUES (?, ?, ?, ?, now())
+                ON CONFLICT (usuario_id, clave) DO UPDATE
+                SET descripcion = EXCLUDED.descripcion, foto = EXCLUDED.foto, actualizado_en = now()""",
+                usuarioId, clave, texto, fotoLimpia);
+        return preferencia(usuarioId, hoy);
+    }
+
+    public Preferencia quitarProducto(Long usuarioId, String clave, LocalDate hoy) {
+        jdbc.update("DELETE FROM producto_auto WHERE usuario_id = ? AND clave = ?", usuarioId, clave);
+        return preferencia(usuarioId, hoy);
+    }
+
+    private Map<String, ProductoGuardado> productos(Long usuarioId) {
+        Map<String, ProductoGuardado> mapa = new LinkedHashMap<>();
+        jdbc.query("SELECT clave, descripcion, foto FROM producto_auto WHERE usuario_id = ?",
+                rs -> {
+                    mapa.put(rs.getString("clave"), new ProductoGuardado(rs.getString("descripcion"), rs.getString("foto")));
+                },
+                usuarioId);
+        return mapa;
+    }
+
+    private static Producto resumen(ProductoGuardado guardado) {
+        return guardado == null ? null : new Producto(guardado.descripcion(), guardado.foto() != null);
     }
 
     // El programador diario: crea los anuncios de las fechas que caen dentro de los próximos DIAS_ANTES días.
@@ -144,7 +247,7 @@ public class AnunciosAutomaticosService {
             String rubro = (String) cuenta.get("rubro");
             for (FechasPeruanas.FechaComercial f : festivos) {
                 String codigo = codigoDe(f.nombre());
-                if (!excluidos.contains(codigo)) {
+                if (!excluidos.contains(codigo) && f.aplicaA(rubro)) {
                     lista.add(new Pendiente(usuarioId, "FESTIVO", codigo, f.nombre(), f.fecha(), f.ideaPara(rubro)));
                 }
             }
@@ -172,11 +275,24 @@ public class AnunciosAutomaticosService {
             return false;
         }
         try {
-            String pedido = p.idea() == null || p.idea().isBlank()
-                    ? "Anuncio para " + p.nombre() + " (" + DIA.format(p.fecha()) + ")."
-                    : "Anuncio para " + p.nombre() + " (" + DIA.format(p.fecha()) + "): " + p.idea();
+            // Si el dueño eligió producto para esta fecha, el anuncio es de su producto real (y su foto); si no, la
+            // idea de la fecha según su rubro.
+            ProductoGuardado producto = productos(p.usuarioId()).get(p.clave());
+            String pedido;
+            String foto = null;
+            if (producto != null) {
+                pedido = producto.descripcion() + ". Anuncio para " + p.nombre() + " (" + DIA.format(p.fecha()) + ").";
+                if (producto.foto() != null) {
+                    foto = producto.foto();
+                    pedido += " Pon el producto de la foto en un ambiente de " + p.nombre() + ".";
+                }
+            } else {
+                pedido = p.idea() == null || p.idea().isBlank()
+                        ? "Anuncio para " + p.nombre() + " (" + DIA.format(p.fecha()) + ")."
+                        : "Anuncio para " + p.nombre() + " (" + DIA.format(p.fecha()) + "): " + p.idea();
+            }
             OpcionesAnuncioResponse generadas = opciones.generar(p.usuarioId(),
-                    new GenerarAnuncioRequest(recortar(pedido, 300), RedSocial.INSTAGRAM, recortar(p.nombre(), 80)),
+                    new GenerarAnuncioRequest(recortar(pedido, 300), RedSocial.INSTAGRAM, recortar(p.nombre(), 80), foto),
                     com.adbrand.core.ia.entity.OrigenConsumo.ANUNCIO_AUTOMATICO);
             OpcionElegidaResponse elegida = opciones.elegir(p.usuarioId(), generadas.opciones().get(0).id());
             Long contenidoId = elegida.anuncio().id();
@@ -200,6 +316,11 @@ public class AnunciosAutomaticosService {
                 INSERT INTO anuncio_sugerido (usuario_id, origen, clave, nombre, fecha, contenido_id, estado, error)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (usuario_id, clave, fecha) DO NOTHING""",
                 p.usuarioId(), p.origen(), p.clave(), recortar(p.nombre(), 120), p.fecha(), contenidoId, estado, error);
+    }
+
+    private String rubroDe(Long usuarioId) {
+        List<String> fila = jdbc.queryForList("SELECT rubro FROM perfil_negocio WHERE usuario_id = ?", String.class, usuarioId);
+        return fila.isEmpty() ? null : fila.get(0);
     }
 
     private boolean activo(Long usuarioId) {

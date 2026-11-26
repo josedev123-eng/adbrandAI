@@ -25,6 +25,12 @@ public class AnunciosAutomaticosController {
     public record SimulacionResponse(int creados) {
     }
 
+    public record ProductoRequest(String descripcion, String foto) {
+    }
+
+    public record CerrarAvisoRequest(String aviso) {
+    }
+
     private static final ZoneId LIMA = ZoneId.of("America/Lima");
 
     private final AnunciosAutomaticosService servicio;
@@ -45,6 +51,31 @@ public class AnunciosAutomaticosController {
     public AnunciosAutomaticosService.Preferencia guardar(@RequestAttribute("usuarioId") Long usuarioId,
                                                           @RequestBody GuardarRequest datos) {
         return servicio.guardar(usuarioId, datos.activo(), datos.festivosExcluidos(), LocalDate.now(LIMA));
+    }
+
+    // Para descubrir la función: la tarjeta "Nuevo" y el aviso antes de una fecha grande (solo si está apagada).
+    @GetMapping("/sugerencia")
+    public AnunciosAutomaticosService.Sugerencia sugerencia(@RequestAttribute("usuarioId") Long usuarioId) {
+        return servicio.sugerencia(usuarioId, LocalDate.now(LIMA));
+    }
+
+    @PostMapping("/avisos-cerrados")
+    public void cerrarAviso(@RequestAttribute("usuarioId") Long usuarioId, @RequestBody CerrarAvisoRequest datos) {
+        servicio.cerrarAviso(usuarioId, datos.aviso());
+    }
+
+    // El producto a promocionar en una fecha ("clave": código del festivo, o CAMPANA_<id> para un evento propio).
+    @PutMapping("/productos/{clave}")
+    public AnunciosAutomaticosService.Preferencia guardarProducto(@RequestAttribute("usuarioId") Long usuarioId,
+                                                                  @org.springframework.web.bind.annotation.PathVariable String clave,
+                                                                  @RequestBody ProductoRequest datos) {
+        return servicio.guardarProducto(usuarioId, clave, datos.descripcion(), datos.foto(), LocalDate.now(LIMA));
+    }
+
+    @org.springframework.web.bind.annotation.DeleteMapping("/productos/{clave}")
+    public AnunciosAutomaticosService.Preferencia quitarProducto(@RequestAttribute("usuarioId") Long usuarioId,
+                                                                 @org.springframework.web.bind.annotation.PathVariable String clave) {
+        return servicio.quitarProducto(usuarioId, clave, LocalDate.now(LIMA));
     }
 
     // Demo: crea ya los anuncios como si hoy fuera "fecha" (por defecto, hoy). Se apaga con ANUNCIOS_AUTO_SIMULACION=false.

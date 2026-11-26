@@ -57,6 +57,8 @@ public class MesContenidoService {
         if (finConMargen.getYear() != periodo.getYear()) {
             todas.addAll(FechasPeruanas.delAnio(finConMargen.getYear()));
         }
+        // Las fechas de comida (Día del Ceviche, del Pan…) solo se sugieren a negocios de comida.
+        todas.removeIf(f -> !f.aplicaA(rubro));
 
         List<FechaSugerida> fechas = todas.stream()
                 .filter(f -> !f.fecha().isBefore(inicio) && !f.fecha().isAfter(finConMargen))
