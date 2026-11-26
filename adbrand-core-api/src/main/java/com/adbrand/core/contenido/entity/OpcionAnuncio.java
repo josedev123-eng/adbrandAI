@@ -89,6 +89,13 @@ public class OpcionAnuncio {
     private String titular;
 
     public String getTitular() { return titular; }
+
+    // HU 10 (V79): el anuncio para las otras redes, en JSON ({"FACEBOOK": "...", "WHATSAPP": "..."}).
+    @Column(name = "textos_red", columnDefinition = "TEXT")
+    private String textosRed;
+
+    public String getTextosRed() { return textosRed; }
+    public void setTextosRed(String textosRed) { this.textosRed = textosRed; }
     public void setTitular(String titular) { this.titular = titular; }
 
     public boolean isTextoSimulado() { return textoSimulado; }

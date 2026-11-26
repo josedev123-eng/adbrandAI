@@ -44,6 +44,27 @@ public class PlantillaPromptAnuncio {
             "URGENCIA: por qué venir hoy. Solo menciona plazos o cantidades si la oferta los trae;"
                     + " si no, invita a no quedarse sin probarlo, sin inventar fechas ni \"últimas unidades\".");
 
+    // HU 10 (anuncio por red): en la misma llamada, cada versión también se escribe para las otras redes, con sus
+    // reglas. Así, después se cambia de red sin volver a llamar a la IA (sin gastar tokens).
+    static String otrasRedes(RedSocial principal) {
+        StringBuilder texto = new StringBuilder("""
+
+                Además, en cada versión agrega "otrasRedes": el MISMO anuncio (misma idea, oferta y llamado) adaptado a
+                estas redes, cada una con sus reglas:""");
+        StringBuilder forma = new StringBuilder();
+        for (RedSocial red : RedSocial.values()) {
+            if (red == principal) {
+                continue;
+            }
+            texto.append("\n- ").append(red.name()).append(": máximo ").append(red.getMaximoPalabras())
+                    .append(" palabras y ").append(red.getHashtags()).append(red.getHashtags() == 1 ? " hashtag" : " hashtags")
+                    .append(" al final, pensado para ").append(nombreDeRed(red)).append(".");
+            forma.append(forma.isEmpty() ? "" : ", ").append("\"").append(red.name()).append("\": \"...\"");
+        }
+        return texto.append("\nForma: {\"opciones\": [{\"titular\": \"...\", \"texto\": \"...\", \"escena\": \"...\", ")
+                .append("\"otrasRedes\": {").append(forma).append("}}, ...]}").toString();
+    }
+
     static String angulos(int cantidad) {
         StringBuilder lista = new StringBuilder();
         for (int i = 0; i < cantidad; i++) {
@@ -76,7 +97,7 @@ public class PlantillaPromptAnuncio {
     public PromptAnuncio construirOpciones(PerfilNegocioResponse perfil, String oferta, RedSocial red,
                                            IdentidadMarca identidad, int cantidad, String ocasion, boolean conFoto) {
         PromptAnuncio uno = construir(perfil, oferta, red, identidad, ocasion);
-        String sistema = SISTEMA_OPCIONES.formatted(cantidad, angulos(cantidad)) + (conFoto ? CON_FOTO : "");
+        String sistema = SISTEMA_OPCIONES.formatted(cantidad, angulos(cantidad)) + otrasRedes(red) + (conFoto ? CON_FOTO : "");
         return new PromptAnuncio(sistema, uno.usuario());
     }
 

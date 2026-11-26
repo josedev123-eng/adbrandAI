@@ -4,6 +4,7 @@ import com.adbrand.core.auth.entity.Usuario;
 import com.adbrand.core.auth.repository.UsuarioRepository;
 import com.adbrand.core.contenido.dto.MarcaPublicacion;
 import com.adbrand.core.contenido.dto.PublicacionResponse;
+import com.adbrand.core.contenido.dto.RedSocial;
 import com.adbrand.core.contenido.entity.Contenido;
 import com.adbrand.core.contenido.repository.ContenidoRepository;
 import com.adbrand.core.ia.service.LimiteConsumoIa;
@@ -63,6 +64,12 @@ public class PublicacionService {
 
     @Transactional(readOnly = true)
     public PublicacionResponse preparar(Long usuarioId, Long contenidoId) {
+        return preparar(usuarioId, contenidoId, null);
+    }
+
+    // HU 10: "red" elige la versión del anuncio para esa red, si se escribió al crearlo; si no, la principal.
+    @Transactional(readOnly = true)
+    public PublicacionResponse preparar(Long usuarioId, Long contenidoId, RedSocial redPedida) {
         Contenido contenido = contenidos.findById(contenidoId)
                 .filter(c -> c.getUsuarioId().equals(usuarioId))
                 .orElseThrow(() -> new RecursoNoEncontradoException("ANUNCIO_NO_ENCONTRADO", "Ese anuncio no existe."));
@@ -73,8 +80,18 @@ public class PublicacionService {
                 : usuario != null ? usuario.getNombreEmpresa() : "";
         String rubro = perfil != null ? perfil.getRubro() : null;
 
-        List<String> hashtags = hashtags(contenido.getTexto(), nombre, rubro, contenido.getOferta());
-        String cuerpo = sinHashtags(contenido.getTexto());
+        java.util.Map<RedSocial, String> otras = TextosPorRed.leer(contenido.getTextosRed());
+        RedSocial red = redPedida != null && otras.containsKey(redPedida) ? redPedida : contenido.getRedSocial();
+        String textoDeLaRed = red == contenido.getRedSocial() ? contenido.getTexto() : otras.get(red);
+        List<String> redes = new java.util.ArrayList<>();
+        for (RedSocial cada : RedSocial.values()) {
+            if (cada == contenido.getRedSocial() || otras.containsKey(cada)) {
+                redes.add(cada.name());
+            }
+        }
+
+        List<String> hashtags = hashtags(textoDeLaRed, nombre, rubro, contenido.getOferta());
+        String cuerpo = sinHashtags(textoDeLaRed);
 
         String telefono = usuario == null ? null : celularWhatsapp(usuario.getTelefono());
         String mensajePedido = "Hola %s, vi su anuncio y quiero: %s".formatted(nombre, contenido.getOferta()).trim();
@@ -98,7 +115,8 @@ public class PublicacionService {
         return new PublicacionResponse(contenido.getId(), texto.toString(), hashtags, enlace, mensajePedido, telefono != null,
                 RevisionLegalOferta.revisar(contenido.getOferta(), contenido.getTexto()), MarcaPublicacion.desde(marca),
                 !LimiteConsumoIa.GRATUITO.equals(limites.consumoDelMes(usuarioId).origen()),
-                VideoAnuncioService.titularDe(contenido.getTitular(), contenido.getOferta(), cuerpo), ofertaDestacada(contenido.getOferta()));
+                VideoAnuncioService.titularDe(contenido.getTitular(), contenido.getOferta(), cuerpo), ofertaDestacada(contenido.getOferta()),
+                red == null ? null : red.name(), redes);
     }
 
     private static final Pattern PORCENTAJE = Pattern.compile(

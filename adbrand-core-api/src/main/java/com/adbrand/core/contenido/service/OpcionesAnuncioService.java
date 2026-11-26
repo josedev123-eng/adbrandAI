@@ -133,6 +133,7 @@ public class OpcionesAnuncioService {
             opcion.setEstilo(ESTILOS[i][0]);
             opcion.setTexto(textos.get(i).texto());
             opcion.setTitular(com.adbrand.core.contenido.service.VideoAnuncioService.titularCorto(textos.get(i).titular()));
+            opcion.setTextosRed(TextosPorRed.aJson(textos.get(i).otrasRedes()));
             opcion.setTextoSimulado(ia.esSimulado());
             opcion.ponerImagen(imagen);
             respuesta.add(OpcionAnuncioResponse.desde(opciones.save(opcion)));
@@ -210,6 +211,7 @@ public class OpcionesAnuncioService {
 
         AnuncioGeneradoResponse anuncio = anuncios.guardar(usuarioId, perfil, generacion.getOferta(),
                 generacion.getRedSocial(), opcion.getTexto(), prompt, opcion.isTextoSimulado(), opcion.getTitular());
+        anuncios.ponerTextosRed(anuncio.id(), opcion.getTextosRed());
 
         for (OpcionAnuncio otra : opciones.findByGeneracionIdOrderByNumero(generacion.getId())) {
             otra.setElegida(otra.getId().equals(opcion.getId()));

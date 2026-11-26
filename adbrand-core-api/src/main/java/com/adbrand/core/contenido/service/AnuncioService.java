@@ -91,6 +91,17 @@ public class AnuncioService {
         return AnuncioGeneradoResponse.desde(contenidos.save(contenido), simulado);
     }
 
+    // HU 10 (V79): guarda en el anuncio la versión para las otras redes que vino con la opción elegida.
+    public void ponerTextosRed(Long contenidoId, String textosRed) {
+        if (contenidoId == null || textosRed == null) {
+            return;
+        }
+        contenidos.findById(contenidoId).ifPresent(contenido -> {
+            contenido.setTextosRed(textosRed);
+            contenidos.save(contenido);
+        });
+    }
+
     // HU 12: regenera un contenido usando los mismos parámetros originales
     public AnuncioGeneradoResponse regenerar(Long usuarioId, Long contenidoId) {
         // Obtener el contenido original

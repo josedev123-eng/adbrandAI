@@ -20,5 +20,8 @@ public record PublicacionResponse(
         // HU 62 (afiche): el titular corto del anuncio (la primera frase de la IA) y la oferta destacada
         // ("-20% en todos los cafés"); null si la oferta no se puede resumir.
         String titular,
-        String ofertaDestacada) {
+        String ofertaDestacada,
+        // HU 10: la red de este texto y las redes que tienen su versión lista (cambiar entre ellas no gasta tokens).
+        String red,
+        List<String> redes) {
 }

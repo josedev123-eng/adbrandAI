@@ -20,7 +20,10 @@ public class PublicacionController {
     }
 
     @GetMapping("/{id}/publicar")
-    public PublicacionResponse preparar(@RequestAttribute("usuarioId") Long usuarioId, @PathVariable Long id) {
-        return publicacion.preparar(usuarioId, id);
+    public PublicacionResponse preparar(@RequestAttribute("usuarioId") Long usuarioId, @PathVariable Long id,
+                                        @org.springframework.web.bind.annotation.RequestParam(required = false)
+                                        com.adbrand.core.contenido.dto.RedSocial red) {
+        // HU 10: "?red=FACEBOOK" devuelve la versión para esa red (ya escrita, sin gastar tokens).
+        return publicacion.preparar(usuarioId, id, red);
     }
 }

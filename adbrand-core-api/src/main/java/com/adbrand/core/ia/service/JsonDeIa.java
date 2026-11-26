@@ -35,9 +35,14 @@ public final class JsonDeIa {
 
     // Un elemento de la lista: su texto y, si vino, un dato extra (por ejemplo la escena de la imagen).
     // HU 67: "titular" es el titular corto que la IA escribe aparte (null si no vino).
-    public record TextoConExtra(String texto, String extra, String titular) {
+    // "otrasRedes": el mismo anuncio para las otras redes ({"FACEBOOK": "...", "WHATSAPP": "..."}); vacío si no vino.
+    public record TextoConExtra(String texto, String extra, String titular, java.util.Map<String, String> otrasRedes) {
         public TextoConExtra(String texto, String extra) {
-            this(texto, extra, null);
+            this(texto, extra, null, java.util.Map.of());
+        }
+
+        public TextoConExtra(String texto, String extra, String titular) {
+            this(texto, extra, titular, java.util.Map.of());
         }
     }
 
@@ -56,9 +61,19 @@ public final class JsonDeIa {
                 String texto = elemento.isObject() ? elemento.path(campoTexto).asText("") : elemento.asText("");
                 String extra = elemento.isObject() ? elemento.path(campoExtra).asText("") : "";
                 String titular = elemento.isObject() ? elemento.path("titular").asText("") : "";
+                java.util.Map<String, String> otras = new java.util.LinkedHashMap<>();
+                JsonNode nodoOtras = elemento.isObject() ? elemento.path("otrasRedes") : null;
+                if (nodoOtras != null && nodoOtras.isObject()) {
+                    for (String red : java.util.List.of("INSTAGRAM", "FACEBOOK", "WHATSAPP")) {
+                        String version = nodoOtras.path(red).asText("");
+                        if (!version.isBlank()) {
+                            otras.put(red, version.strip());
+                        }
+                    }
+                }
                 if (!texto.isBlank()) {
                     elementos.add(new TextoConExtra(texto.strip(), extra.isBlank() ? null : extra.strip(),
-                            titular.isBlank() ? null : titular.strip()));
+                            titular.isBlank() ? null : titular.strip(), otras));
                 }
             }
         } catch (RuntimeException ex) {

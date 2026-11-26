@@ -147,6 +147,13 @@ public class Contenido {
     private String titular;
 
     public String getTitular() { return titular; }
+
+    // HU 10 (V79): el anuncio para las otras redes, en JSON; null en los anuncios anteriores o regenerados.
+    @Column(name = "textos_red", columnDefinition = "TEXT")
+    private String textosRed;
+
+    public String getTextosRed() { return textosRed; }
+    public void setTextosRed(String textosRed) { this.textosRed = textosRed; }
     public void setTitular(String titular) { this.titular = titular; }
     public void setMotivoDueno(String motivoDueno) { this.motivoDueno = motivoDueno; }
 
