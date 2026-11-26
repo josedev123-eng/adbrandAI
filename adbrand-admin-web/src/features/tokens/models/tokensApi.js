@@ -8,6 +8,11 @@ export function obtenerConsumoActual() {
   return apiRequest('/tokens/consumo-actual/')
 }
 
+// HU-19: marca como leída una alerta de cupo de tokens.
+export function marcarAlertaLeida(id) {
+  return apiRequest(`/tokens/alertas/${id}/leida/`, { method: 'POST' })
+}
+
 // HU-20: tokens de cada mes del periodo y el total. desde y hasta van como "AAAA-MM".
 // Devuelve { desde, hasta, total, meses: [{ mes, tokens, generaciones }] }.
 export function obtenerHistorial(desde, hasta) {

@@ -68,6 +68,16 @@ class TokensPorAnuncioSerializer(serializers.Serializer):
     por_modelo = TokensPorModeloSerializer(many=True)
 
 
+class AlertaAdminSerializer(serializers.Serializer):
+    """HU 19: una alerta de cupo de tokens sin leer."""
+
+    id = serializers.IntegerField()
+    tipo = serializers.CharField()
+    usuario_id = serializers.IntegerField()
+    mensaje = serializers.CharField()
+    fecha = serializers.DateTimeField()
+
+
 class ConsumoMesSerializer(serializers.Serializer):
     """El panel completo: el mes, el total, el detalle por empresa (HU 17) y las alertas (HU 19)."""
 
@@ -77,6 +87,7 @@ class ConsumoMesSerializer(serializers.Serializer):
     alertas = AlertaConsumoSerializer(many=True)
     imagenes = ImagenesMesSerializer()
     tokens_por_anuncio = TokensPorAnuncioSerializer(required=False)
+    alertas_admin = AlertaAdminSerializer(many=True, required=False)
 
 
 FORMATO_MES = "Usa el formato AAAA-MM."

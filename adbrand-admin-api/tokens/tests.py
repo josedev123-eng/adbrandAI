@@ -9,7 +9,7 @@ from suscripciones.models import Plan, Suscripcion
 
 from django.test import override_settings
 
-from .models import ConsumoImagen, ConsumoMensual, ConsumoToken, LimiteTokens
+from .models import AlertaAdmin, ConsumoImagen, ConsumoMensual, ConsumoToken, LimiteTokens
 from .services import inicio_del_mes_actual, limite_de_empresa
 
 URL = "/api/tokens/consumo-actual/"
@@ -368,6 +368,31 @@ def imagen(usuario_id, tipo, proveedor="cloudflare", simulado=False, fecha=None,
         usuario_id=usuario_id, tipo=tipo, proveedor=proveedor, simulado=simulado, fecha=fecha or timezone.now(),
         costo=costo,
     )
+
+
+class AlertasAdminTests(APITestCase):
+    """HU 19: el panel muestra las alertas de cupo sin leer y deja marcarlas como leídas."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.tecnico = crear_admin("TECNICO")
+
+    def setUp(self):
+        iniciar_sesion(self.client, self.tecnico)
+
+    def test_muestra_las_alertas_sin_leer_y_las_marca_como_leidas(self):
+        alerta = AlertaAdmin.objects.create(tipo=AlertaAdmin.CUPO_AGOTADO, usuario_id=1, periodo="2026-11",
+                                            mensaje="La empresa Rosa agotó sus tokens", fecha=timezone.now())
+        AlertaAdmin.objects.create(tipo=AlertaAdmin.CUPO_AVISO, usuario_id=2, periodo="2026-11",
+                                   mensaje="Ya leída", leida=True, fecha=timezone.now())
+
+        alertas = self.client.get(URL).data["alertas_admin"]
+        self.assertEqual([a["mensaje"] for a in alertas], ["La empresa Rosa agotó sus tokens"])
+
+        respuesta = self.client.post(f"/api/tokens/alertas/{alerta.id}/leida/")
+        self.assertEqual(respuesta.status_code, 204)
+        self.assertEqual(self.client.get(URL).data["alertas_admin"], [])
+        self.assertEqual(self.client.post("/api/tokens/alertas/999999/leida/").status_code, 404)
 
 
 class TokensPorAnuncioTests(APITestCase):

@@ -26,6 +26,9 @@ public class ServicioIa {
     private final ClienteIa cliente;
     private final IaProperties ia;
     private final RegistroConsumoIa registroConsumo;
+    // HU 19: alertas al administrador por el cupo de tokens (opcional en las pruebas que arman el servicio a mano).
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private AlertasCupoIa alertasCupo;
 
     public ServicioIa(ClienteIa cliente, IaProperties ia, RegistroConsumoIa registroConsumo) {
         this.cliente = cliente;
@@ -126,6 +129,10 @@ public class ServicioIa {
             registroConsumo.registrar(usuarioId, origen, enviado, recibido, uso);
         } catch (RuntimeException ex) {
             log.warn("No se pudo registrar el consumo de tokens del usuario {}: {}", usuarioId, ex.getMessage());
+            return;
+        }
+        if (alertasCupo != null && usuarioId != null) {
+            alertasCupo.revisar(usuarioId);
         }
     }
 

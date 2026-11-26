@@ -47,6 +47,28 @@ function GraficoEmpresas({ empresas }) {
   )
 }
 
+// HU-19: alertas de cupo sin leer (una empresa llegó al aviso o agotó sus tokens). También llegan por correo.
+function AlertasCupo({ alertas, alLeer }) {
+  return (
+    <section className="tarjeta consumo-alertas-admin" aria-label="Alertas de tokens">
+      <h2>
+        🔔 Alertas <span className="consumo-alertas-contador">{alertas.length}</span>
+      </h2>
+      <ul>
+        {alertas.map((alerta) => (
+          <li key={alerta.id} className={alerta.tipo === 'CUPO_AGOTADO' ? 'alerta-agotado' : 'alerta-aviso'}>
+            <span>{alerta.mensaje}</span>
+            <small>{formatearFecha(alerta.fecha)}</small>
+            <button type="button" className="boton-enlace" onClick={() => alLeer(alerta.id)}>
+              Marcar como leída
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 // Tokens reales en los planes: cuánto gasta de verdad un anuncio frente a los tokens con que se fijaron los planes.
 function TokensPorAnuncio({ datos }) {
   const medido = datos.anuncios_medidos > 0
@@ -148,7 +170,7 @@ function ImagenesDelMes({ imagenes }) {
 }
 
 export default function ConsumoTokensView() {
-  const { consumo, cargando, error, actualizando, actualizar } = useConsumoTokens()
+  const { consumo, cargando, error, actualizando, actualizar, leerAlerta } = useConsumoTokens()
 
   return (
     <main className="pagina pagina-consumo">
@@ -168,6 +190,7 @@ export default function ConsumoTokensView() {
 
       {consumo && (
         <>
+          {consumo.alertas_admin?.length > 0 && <AlertasCupo alertas={consumo.alertas_admin} alLeer={leerAlerta} />}
           <section className="tarjeta consumo-total">
             <span className="consumo-total-etiqueta">Total de {formatearMes(consumo.mes)}</span>
             <strong className="consumo-total-valor">{formatearTokens(consumo.total)}</strong>

@@ -8,7 +8,7 @@ from suscripciones.models import Plan, Suscripcion
 
 from django.conf import settings
 
-from .models import ConsumoImagen, ConsumoMensual, ConsumoToken, LimiteTokens
+from .models import AlertaAdmin, ConsumoImagen, ConsumoMensual, ConsumoToken, LimiteTokens
 
 
 def inicio_del_mes_actual():
@@ -116,7 +116,21 @@ def consumo_del_mes_actual():
         "alertas": alertas,
         "imagenes": imagenes_del_mes(inicio),
         "tokens_por_anuncio": tokens_por_anuncio(),
+        "alertas_admin": alertas_sin_leer(),
     }
+
+
+def alertas_sin_leer(maximo=20):
+    """HU 19: alertas de cupo que aún no se leen, de la más nueva a la más antigua."""
+    return list(
+        AlertaAdmin.objects.filter(leida=False).order_by("-fecha")[:maximo]
+        .values("id", "tipo", "usuario_id", "mensaje", "fecha")
+    )
+
+
+def marcar_alerta_leida(alerta_id):
+    """Marca una alerta como leída. Devuelve False si no existe."""
+    return AlertaAdmin.objects.filter(id=alerta_id).update(leida=True) > 0
 
 
 # Con cuántos tokens por anuncio se fijaron los planes (V78): Gratis 5, Básico 15, Pro 40, Premium 100 anuncios.

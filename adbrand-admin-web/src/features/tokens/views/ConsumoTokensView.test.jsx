@@ -2,13 +2,14 @@
 import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { formatearTokens, obtenerConsumoActual } from '../models/tokensApi'
+import { formatearTokens, marcarAlertaLeida, obtenerConsumoActual } from '../models/tokensApi'
 import { CADA_CUANTO_MS } from '../viewmodels/useConsumoTokens'
 import ConsumoTokensView from './ConsumoTokensView'
 
 vi.mock('../models/tokensApi', async (importOriginal) => ({
   ...(await importOriginal()),
   obtenerConsumoActual: vi.fn(),
+  marcarAlertaLeida: vi.fn(),
 }))
 
 function consumoCon(total, empresas = [], alertas = []) {
@@ -159,6 +160,24 @@ describe('ConsumoTokensView (HU-17)', () => {
     const barras = [...container.querySelectorAll('.consumo-barra')]
     expect(barras.map((barra) => barra.dataset.empresa)).toEqual(['Panadería Doña Rosa', 'Empresa #2'])
     expect(barras.map((barra) => barra.dataset.tokens)).toEqual([formatearTokens(1500), formatearTokens(300)])
+  })
+
+  it('HU-19: muestra las alertas de cupo y deja marcarlas como leídas', async () => {
+    obtenerConsumoActual.mockResolvedValue({
+      ...consumoCon(1800, [ROSA]),
+      alertas_admin: [
+        { id: 3, tipo: 'CUPO_AGOTADO', usuario_id: 1, mensaje: 'La empresa Rosa agotó sus tokens', fecha: '2026-11-29T10:00:00-05:00' },
+      ],
+    })
+    marcarAlertaLeida.mockResolvedValue(null)
+    render(<ConsumoTokensView />)
+
+    const seccion = await screen.findByRole('region', { name: /Alertas de tokens/ })
+    expect(within(seccion).getByText('La empresa Rosa agotó sus tokens')).toBeInTheDocument()
+    await userEvent.click(within(seccion).getByRole('button', { name: 'Marcar como leída' }))
+
+    expect(marcarAlertaLeida).toHaveBeenCalledWith(3)
+    expect(screen.queryByRole('region', { name: /Alertas de tokens/ })).toBeNull()
   })
 
   it('muestra cuánto gasta de verdad un anuncio frente a lo usado en los planes', async () => {

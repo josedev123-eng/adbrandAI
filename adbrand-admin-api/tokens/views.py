@@ -15,6 +15,17 @@ class ConsumoActualView(VistaAdmin):
         return Response(ConsumoMesSerializer(services.consumo_del_mes_actual()).data)
 
 
+class AlertaLeidaView(VistaAdmin):
+    """POST /api/tokens/alertas/<id>/leida/ : marca como leída una alerta de cupo de tokens (HU 19)."""
+
+    roles_permitidos = ("SUPERADMIN", "TECNICO")
+
+    def post(self, request, alerta_id):
+        if not services.marcar_alerta_leida(alerta_id):
+            return Response({"codigo": "ALERTA_NO_ENCONTRADA", "mensaje": "Esa alerta no existe."}, status=404)
+        return Response(status=204)
+
+
 class HistorialView(VistaAdmin):
     """GET /api/tokens/historial/?desde=AAAA-MM&hasta=AAAA-MM : tokens de cada mes del periodo y el total (HU 20).
 

@@ -86,3 +86,27 @@ class ConsumoImagen(models.Model):
     def __str__(self):
         return f"Empresa {self.usuario_id}: {self.tipo} con {self.proveedor}"
 
+
+class AlertaAdmin(models.Model):
+    """HU 19: alerta cuando una empresa llega al aviso de su cupo de tokens (CUPO_AVISO) o lo agota (CUPO_AGOTADO).
+
+    La crea Spring al registrar el consumo (V80), una sola por empresa, mes y tipo. Django solo la lee y la marca leída.
+    """
+
+    CUPO_AVISO = "CUPO_AVISO"
+    CUPO_AGOTADO = "CUPO_AGOTADO"
+
+    tipo = models.CharField(max_length=30)
+    usuario_id = models.BigIntegerField()
+    periodo = models.CharField(max_length=7)
+    mensaje = models.CharField(max_length=300)
+    leida = models.BooleanField(default=False)
+    fecha = models.DateTimeField()
+
+    class Meta:
+        managed = False  # la tabla la crea Flyway (V80)
+        db_table = "alerta_admin"
+        ordering = ["-fecha"]
+
+    def __str__(self):
+        return f"{self.tipo} empresa {self.usuario_id} ({self.periodo})"

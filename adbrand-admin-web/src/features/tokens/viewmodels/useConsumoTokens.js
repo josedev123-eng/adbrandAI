@@ -1,7 +1,7 @@
 // ViewModel: consumo de tokens de IA por empresa en el mes actual (HU-17).
 // Criterio 2: se vuelve a pedir solo cada 30 segundos, así cada generación nueva aparece sin volver a entrar.
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { obtenerConsumoActual } from '../models/tokensApi'
+import { marcarAlertaLeida, obtenerConsumoActual } from '../models/tokensApi'
 
 export const CADA_CUANTO_MS = 30_000
 const ERROR_CARGA = 'No se pudo cargar el consumo de IA. Revisa que el servidor de administración esté encendido.'
@@ -46,5 +46,15 @@ export function useConsumoTokens() {
     return pedir()
   }
 
-  return { consumo, cargando: consumo === null && !error, error, actualizando, actualizar }
+  // HU-19: marca la alerta como leída y la quita de la lista al instante.
+  async function leerAlerta(id) {
+    try {
+      await marcarAlertaLeida(id)
+      setConsumo((actual) => (actual ? { ...actual, alertas_admin: (actual.alertas_admin ?? []).filter((a) => a.id !== id) } : actual))
+    } catch {
+      setError('No se pudo marcar la alerta como leída.')
+    }
+  }
+
+  return { consumo, cargando: consumo === null && !error, error, actualizando, actualizar, leerAlerta }
 }
