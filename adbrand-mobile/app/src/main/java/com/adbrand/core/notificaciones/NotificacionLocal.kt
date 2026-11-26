@@ -25,6 +25,7 @@ object NotificacionLocal {
             putExtra(AvisosPush.EXTRA_TITULO, aviso.titulo)
             putExtra(AvisosPush.EXTRA_CUERPO, aviso.cuerpo)
             aviso.campanaId?.let { putExtra(AvisosPush.EXTRA_CAMPANA, it.toString()) }
+            aviso.contenidoId?.let { putExtra(AvisosPush.EXTRA_CONTENIDO, it.toString()) }
             aviso.plan?.let { putExtra(AvisosPush.EXTRA_PLAN, it) }
         }
         val pendiente = PendingIntent.getActivity(

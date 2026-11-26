@@ -12,7 +12,9 @@ data class AvisoPush(
     val cuerpo: String,
     val tipo: String = TipoAviso.SISTEMA,
     val campanaId: Long? = null,
-    val plan: String? = null
+    val plan: String? = null,
+    // Anuncio automático: el anuncio que se abre al tocar el aviso.
+    val contenidoId: Long? = null
 )
 
 // HU 50: traduce el payload de Firebase o los extras de la notificación local.
@@ -24,6 +26,7 @@ object AvisosPush {
     const val EXTRA_CUERPO = "aviso_cuerpo"
     const val EXTRA_CAMPANA = "campaign_id"
     const val EXTRA_PLAN = "plan"
+    const val EXTRA_CONTENIDO = "contenido_id"
 
     private val contador = AtomicLong(System.currentTimeMillis())
 
@@ -45,7 +48,8 @@ object AvisosPush {
                 ?: cuerpoPredeterminado(tipo),
             tipo = tipo,
             campanaId = campanaId,
-            plan = plan
+            plan = plan,
+            contenidoId = datos[EXTRA_CONTENIDO]?.toLongOrNull()
         )
     }
 
@@ -71,24 +75,28 @@ object AvisosPush {
             cuerpo = cuerpo,
             tipo = tipo,
             campanaId = datos[EXTRA_CAMPANA]?.toLongOrNull(),
-            plan = datos[EXTRA_PLAN]?.takeIf { it.isNotBlank() }
+            plan = datos[EXTRA_PLAN]?.takeIf { it.isNotBlank() },
+            contenidoId = datos[EXTRA_CONTENIDO]?.toLongOrNull()
         )
     }
 
     fun etiqueta(tipo: String): String = when (tipo) {
         TipoAviso.CAMPANA -> "Campaña"
+        TipoAviso.ANUNCIO_SUGERIDO -> "Anuncio"
         TipoAviso.SUSCRIPCION -> "Plan"
         else -> "Aviso"
     }
 
     private fun tituloPredeterminado(tipo: String): String = when (tipo) {
         TipoAviso.CAMPANA -> "Recordatorio de campaña"
+        TipoAviso.ANUNCIO_SUGERIDO -> "Tu anuncio está listo"
         TipoAviso.SUSCRIPCION -> "Tu plan vence pronto"
         else -> "AdBrand"
     }
 
     private fun cuerpoPredeterminado(tipo: String): String = when (tipo) {
         TipoAviso.CAMPANA -> "Revisa tu calendario para no perderte el inicio."
+        TipoAviso.ANUNCIO_SUGERIDO -> "Revísalo, apruébalo y prográmalo."
         TipoAviso.SUSCRIPCION -> "Renueva a tiempo para seguir publicando."
         else -> "Tienes un aviso nuevo."
     }
@@ -102,6 +110,8 @@ object RutasAviso {
         TipoAviso.SISTEMA -> "panel"
         TipoAviso.CAMPANA -> aviso.campanaId?.let { "campana/$it" }
         TipoAviso.SUSCRIPCION -> "plan"
+        // Abre el anuncio automático en la pestaña "Anuncios".
+        TipoAviso.ANUNCIO_SUGERIDO -> aviso.contenidoId?.let { "anuncios?ver=$it" } ?: "anuncios"
         else -> null
     }
 }

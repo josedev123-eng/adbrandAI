@@ -38,13 +38,14 @@ object CanalesNotificacion {
 
     // HU 49 y 52: el tipo que manda el backend elige el canal (y su importancia).
     fun canalPara(tipo: String?): String = when (tipo) {
-        TipoAviso.CAMPANA -> CAMPANAS
+        TipoAviso.CAMPANA, TipoAviso.ANUNCIO_SUGERIDO -> CAMPANAS
         TipoAviso.SUSCRIPCION -> SUSCRIPCION
         else -> SISTEMA
     }
 
     fun nombreVisible(tipo: String?): String = when (tipo) {
         TipoAviso.CAMPANA -> "Recordatorio de campaña"
+        TipoAviso.ANUNCIO_SUGERIDO -> "Anuncio listo para revisar"
         TipoAviso.SUSCRIPCION -> "Vencimiento de tu plan"
         else -> "AdBrand"
     }
@@ -58,4 +59,6 @@ object TipoAviso {
     const val SISTEMA = "system_alert"
     const val CAMPANA = "campaign_reminder"
     const val SUSCRIPCION = "subscription_reminder"
+    // Anuncio automático (festivo o evento) listo para revisar, aprobar y programar.
+    const val ANUNCIO_SUGERIDO = "suggested_ad"
 }

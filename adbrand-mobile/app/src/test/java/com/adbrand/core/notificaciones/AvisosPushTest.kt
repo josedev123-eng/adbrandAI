@@ -44,6 +44,16 @@ class AvisosPushTest {
         assertEquals("campana/12", aviso?.let { RutasAviso.destino(it) })
     }
 
+    // Anuncio automático (festivo o evento): al tocarlo se abre ese anuncio para revisarlo.
+    @Test
+    fun elAnuncioAutomaticoAbreElAnuncioParaRevisarlo() {
+        val aviso = AvisosPush.desde(mapOf("type" to TipoAviso.ANUNCIO_SUGERIDO, "contenido_id" to "900"))
+
+        assertEquals(900L, aviso?.contenidoId)
+        assertEquals("anuncios?ver=900", aviso?.let { RutasAviso.destino(it) })
+        assertEquals("Tu anuncio está listo", aviso?.titulo)
+    }
+
     @Test
     fun unaCampanaSinIdentificadorNoTieneDestino() {
         val aviso = AvisosPush.desde(mapOf("type" to TipoAviso.CAMPANA))
