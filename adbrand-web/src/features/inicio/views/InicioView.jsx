@@ -1,5 +1,6 @@
 // View: pantalla de Inicio de la PYME con tarjetas resumen. La lógica está en useInicio.
 // Cada tarjeta lleva a su pantalla con "alAbrir".
+import AnunciosAutoAviso from './AnunciosAutoAviso'
 import { useInicio } from '../viewmodels/useInicio'
 import './InicioView.css'
 
@@ -94,6 +95,9 @@ export default function InicioView({ empresa, alAbrir }) {
           </button>
         </div>
       )}
+
+      {/* Para descubrir los anuncios automáticos (solo si están apagados). */}
+      <AnunciosAutoAviso alAbrirCalendario={() => alAbrir('calendario')} />
 
       <div className="inicio-tarjetas">
         <Tarjeta titulo="Tus anuncios" estado={anuncios} accion="Ver informes" alAbrir={() => alAbrir('informes')}>

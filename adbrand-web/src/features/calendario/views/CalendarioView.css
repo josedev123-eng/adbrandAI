@@ -225,3 +225,14 @@
 .anuncios-auto-listos small { color: var(--muted); }
 .anuncios-auto-simular { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; padding-top: 6px; border-top: 1px dashed var(--line); }
 .anuncio-auto-casilla { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer; }
+
+/* Producto por fecha en los anuncios automáticos. */
+.anuncios-auto-festivos li { display: flex; flex-direction: column; gap: 4px; }
+.producto-fecha { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.82rem; color: var(--fg); padding-left: 10px; }
+.producto-fecha-form { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 10px; }
+.producto-fecha-form input { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: 0.85rem; }
+.producto-fecha-acciones { display: flex; gap: 8px; align-items: center; }
+.anuncios-auto-festivos .boton-enlace { align-self: flex-start; padding-left: 10px; font-size: 0.82rem; }
+.anuncios-auto-eventos h3 { margin: 0 0 6px; font-size: 0.95rem; }
+.evento-nombre { padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; }
+.evento-nombre small { color: var(--muted); margin-left: 6px; }

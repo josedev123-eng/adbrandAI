@@ -55,3 +55,13 @@
 .inicio-consumo-barra span { display: block; height: 100%; border-radius: inherit; background: var(--primary); }
 .inicio-consumo-alerta span { background: var(--warn); }
 .inicio-consumo-agotado span { background: var(--bad); }
+
+/* Para descubrir los anuncios automáticos: tarjeta "Nuevo" y aviso antes de una fecha grande. */
+.inicio-auto { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; border: 1px solid var(--ia, #7c3aed); background: linear-gradient(135deg, var(--surface), var(--primary-soft)); }
+.inicio-auto h2 { margin: 2px 0 4px; font-size: 1.1rem; }
+.inicio-auto p { margin: 0 0 6px; color: var(--muted); font-size: 0.9rem; }
+.inicio-auto-emoji { font-size: 2rem; }
+.inicio-auto-nuevo { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--ia, #7c3aed); color: #fff; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.05em; }
+.inicio-auto-acciones { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+.inicio-auto .aviso-tokens { display: inline-block; margin: 0; padding: 4px 8px; border-radius: 8px; background: #fef3c7; color: #92400e; font-size: 0.75rem; }
+@media (max-width: 720px) { .inicio-auto { grid-template-columns: 1fr; } .inicio-auto-emoji { display: none; } }
