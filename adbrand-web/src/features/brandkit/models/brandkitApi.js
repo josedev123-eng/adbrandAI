@@ -31,6 +31,11 @@ export function listarKitsMarca() {
   return conCache('kits', () => apiRequest('/kit-marca'))
 }
 
+// Kit activo (V77): el kit que usan los anuncios, la imagen final, el video y el afiche. Uno solo por cuenta.
+export function activarKitMarca(id) {
+  return apiRequest(`/kit-marca/${id}/activo`, { method: 'PUT' }).then(olvidarDespues('kits'))
+}
+
 // HU-32: guarda los cambios hechos a mano. 404 si el kit no es de la empresa; 400 si un color está mal escrito.
 export function editarKitMarca(id, datos) {
   return apiRequest(`/kit-marca/${id}`, { method: 'PUT', body: datos }).then(olvidarDespues('kits'))

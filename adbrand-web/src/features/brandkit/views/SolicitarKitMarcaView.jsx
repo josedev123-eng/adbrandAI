@@ -54,6 +54,7 @@ export default function SolicitarKitMarcaView() {
     volverAlFormulario,
     reiniciar,
     kitsGuardados,
+    usarKit,
     editando,
     abrirKit,
     empezarEdicion,
@@ -131,9 +132,10 @@ export default function SolicitarKitMarcaView() {
       {kitsGuardados.length > 0 && (
         <section className="tarjeta kits-guardados" aria-label="Tus kits guardados">
           <h2>Tus kits guardados</h2>
+          <p className="kits-guardados-ayuda">Tus anuncios usan el kit activo. Puedes cambiarlo cuando quieras.</p>
           <ul>
             {kitsGuardados.map((guardado) => (
-              <li key={guardado.id}>
+              <li key={guardado.id} className={guardado.activo ? 'kit-guardado-fila kit-guardado-activo' : 'kit-guardado-fila'}>
                 <button type="button" className="kit-guardado" onClick={() => abrirKit(guardado.id)}>
                   <span className="kit-guardado-colores">
                     {(guardado.paletaColores ?? '').split('\n').filter(Boolean).slice(0, 5).map((linea, i) => (
@@ -143,6 +145,13 @@ export default function SolicitarKitMarcaView() {
                   <span className="kit-guardado-nombre">{guardado.nombreNegocio}</span>
                   <span className="kit-guardado-sector">{guardado.sector}</span>
                 </button>
+                {guardado.activo ? (
+                  <span className="kit-activo-insignia">✓ Kit activo</span>
+                ) : (
+                  <button type="button" className="boton-secundario kit-usar" onClick={() => usarKit(guardado.id)}>
+                    Usar este kit
+                  </button>
+                )}
               </li>
             ))}
           </ul>

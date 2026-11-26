@@ -41,3 +41,12 @@
 .kit-chip { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-weight: 600; }
 .kit-chip:hover { border-color: var(--primary); }
 .kit-chip-activo { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+
+/* V77: el kit activo es el que usan los anuncios. */
+.kits-guardados-ayuda { margin: 4px 0 0; color: var(--muted); font-size: 0.88rem; }
+.kit-guardado-fila { display: flex; align-items: center; gap: 10px; }
+.kit-guardado-fila .kit-guardado { flex: 1; min-width: 0; }
+.kit-guardado-activo .kit-guardado { border-color: var(--ok); }
+.kit-activo-insignia { flex-shrink: 0; padding: 4px 10px; border-radius: 999px; background: var(--ok-soft); color: var(--ok); font-weight: 700; font-size: 0.85rem; }
+.kit-usar { flex-shrink: 0; min-height: 40px; }
+@media (max-width: 560px) { .kit-guardado-fila { flex-direction: column; align-items: stretch; } }

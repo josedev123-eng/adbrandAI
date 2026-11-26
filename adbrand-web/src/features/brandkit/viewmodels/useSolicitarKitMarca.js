@@ -1,6 +1,13 @@
 // ViewModel: estado del formulario, validaciones y envío (HU-11).
 import { useEffect, useState } from 'react'
-import { generarKitMarca, listarKitsMarca, obtenerKitMarca, pedirOtraVersionKit, ESTILOS_VISUALES } from '../models/brandkitApi'
+import {
+  activarKitMarca,
+  generarKitMarca,
+  listarKitsMarca,
+  obtenerKitMarca,
+  pedirOtraVersionKit,
+  ESTILOS_VISUALES,
+} from '../models/brandkitApi'
 import { obtenerPerfil } from '../../negocio/models/perfilNegocioApi'
 
 const FORMULARIO_VACIO = {
@@ -78,7 +85,8 @@ export function useSolicitarKitMarca() {
     try {
       const creado = await generarKitMarca({ ...formulario })
       setKit(creado)
-      setKitsGuardados((actuales) => [...actuales, creado])
+      // V77: el kit nuevo queda activo y el anterior deja de serlo.
+      setKitsGuardados((actuales) => [...actuales.map((k) => ({ ...k, activo: false })), creado])
       setMostrarResultado(true)
       setAviso({ tipo: 'exito', texto: '¡Kit de Marca generado correctamente!' })
     } catch (error) {
@@ -111,7 +119,7 @@ export function useSolicitarKitMarca() {
     try {
       const nuevo = await pedirOtraVersionKit(kit.id)
       setKit(nuevo)
-      setKitsGuardados((actuales) => [...actuales, nuevo])
+      setKitsGuardados((actuales) => [...actuales.map((k) => ({ ...k, activo: false })), nuevo])
       setAviso({ tipo: 'exito', texto: 'Listo: esta es otra versión de tu Kit de Marca.' })
     } catch (error) {
       setAviso({ tipo: 'error', texto: error?.message || 'No se pudo generar otra versión.' })
@@ -129,6 +137,19 @@ export function useSolicitarKitMarca() {
   function volverAlFormulario() {
     setMostrarResultado(false)
     setAviso(null)
+  }
+
+  // V77: "Usar este kit". Desde ahí los anuncios nuevos, la imagen final, el video y el afiche usan esa marca.
+  async function usarKit(id) {
+    setAviso(null)
+    try {
+      const activado = await activarKitMarca(id)
+      setKitsGuardados((actuales) => actuales.map((k) => ({ ...k, activo: k.id === activado.id })))
+      setKit((abierto) => (abierto?.id === activado.id ? { ...abierto, activo: true } : abierto))
+      setAviso({ tipo: 'exito', texto: `Listo: tus anuncios usarán el kit de "${activado.nombreNegocio}".` })
+    } catch (error) {
+      setAviso({ tipo: 'error', texto: error?.message || 'No se pudo cambiar el kit activo.' })
+    }
   }
 
   // HU-32: abre un kit guardado; se pide otra vez a Spring para mostrar lo último que se guardó.
@@ -240,6 +261,7 @@ export function useSolicitarKitMarca() {
     volverAlFormulario,
     reiniciar,
     kitsGuardados,
+    usarKit,
     editando,
     abrirKit,
     empezarEdicion,
