@@ -63,6 +63,13 @@ public class Campana {
     public TipoCampana getTipo() { return tipo; }
     public void setTipo(TipoCampana tipo) { this.tipo = tipo; }
 
+    // V81: crear un anuncio automático para este evento (desmarcado hasta que el dueño lo marque).
+    @Column(name = "anuncio_auto", nullable = false)
+    private boolean anuncioAuto;
+
+    public boolean isAnuncioAuto() { return anuncioAuto; }
+    public void setAnuncioAuto(boolean anuncioAuto) { this.anuncioAuto = anuncioAuto; }
+
     public LocalDate getFechaInicio() { return fechaInicio; }
     public void setFechaInicio(LocalDate fechaInicio) { this.fechaInicio = fechaInicio; }
 

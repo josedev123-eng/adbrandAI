@@ -54,6 +54,7 @@ public class CampanaService {
         campana.setTipo(datos.tipo());
         campana.setFechaInicio(datos.fechaInicio());
         campana.setFechaFin(datos.fechaFin());
+        campana.setAnuncioAuto(Boolean.TRUE.equals(datos.anuncioAuto()));
         repositorio.saveAndFlush(campana);
         return CampanaResponse.desde(campana);
     }

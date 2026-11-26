@@ -90,12 +90,18 @@ public class OpcionesAnuncioService {
 
     @Transactional
     public OpcionesAnuncioResponse generar(Long usuarioId, GenerarAnuncioRequest datos) {
+        return generar(usuarioId, datos, OrigenConsumo.ANUNCIO);
+    }
+
+    // "origen": cómo se registran los tokens (ANUNCIO, o ANUNCIO_AUTOMATICO para los festivos y eventos).
+    @Transactional
+    public OpcionesAnuncioResponse generar(Long usuarioId, GenerarAnuncioRequest datos, OrigenConsumo origen) {
         // HU 10, criterio 1: sin perfil registrado no se puede generar (404 PERFIL_NO_ENCONTRADO).
         PerfilNegocioResponse perfil = perfilService.obtener(usuarioId);
         IdentidadMarca identidad = anuncios.identidadDe(usuarioId);
         // La foto se revisa antes de pedir los textos, así una foto inválida no gasta tokens.
         ImagenGenerada foto = datos.tieneFoto() ? fotoDelProducto(datos.foto()) : null;
-        Textos pedido = pedirTextos(usuarioId, perfil, datos, identidad);
+        Textos pedido = pedirTextos(usuarioId, perfil, datos, identidad, origen);
         List<JsonDeIa.TextoConExtra> textos = pedido.textos();
         EstiloMarca marca = estiloDelKit(usuarioId);
         // HU 67, foto del producto: tal cual (FONDO, gratis) o, si el dueño pidió otro ambiente (ESCENA), las
@@ -245,17 +251,16 @@ public class OpcionesAnuncioService {
     }
 
     private Textos pedirTextos(Long usuarioId, PerfilNegocioResponse perfil, GenerarAnuncioRequest datos,
-                               IdentidadMarca identidad) {
+                               IdentidadMarca identidad, OrigenConsumo origen) {
         PromptAnuncio promptOpciones = plantilla.construirOpciones(perfil, datos.oferta(), datos.redSocial(),
                 identidad, CANTIDAD, datos.ocasion(), datos.tieneFoto());
-        String respuesta = ia.generarTexto(promptOpciones.sistema(), promptOpciones.usuario(), usuarioId,
-                OrigenConsumo.ANUNCIO);
+        String respuesta = ia.generarTexto(promptOpciones.sistema(), promptOpciones.usuario(), usuarioId, origen);
         List<JsonDeIa.TextoConExtra> textos = new ArrayList<>(
                 JsonDeIa.listaDeObjetos(respuesta, "opciones", "texto", "escena"));
 
         PromptAnuncio promptUno = plantilla.construir(perfil, datos.oferta(), datos.redSocial(), identidad, datos.ocasion());
         while (textos.size() < CANTIDAD) {
-            String texto = ia.generarTexto(promptUno.sistema(), promptUno.usuario(), usuarioId, OrigenConsumo.ANUNCIO);
+            String texto = ia.generarTexto(promptUno.sistema(), promptUno.usuario(), usuarioId, origen);
             textos.add(new JsonDeIa.TextoConExtra(texto, null));
         }
         return new Textos(textos.subList(0, CANTIDAD), JsonDeIa.campo(respuesta, "usoFoto"));

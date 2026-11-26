@@ -10,7 +10,8 @@ public record CampanaResponse(
         String color,
         String tipo,
         LocalDate fechaInicio,
-        LocalDate fechaFin) {
+        LocalDate fechaFin,
+        boolean anuncioAuto) {
 
     public static CampanaResponse desde(Campana campana) {
         return new CampanaResponse(
@@ -19,6 +20,7 @@ public record CampanaResponse(
                 campana.getColor(),
                 campana.getTipo().name(),
                 campana.getFechaInicio(),
-                campana.getFechaFin());
+                campana.getFechaFin(),
+                campana.isAnuncioAuto());
     }
 }

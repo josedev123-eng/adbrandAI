@@ -4,5 +4,7 @@ package com.adbrand.core.ia.entity;
 public enum OrigenConsumo {
     ANUNCIO,
     REGENERAR_ANUNCIO,
-    KIT_MARCA
+    KIT_MARCA,
+    // Anuncios automáticos por festivo o evento (V81).
+    ANUNCIO_AUTOMATICO
 }

@@ -5,7 +5,9 @@ package com.adbrand.core.notificacion.entity;
 public enum TipoNotificacion {
     SISTEMA("system_alert"),
     CAMPANA("campaign_reminder"),
-    SUSCRIPCION("subscription_reminder");
+    SUSCRIPCION("subscription_reminder"),
+    // Anuncio automático listo para revisar (festivo o evento propio).
+    ANUNCIO_SUGERIDO("suggested_ad");
 
     private final String valor;
 

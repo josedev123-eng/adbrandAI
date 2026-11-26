@@ -24,7 +24,14 @@ public record CrearCampanaRequest(
         LocalDate fechaInicio,
 
         @NotNull(message = "Selecciona la fecha de fin.")
-        LocalDate fechaFin) {
+        LocalDate fechaFin,
+
+        // V81: "Crear anuncio automático para este evento". Viene desmarcada (null = false).
+        Boolean anuncioAuto) {
+
+    public CrearCampanaRequest(String nombre, String color, TipoCampana tipo, LocalDate fechaInicio, LocalDate fechaFin) {
+        this(nombre, color, tipo, fechaInicio, fechaFin, false);
+    }
 
     public CrearCampanaRequest {
         nombre = nombre == null ? null : nombre.trim();

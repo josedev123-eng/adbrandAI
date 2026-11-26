@@ -46,7 +46,7 @@ public class PreferenciaNotificacion {
     /** HU 51: los avisos del sistema siempre llegan; los demás respetan la preferencia. */
     public boolean permite(TipoNotificacion tipo) {
         return switch (tipo) {
-            case CAMPANA -> campanas;
+            case CAMPANA, ANUNCIO_SUGERIDO -> campanas;
             case SUSCRIPCION -> suscripciones;
             case SISTEMA -> true;
         };
