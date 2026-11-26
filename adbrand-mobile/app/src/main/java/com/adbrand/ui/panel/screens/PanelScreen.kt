@@ -204,6 +204,8 @@ fun PanelScreen(
             item { EntradaAnimada(2) { FilaTotales(informe) } }
 
             // HU 63: las próximas fechas peruanas que venden.
+            // HU 35: "🎁 Faltan N días para…" cuando se acerca un festivo de su rubro y no tiene la función encendida.
+            item { EntradaAnimada(2) { com.adbrand.ui.panel.FechaEspecialAviso() } }
             item { EntradaAnimada(2) { com.adbrand.ui.panel.ProximasFechas(alCrearAnuncio = alCrearConIdea) } }
 
             item {
