@@ -1020,7 +1020,7 @@ private fun FotoDelProducto(
         }) { Text(if (fotos.isEmpty()) "📷 Subir fotos" else "📷 Agregar otra foto") }
     }
     Text(
-        text = error ?: "Hasta $MAXIMO_FOTOS fotos (JPG o PNG); cada opción usa una distinta. Se usan tal cual, o si en tu " +
+        text = error ?: "Hasta $MAXIMO_FOTOS fotos (JPG o PNG); todas salen juntas en las 4 opciones. Se usan tal cual, o si en tu " +
             "oferta dices dónde ponerlo (por ej. \"mi torta en una fiesta\"), " +
             "la IA arma esa escena con tu producto en 2 de las opciones (planes de pago).",
         style = MaterialTheme.typography.bodySmall,

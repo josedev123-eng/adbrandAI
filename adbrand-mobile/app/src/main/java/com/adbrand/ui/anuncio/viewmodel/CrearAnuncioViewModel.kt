@@ -43,7 +43,7 @@ data class CrearAnuncioEstado(
     val propuesta: AnuncioGenerado? = null,
     val errorRegeneracion: String? = null,
     // HU 67: foto del producto (opcional) y el aviso si se usó tal cual cuando se pidió una escena.
-    // Hasta 3 fotos del producto (data URL JPG o PNG). La primera es la principal; cada opción usa una distinta.
+    // Hasta 3 fotos del producto (data URL JPG o PNG). La primera es la principal; todas salen juntas en cada opción.
     val fotos: List<String> = emptyList(),
     val errorFoto: String? = null,
     val avisoFoto: String? = null
