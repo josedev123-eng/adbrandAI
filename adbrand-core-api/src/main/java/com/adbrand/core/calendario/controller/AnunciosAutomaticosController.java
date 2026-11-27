@@ -25,7 +25,8 @@ public class AnunciosAutomaticosController {
     public record SimulacionResponse(int creados) {
     }
 
-    public record ProductoRequest(String descripcion, String foto) {
+    // "fotos": hasta 3 (la primera es la principal). "foto" se mantiene por la app móvil y las versiones anteriores.
+    public record ProductoRequest(String descripcion, String foto, List<String> fotos) {
     }
 
     public record CerrarAvisoRequest(String aviso) {
@@ -69,7 +70,20 @@ public class AnunciosAutomaticosController {
     public AnunciosAutomaticosService.Preferencia guardarProducto(@RequestAttribute("usuarioId") Long usuarioId,
                                                                   @org.springframework.web.bind.annotation.PathVariable String clave,
                                                                   @RequestBody ProductoRequest datos) {
-        return servicio.guardarProducto(usuarioId, clave, datos.descripcion(), datos.foto(), LocalDate.now(LIMA));
+        List<String> fotos = datos.fotos() != null ? datos.fotos()
+                : datos.foto() == null ? List.of() : List.of(datos.foto());
+        return servicio.guardarProducto(usuarioId, clave, datos.descripcion(), fotos, LocalDate.now(LIMA));
+    }
+
+    // { activo }: marca o desmarca el anuncio sugerido de un evento propio.
+    public record EventoRequest(boolean activo) {
+    }
+
+    @PutMapping("/eventos/{campanaId}")
+    public AnunciosAutomaticosService.Preferencia marcarEvento(@RequestAttribute("usuarioId") Long usuarioId,
+                                                               @org.springframework.web.bind.annotation.PathVariable Long campanaId,
+                                                               @RequestBody EventoRequest datos) {
+        return servicio.marcarEvento(usuarioId, campanaId, datos.activo(), LocalDate.now(LIMA));
     }
 
     @org.springframework.web.bind.annotation.DeleteMapping("/productos/{clave}")

@@ -134,13 +134,24 @@ class AnunciosAutomaticosTest {
 
     @Test
     void losEventosPropiosSoloSiTienenLaCasillaMarcada() {
+        servicio.guardar(cuenta, true, List.of(), HOY);
         campanas.saveAndFlush(evento("Aniversario de la tienda", false));
         campanas.saveAndFlush(evento("Feria del barrio", true));
 
         servicio.simular(cuenta, HOY);
 
-        verify(opciones, times(1)).generar(eq(cuenta), any(GenerarAnuncioRequest.class), any());
         verify(opciones).generar(eq(cuenta), argThat(pedido -> "Feria del barrio".equals(pedido.ocasion())), any());
+        verify(opciones, never()).generar(eq(cuenta), argThat(pedido -> "Aniversario de la tienda".equals(pedido.ocasion())), any());
+    }
+
+    // Con "Prepárame los anuncios" apagado no se crea nada automático, ni siquiera de un evento marcado.
+    @Test
+    void conElInterruptorApagadoTampocoSeCreanLosEventos() {
+        campanas.saveAndFlush(evento("Feria del barrio", true));
+
+        assertThat(servicio.simular(cuenta, HOY)).isZero();
+
+        verify(opciones, never()).generar(anyLong(), any(), any());
     }
 
     @Test
@@ -167,6 +178,26 @@ class AnunciosAutomaticosTest {
         verify(opciones).generar(eq(cuenta), argThat(pedido -> "Navidad".equals(pedido.ocasion())
                 && pedido.oferta().startsWith("Set de perfumes a S/ 89") && foto.equals(pedido.foto())
                 && pedido.oferta().contains("ambiente de Navidad")), eq(OrigenConsumo.ANUNCIO_AUTOMATICO));
+    }
+
+    // Hasta 3 fotos por fecha: se guardan y el anuncio las recibe (la 1.ª como principal, las otras como extra).
+    @Test
+    void guardaHastaTresFotosYElAnuncioLasUsa() {
+        servicio.guardar(cuenta, true, List.of(), HOY);
+        String a = "data:image/png;base64,QUFB";
+        String b = "data:image/jpeg;base64,QkJC";
+        String c = "data:image/png;base64,Q0ND";
+        var preferencia = servicio.guardarProducto(cuenta, "NAVIDAD", "Set de perfumes", List.of(a, b, c), HOY);
+        assertThat(preferencia.festivos()).filteredOn(f -> f.codigo().equals("NAVIDAD")).singleElement()
+                .matches(f -> f.producto().fotos() == 3);
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                () -> servicio.guardarProducto(cuenta, "NAVIDAD", "Set", List.of(a, b, c, a), HOY))
+                .hasMessageContaining("hasta 3 fotos");
+
+        servicio.simular(cuenta, HOY);
+
+        verify(opciones).generar(eq(cuenta), argThat(pedido -> a.equals(pedido.foto())
+                && List.of(b, c).equals(pedido.fotosExtra())), eq(OrigenConsumo.ANUNCIO_AUTOMATICO));
     }
 
     @Test
@@ -202,6 +233,26 @@ class AnunciosAutomaticosTest {
         assertThat(servicio.sugerencia(cuenta, LocalDate.of(2026, 8, 1)).proximaFecha()).isNull();
         servicio.guardar(cuenta, true, List.of(), HOY);
         assertThat(servicio.sugerencia(cuenta, HOY).nuevo()).isFalse();
+    }
+
+    // Cada evento propio tiene su casilla: aparece en la lista marcado o no, y se cambia cuando se quiera.
+    @Test
+    void cadaEventoPropioSeMarcaODesmarcaCuandoSeQuiera() {
+        Campana feria = campanas.saveAndFlush(evento("Feria del barrio", false));
+        assertThat(servicio.preferencia(cuenta, HOY).eventos()).filteredOn(e -> e.nombre().equals("Feria del barrio"))
+                .singleElement().matches(e -> !e.activo());
+
+        var marcada = servicio.marcarEvento(cuenta, feria.getId(), true, HOY);
+        assertThat(marcada.eventos()).filteredOn(e -> e.nombre().equals("Feria del barrio"))
+                .singleElement().matches(AnunciosAutomaticosService.Festivo::activo);
+
+        var desmarcada = servicio.marcarEvento(cuenta, feria.getId(), false, HOY);
+        assertThat(desmarcada.eventos()).filteredOn(e -> e.nombre().equals("Feria del barrio"))
+                .singleElement().matches(e -> !e.activo());
+        // Otra empresa no puede cambiarla.
+        servicio.marcarEvento(cuenta + 999, feria.getId(), true, HOY);
+        assertThat(servicio.preferencia(cuenta, HOY).eventos()).filteredOn(e -> e.nombre().equals("Feria del barrio"))
+                .singleElement().matches(e -> !e.activo());
     }
 
     private Campana evento(String nombre, boolean anuncioAuto) {

@@ -161,6 +161,21 @@ class OpcionesAnuncioServiceTest {
         verify(gasto, org.mockito.Mockito.never()).registrar(any(), any(), any());
     }
 
+    private static final String FOTO_ROJA = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEklEQVR4nGM4ISd3Qk6OAUIBAB8mBBG4glMAAAAAAElFTkSuQmCC";
+
+    // HU 35: con 2 fotos del producto, las opciones las van alternando (1.ª, 2.ª, 1.ª, 2.ª).
+    @Test
+    void conVariasFotosCadaOpcionUsaUnaDistinta() {
+        when(ia.generarTexto(anyString(), anyString(), any(), any()))
+                .thenReturn("{\"opciones\": [\"Uno\", \"Dos\", \"Tres\", \"Cuatro\"]}");
+
+        OpcionesAnuncioResponse respuesta = servicio.generar(1L,
+                new GenerarAnuncioRequest("2x1 en pan de yema", RedSocial.INSTAGRAM, null, FOTO, List.of(FOTO_ROJA)));
+
+        assertThat(respuesta.opciones()).extracting(com.adbrand.core.contenido.dto.OpcionAnuncioResponse::imagen)
+                .containsExactly(FOTO, FOTO_ROJA, FOTO, FOTO_ROJA);
+    }
+
     // HU 67: si el dueño pide su producto en otro ambiente, las opciones 3 y 4 lo ponen en una escena con la IA de
     // pago (con la foto como referencia) y las 1 y 2 quedan con la foto real. Solo con plan de pago y con tope.
     private final List<ImagenGenerada> basesEnviadas = new ArrayList<>();

@@ -14,10 +14,27 @@ class RevisionLegalOfertaTest {
         return RevisionLegalOferta.revisar(oferta, texto).stream().map(ObservacionLegal::codigo).toList();
     }
 
+    // Una promoción (2x1) vale por días: solo se pide la fecha, no la cantidad.
     @Test
-    void unaPromocionSinFechaNiStockRecibeLasDosObservaciones() {
+    void unaPromocionSoloPideLaFecha() {
         assertThat(codigos("2x1 en panetones", "¡Llévate 2 panetones por solo S/ 35!"))
+                .containsExactly("FALTA_VIGENCIA");
+    }
+
+    // Un producto limitado sí pide la cantidad (y la fecha, si además es promoción).
+    @Test
+    void unProductoLimitadoPideLaCantidad() {
+        assertThat(codigos("Últimas unidades de casacas", "Quedan pocas, ¡corre!")).containsExactly("FALTA_STOCK");
+        assertThat(codigos("Oferta: solo 50 panetones", "Con 20% de descuento"))
                 .containsExactly("FALTA_VIGENCIA", "FALTA_STOCK");
+        assertThat(codigos("Últimas unidades", "Stock: 15 unidades")).isEmpty();
+    }
+
+    // Un descuento general vale por días: se pide hasta cuándo, pero no unidades.
+    @Test
+    void unDescuentoGeneralSoloPideLaFechaNoElStock() {
+        assertThat(codigos("20% de descuento en todos los cafés", "Disfruta tu café con 20% de descuento."))
+                .containsExactly("FALTA_VIGENCIA");
     }
 
     @Test
@@ -38,7 +55,7 @@ class RevisionLegalOfertaTest {
 
     @Test
     void avisaSiElPrecioNoIncluyeElIgv() {
-        assertThat(codigos("Combo", "Combo familiar a S/ 50 + IGV. Solo hoy, stock limitado."))
+        assertThat(codigos("Combo", "Combo familiar a S/ 50 + IGV. Solo hoy, stock limitado a 20 unidades."))
                 .containsExactly("PRECIO_SIN_IMPUESTOS");
     }
 }

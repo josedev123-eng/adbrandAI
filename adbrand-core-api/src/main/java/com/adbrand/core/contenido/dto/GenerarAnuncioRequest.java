@@ -21,14 +21,22 @@ public record GenerarAnuncioRequest(
         // Foto del producto que subió el dueño (data URL JPG o PNG, opcional). Si viene, las 4 opciones usan esa
         // foto en vez de una imagen inventada por la IA, así el anuncio muestra lo que de verdad vende.
         @Size(max = 8_000_000, message = "La foto es muy pesada. Usa una de menos de 5 MB.")
-        String foto) {
+        String foto,
+
+        // HU 35: hasta 2 fotos más del mismo producto (anuncios automáticos). Cada opción usa una foto distinta.
+        @Size(max = 2, message = "Puedes subir hasta 3 fotos.")
+        java.util.List<String> fotosExtra) {
 
     public GenerarAnuncioRequest(String oferta, RedSocial redSocial) {
-        this(oferta, redSocial, null, null);
+        this(oferta, redSocial, null, null, null);
     }
 
     public GenerarAnuncioRequest(String oferta, RedSocial redSocial, String ocasion) {
-        this(oferta, redSocial, ocasion, null);
+        this(oferta, redSocial, ocasion, null, null);
+    }
+
+    public GenerarAnuncioRequest(String oferta, RedSocial redSocial, String ocasion, String foto) {
+        this(oferta, redSocial, ocasion, foto, null);
     }
 
     public boolean tieneFoto() {

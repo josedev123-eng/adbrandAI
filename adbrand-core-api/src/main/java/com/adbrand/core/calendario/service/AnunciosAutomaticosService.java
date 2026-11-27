@@ -35,6 +35,15 @@ import org.springframework.stereotype.Service;
 @Service
 public class AnunciosAutomaticosService {
 
+    // Notificaciones (campanita, push y correo). Opcional para las pruebas que arman el servicio a mano.
+    private com.adbrand.core.notificacion.service.AvisosUsuario avisos;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setAvisos(com.adbrand.core.notificacion.service.AvisosUsuario avisos) {
+        this.avisos = avisos;
+    }
+
+
     private static final Logger log = LoggerFactory.getLogger(AnunciosAutomaticosService.class);
     public static final int DIAS_ANTES = 5;
     private static final DateTimeFormatter DIA = DateTimeFormatter.ofPattern("dd/MM");
@@ -43,10 +52,13 @@ public class AnunciosAutomaticosService {
     public record Festivo(String codigo, String nombre, LocalDate fecha, boolean activo, Producto producto) {
     }
 
-    public record Producto(String descripcion, boolean conFoto) {
+    // "fotos": cuántas fotos tiene (0 a 3).
+    public record Producto(String descripcion, boolean conFoto, int fotos) {
     }
 
-    // "eventos": los eventos propios con la casilla marcada (también pueden llevar su producto).
+    public static final int MAXIMO_FOTOS = 3;
+
+    // "eventos": todos los eventos propios que vienen; "activo" = su casilla de anuncio sugerido (y su producto).
     public record Preferencia(boolean activo, List<Festivo> festivos, List<Festivo> eventos, List<Sugerido> listos) {
     }
 
@@ -56,7 +68,7 @@ public class AnunciosAutomaticosService {
     private record Pendiente(Long usuarioId, String origen, String clave, String nombre, LocalDate fecha, String idea) {
     }
 
-    private record ProductoGuardado(String descripcion, String foto) {
+    private record ProductoGuardado(String descripcion, String foto, List<String> fotosExtra) {
     }
 
     private final JdbcTemplate jdbc;
@@ -93,8 +105,9 @@ public class AnunciosAutomaticosService {
                         resumen(productos.get(codigoDe(f.nombre())))))
                 .toList();
         List<Festivo> eventos = campanas.findAll().stream()
-                .filter(c -> c.getUsuarioId().equals(usuarioId) && c.isAnuncioAuto() && !c.getFechaInicio().isBefore(hoy))
-                .map(c -> new Festivo("CAMPANA_" + c.getId(), c.getNombre(), c.getFechaInicio(), true,
+                .filter(c -> c.getUsuarioId().equals(usuarioId) && !c.getFechaInicio().isBefore(hoy))
+                .sorted(java.util.Comparator.comparing(Campana::getFechaInicio))
+                .map(c -> new Festivo("CAMPANA_" + c.getId(), c.getNombre(), c.getFechaInicio(), c.isAnuncioAuto(),
                         resumen(productos.get("CAMPANA_" + c.getId()))))
                 .toList();
         List<Sugerido> listos = jdbc.query("""
@@ -165,6 +178,11 @@ public class AnunciosAutomaticosService {
 
     // El producto a promocionar en una fecha: foto opcional (data URL JPG o PNG) y una línea con el producto.
     public Preferencia guardarProducto(Long usuarioId, String clave, String descripcion, String foto, LocalDate hoy) {
+        return guardarProducto(usuarioId, clave, descripcion, foto == null ? List.of() : List.of(foto), hoy);
+    }
+
+    // HU 35: hasta 3 fotos del producto (la primera es la principal).
+    public Preferencia guardarProducto(Long usuarioId, String clave, String descripcion, List<String> fotos, LocalDate hoy) {
         if (clave == null || !clave.matches("[A-Z0-9_]{1,80}")) {
             throw new com.adbrand.core.shared.error.SolicitudInvalidaException("FECHA_INVALIDA", "Esa fecha no existe.");
         }
@@ -173,17 +191,37 @@ public class AnunciosAutomaticosService {
             throw new com.adbrand.core.shared.error.SolicitudInvalidaException("PRODUCTO_INVALIDO",
                     "Escribe qué quieres promocionar (hasta 150 caracteres).");
         }
-        String fotoLimpia = foto == null || foto.isBlank() ? null : foto.trim();
-        if (fotoLimpia != null && (!fotoLimpia.matches("^data:image/(png|jpeg|jpg);base64,[A-Za-z0-9+/=\\s]+$")
-                || fotoLimpia.length() > 8_000_000)) {
-            throw new com.adbrand.core.shared.error.SolicitudInvalidaException("FOTO_INVALIDA",
-                    "La foto debe ser JPG o PNG de hasta 5 MB.");
+        List<String> limpias = (fotos == null ? List.<String>of() : fotos).stream()
+                .filter(f -> f != null && !f.isBlank()).map(String::trim).toList();
+        if (limpias.size() > MAXIMO_FOTOS) {
+            throw new com.adbrand.core.shared.error.SolicitudInvalidaException("DEMASIADAS_FOTOS",
+                    "Puedes subir hasta " + MAXIMO_FOTOS + " fotos por fecha.");
         }
+        for (String f : limpias) {
+            if (!f.matches("^data:image/(png|jpeg|jpg);base64,[A-Za-z0-9+/=\\s]+$") || f.length() > 8_000_000) {
+                throw new com.adbrand.core.shared.error.SolicitudInvalidaException("FOTO_INVALIDA",
+                        "Cada foto debe ser una imagen JPG o PNG de hasta 5 MB.");
+            }
+        }
+        String fotoLimpia = limpias.isEmpty() ? null : limpias.get(0);
+        String extra = limpias.size() > 1 ? jsonDe(limpias.subList(1, limpias.size())) : null;
         jdbc.update("""
-                INSERT INTO producto_auto (usuario_id, clave, descripcion, foto, actualizado_en) VALUES (?, ?, ?, ?, now())
+                INSERT INTO producto_auto (usuario_id, clave, descripcion, foto, fotos_extra, actualizado_en)
+                VALUES (?, ?, ?, ?, ?, now())
                 ON CONFLICT (usuario_id, clave) DO UPDATE
-                SET descripcion = EXCLUDED.descripcion, foto = EXCLUDED.foto, actualizado_en = now()""",
-                usuarioId, clave, texto, fotoLimpia);
+                SET descripcion = EXCLUDED.descripcion, foto = EXCLUDED.foto, fotos_extra = EXCLUDED.fotos_extra,
+                    actualizado_en = now()""",
+                usuarioId, clave, texto, fotoLimpia, extra);
+        return preferencia(usuarioId, hoy);
+    }
+
+    // La casilla de anuncio sugerido de un evento propio: se marca o desmarca cuando el dueño quiera.
+    // Solo los eventos de esta empresa.
+    public Preferencia marcarEvento(Long usuarioId, Long campanaId, boolean activo, LocalDate hoy) {
+        campanas.findById(campanaId).filter(c -> c.getUsuarioId().equals(usuarioId)).ifPresent(c -> {
+            c.setAnuncioAuto(activo);
+            campanas.save(c);
+        });
         return preferencia(usuarioId, hoy);
     }
 
@@ -194,16 +232,38 @@ public class AnunciosAutomaticosService {
 
     private Map<String, ProductoGuardado> productos(Long usuarioId) {
         Map<String, ProductoGuardado> mapa = new LinkedHashMap<>();
-        jdbc.query("SELECT clave, descripcion, foto FROM producto_auto WHERE usuario_id = ?",
+        jdbc.query("SELECT clave, descripcion, foto, fotos_extra FROM producto_auto WHERE usuario_id = ?",
                 rs -> {
-                    mapa.put(rs.getString("clave"), new ProductoGuardado(rs.getString("descripcion"), rs.getString("foto")));
+                    mapa.put(rs.getString("clave"), new ProductoGuardado(rs.getString("descripcion"), rs.getString("foto"),
+                            listaDe(rs.getString("fotos_extra"))));
                 },
                 usuarioId);
         return mapa;
     }
 
     private static Producto resumen(ProductoGuardado guardado) {
-        return guardado == null ? null : new Producto(guardado.descripcion(), guardado.foto() != null);
+        if (guardado == null) {
+            return null;
+        }
+        int cantidad = (guardado.foto() != null ? 1 : 0) + guardado.fotosExtra().size();
+        return new Producto(guardado.descripcion(), guardado.foto() != null, cantidad);
+    }
+
+    private static final tools.jackson.databind.ObjectMapper JSON = new tools.jackson.databind.ObjectMapper();
+
+    private static String jsonDe(List<String> lista) {
+        return JSON.writeValueAsString(lista);
+    }
+
+    private static List<String> listaDe(String json) {
+        if (json == null || json.isBlank()) {
+            return List.of();
+        }
+        try {
+            return List.of(JSON.readValue(json, String[].class));
+        } catch (RuntimeException ex) {
+            return List.of();
+        }
     }
 
     // El programador diario: crea los anuncios de las fechas que caen dentro de los próximos DIAS_ANTES días.
@@ -241,8 +301,11 @@ public class AnunciosAutomaticosService {
                 WHERE p.activo""" + (soloUsuario == null ? "" : " AND p.usuario_id = " + soloUsuario.longValue()));
         List<FechasPeruanas.FechaComercial> festivos = proximosFestivos(hoy).stream()
                 .filter(f -> !f.fecha().isBefore(hoy.plusDays(1)) && !f.fecha().isAfter(hasta)).toList();
+        // Solo las cuentas con "Prepárame los anuncios" encendido: apagado, no se crea nada (ni festivos ni eventos).
+        Set<Long> encendidas = new java.util.HashSet<>();
         for (Map<String, Object> cuenta : cuentas) {
             Long usuarioId = ((Number) cuenta.get("usuario_id")).longValue();
+            encendidas.add(usuarioId);
             Set<String> excluidos = separar((String) cuenta.get("festivos_excluidos"));
             String rubro = (String) cuenta.get("rubro");
             for (FechasPeruanas.FechaComercial f : festivos) {
@@ -252,10 +315,11 @@ public class AnunciosAutomaticosService {
                 }
             }
         }
-        // Eventos propios marcados que empiezan en la ventana.
+        // Eventos propios marcados que empiezan en la ventana (solo si la cuenta tiene el interruptor encendido).
         for (Campana c : campanas.findAll()) {
             boolean enVentana = !c.getFechaInicio().isBefore(hoy.plusDays(1)) && !c.getFechaInicio().isAfter(hasta);
-            if (c.isAnuncioAuto() && enVentana && (soloUsuario == null || soloUsuario.equals(c.getUsuarioId()))) {
+            if (c.isAnuncioAuto() && enVentana && encendidas.contains(c.getUsuarioId())
+                    && (soloUsuario == null || soloUsuario.equals(c.getUsuarioId()))) {
                 lista.add(new Pendiente(c.getUsuarioId(), "CAMPANA", "CAMPANA_" + c.getId(), c.getNombre(),
                         c.getFechaInicio(), null));
             }
@@ -280,10 +344,12 @@ public class AnunciosAutomaticosService {
             ProductoGuardado producto = productos(p.usuarioId()).get(p.clave());
             String pedido;
             String foto = null;
+            List<String> fotosExtra = null;
             if (producto != null) {
                 pedido = producto.descripcion() + ". Anuncio para " + p.nombre() + " (" + DIA.format(p.fecha()) + ").";
                 if (producto.foto() != null) {
                     foto = producto.foto();
+                    fotosExtra = producto.fotosExtra().isEmpty() ? null : producto.fotosExtra();
                     pedido += " Pon el producto de la foto en un ambiente de " + p.nombre() + ".";
                 }
             } else {
@@ -292,7 +358,8 @@ public class AnunciosAutomaticosService {
                         : "Anuncio para " + p.nombre() + " (" + DIA.format(p.fecha()) + "): " + p.idea();
             }
             OpcionesAnuncioResponse generadas = opciones.generar(p.usuarioId(),
-                    new GenerarAnuncioRequest(recortar(pedido, 300), RedSocial.INSTAGRAM, recortar(p.nombre(), 80), foto),
+                    new GenerarAnuncioRequest(recortar(pedido, 300), RedSocial.INSTAGRAM, recortar(p.nombre(), 80), foto,
+                            fotosExtra),
                     com.adbrand.core.ia.entity.OrigenConsumo.ANUNCIO_AUTOMATICO);
             OpcionElegidaResponse elegida = opciones.elegir(p.usuarioId(), generadas.opciones().get(0).id());
             Long contenidoId = elegida.anuncio().id();
@@ -300,8 +367,13 @@ public class AnunciosAutomaticosService {
             Map<String, String> datos = new LinkedHashMap<>();
             datos.put("type", TipoNotificacion.ANUNCIO_SUGERIDO.valor());
             datos.put("contenido_id", String.valueOf(contenidoId));
-            notificaciones.enviarAUsuario(p.usuarioId(), "Tu anuncio para " + p.nombre() + " está listo",
-                    "Revísalo, apruébalo y prográmalo para el " + DIA.format(p.fecha()) + ".", datos);
+            String titulo = "Tu anuncio para " + p.nombre() + " está listo";
+            String cuerpo = "Revísalo, apruébalo y prográmalo para el " + DIA.format(p.fecha()) + ".";
+            int enviados = notificaciones.enviarAUsuario(p.usuarioId(), titulo, cuerpo, datos);
+            if (avisos != null) {
+                avisos.despuesDelPush(p.usuarioId(), "ANUNCIO_SUGERIDO", TipoNotificacion.ANUNCIO_SUGERIDO, titulo, cuerpo,
+                        "misAnuncios", false, enviados);
+            }
             return true;
         } catch (RuntimeException ex) {
             log.warn("No se pudo crear el anuncio automático de {} para la cuenta {}: {}", p.nombre(), p.usuarioId(),

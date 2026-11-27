@@ -20,8 +20,14 @@ public final class RevisionLegalOferta {
             "\\b(hasta el|hasta|valido|vigencia|vigente|solo hoy|solo por hoy|este fin de semana|del \\d|al \\d|"
                     + "lunes|martes|miercoles|jueves|viernes|sabado|domingo|enero|febrero|marzo|abril|mayo|junio|julio|"
                     + "agosto|septiembre|setiembre|octubre|noviembre|diciembre)\\b|\\d{1,2}/\\d{1,2}");
-    private static final Pattern TIENE_STOCK = Pattern.compile(
-            "\\b(stock|unidades|hasta agotar|agotar existencias|cupos|limitad[oa]s?)\\b");
+    // Descuentos y promociones valen por días: solo se pide hasta cuándo. La cantidad se pide solo cuando el anuncio
+    // dice que el producto es limitado ("últimas unidades", "solo 50", "quedan 10", "stock limitado", "hasta agotar").
+    private static final Pattern PRODUCTO_LIMITADO = Pattern.compile(
+            "\\b(ultimas unidades|pocas unidades|unidades limitadas|stock limitado|edicion limitada|hasta agotar|"
+                    + "agotar existencias|solo \\d+|quedan \\d+|limitad[oa]s?)\\b");
+    // Ya dice cuántas hay: "50 unidades", "stock: 50", "20 und".
+    private static final Pattern TIENE_CANTIDAD = Pattern.compile(
+            "\\b(\\d+\\s?(unidades|und|uds|piezas|productos)|stock:?\\s?\\d+)\\b");
     private static final Pattern SUPERLATIVO = Pattern.compile(
             "\\b(el mejor|la mejor|los mejores|las mejores|el mas barato|la mas barata|numero 1|n[°º] ?1|"
                     + "nro\\.? ?1|unico en el peru|100 ?% garantizado|garantia total|el unico|la unica)\\b");
@@ -41,10 +47,10 @@ public final class RevisionLegalOferta {
                     "Di hasta cuándo vale la promoción",
                     "Toda promoción debe indicar su duración. Agrega, por ejemplo: \"Válido hasta el 24/12\"."));
         }
-        if (promocion && !TIENE_STOCK.matcher(todo).find()) {
+        if (PRODUCTO_LIMITADO.matcher(todo).find() && !TIENE_CANTIDAD.matcher(todo).find()) {
             observaciones.add(new ObservacionLegal("FALTA_STOCK",
                     "Indica cuántas unidades hay",
-                    "En las promociones se debe informar el número mínimo de unidades disponibles. "
+                    "Si el producto es limitado, se debe informar el número mínimo de unidades disponibles. "
                             + "Agrega, por ejemplo: \"Stock: 50 unidades\" o \"hasta agotar stock (50 unidades)\"."));
         }
         if (SUPERLATIVO.matcher(todo).find()) {

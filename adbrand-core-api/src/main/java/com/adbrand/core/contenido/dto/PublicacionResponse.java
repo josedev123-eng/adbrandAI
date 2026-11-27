@@ -23,5 +23,8 @@ public record PublicacionResponse(
         String ofertaDestacada,
         // HU 10: la red de este texto y las redes que tienen su versión lista (cambiar entre ellas no gasta tokens).
         String red,
-        List<String> redes) {
+        List<String> redes,
+        // INDECOPI: si el anuncio está en el calendario, la fecha hasta la que vale (AAAA-MM-DD) para proponerla en
+        // "Válido hasta". null si se creó solo en Crear anuncio (el dueño la escribe si quiere).
+        String vigenciaSugerida) {
 }

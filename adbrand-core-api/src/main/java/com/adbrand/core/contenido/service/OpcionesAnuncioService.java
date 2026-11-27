@@ -113,6 +113,15 @@ public class OpcionesAnuncioService {
         IdentidadMarca identidad = anuncios.identidadDe(usuarioId);
         // La foto se revisa antes de pedir los textos, así una foto inválida no gasta tokens.
         ImagenGenerada foto = datos.tieneFoto() ? fotoDelProducto(datos.foto()) : null;
+        // HU 35: con varias fotos del producto, cada opción usa una distinta (la 1.ª, la 2.ª, la 3.ª y vuelve a la 1.ª).
+        List<ImagenGenerada> fotos = new ArrayList<>();
+        if (foto != null) {
+            fotos.add(foto);
+            if (datos.fotosExtra() != null) {
+                datos.fotosExtra().stream().filter(f -> f != null && !f.isBlank()).limit(2)
+                        .forEach(f -> fotos.add(fotoDelProducto(f)));
+            }
+        }
         Textos pedido = pedirTextos(usuarioId, perfil, datos, identidad, origen);
         List<JsonDeIa.TextoConExtra> textos = pedido.textos();
         EstiloMarca marca = estiloDelKit(usuarioId);
@@ -131,9 +140,10 @@ public class OpcionesAnuncioService {
         for (int i = 0; i < CANTIDAD; i++) {
             // La escena la escribe la IA de texto en inglés; si no vino, se usa el producto sacado de la oferta.
             String escena = textos.get(i).extra() != null ? textos.get(i).extra() : temaSinCifras(datos.oferta());
-            ImagenGenerada imagen = foto;
+            ImagenGenerada fotoDeLaOpcion = fotos.isEmpty() ? null : fotos.get(i % fotos.size());
+            ImagenGenerada imagen = fotoDeLaOpcion;
             if (quiereEscena && avisoFoto == null && i >= CANTIDAD - ESCENAS_CON_FOTO) {
-                ImagenGenerada escenaIa = escenaConFoto(usuarioId, escena, foto);
+                ImagenGenerada escenaIa = escenaConFoto(usuarioId, escena, fotoDeLaOpcion);
                 if (escenaIa != null) {
                     imagen = escenaIa;
                 } else {

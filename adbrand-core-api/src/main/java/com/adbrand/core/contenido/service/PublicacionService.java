@@ -62,6 +62,31 @@ public class PublicacionService {
         this.limites = limites;
     }
 
+    // INDECOPI: para proponer "Válido hasta" con la fecha del calendario. Opcional para las pruebas armadas a mano.
+    private org.springframework.jdbc.core.JdbcTemplate jdbc;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setJdbc(org.springframework.jdbc.core.JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    // La fecha hasta la que vale el anuncio según el calendario: el fin de su campaña, si no la última publicación
+    // programada, o la fecha especial del anuncio automático. Solo fechas de hoy en adelante.
+    public String vigenciaSugerida(Long contenidoId) {
+        if (jdbc == null || contenidoId == null) {
+            return null;
+        }
+        List<java.time.LocalDate> fechas = jdbc.queryForList("""
+                SELECT max(f) FROM (
+                    SELECT coalesce(c.fecha_fin, p.fecha) AS f FROM publicacion_programada p
+                    LEFT JOIN campana c ON c.id = p.campana_id
+                    WHERE p.contenido_id = ? AND p.estado <> 'CANCELADA'
+                    UNION ALL
+                    SELECT s.fecha FROM anuncio_sugerido s WHERE s.contenido_id = ?
+                ) t WHERE f >= current_date""", java.time.LocalDate.class, contenidoId, contenidoId);
+        return fechas.isEmpty() || fechas.get(0) == null ? null : fechas.get(0).toString();
+    }
+
     // Dirección pública de AdBrand (V88): el botón y el QR de WhatsApp pasan por /p/{id} para contar los clics.
     // Vacía (pruebas armadas a mano) = el enlace va directo a wa.me como antes.
     private String urlPublica;
@@ -127,7 +152,7 @@ public class PublicacionService {
                 RevisionLegalOferta.revisar(contenido.getOferta(), contenido.getTexto()), MarcaPublicacion.desde(marca),
                 !LimiteConsumoIa.GRATUITO.equals(limites.consumoDelMes(usuarioId).origen()),
                 VideoAnuncioService.titularDe(contenido.getTitular(), contenido.getOferta(), cuerpo), ofertaDestacada(contenido.getOferta()),
-                red == null ? null : red.name(), redes);
+                red == null ? null : red.name(), redes, vigenciaSugerida(contenido.getId()));
     }
 
     private static final Pattern PORCENTAJE = Pattern.compile(
