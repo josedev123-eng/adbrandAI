@@ -1,17 +1,39 @@
 // ViewModel: identidad de marca del kit (V70). Elegir eslogan, subir el logo propio o elegir uno de 3 de la IA,
 // y descargar el logo y el manual de marca en PDF.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { descargarManualMarca, elegirEslogan, guardarLogoImagen, proponerLogos } from '../models/brandkitApi'
+import { guardarMemoria, leerMemoria } from '../../../shared/services/memoriaPantallas'
 
 export const TAMANO_MAXIMO_LOGO = 2 * 1024 * 1024
 const TIPOS_LOGO = ['image/png', 'image/jpeg']
 
 // "alActualizar" recibe el kit que devuelve Spring para que la pantalla se refresque.
 export function useIdentidadMarca(kit, alActualizar) {
+  // Los 3 logos de la IA (y el pedido en curso) se recuerdan por kit: si el dueño va a otra ventana y vuelve, siguen ahí.
+  const memoria = `logos-ia-${kit?.id}`
+  const [previo] = useState(() => leerMemoria(memoria))
   const [aviso, setAviso] = useState(null)
   const [guardando, setGuardando] = useState(false)
-  const [proponiendo, setProponiendo] = useState(false)
-  const [propuestas, setPropuestas] = useState([])
+  const [proponiendo, setProponiendo] = useState(Boolean(previo?.promesa))
+  const [propuestas, setPropuestas] = useState(previo?.propuestas ?? [])
+
+  useEffect(() => {
+    guardarMemoria(memoria, { propuestas })
+  }, [memoria, propuestas])
+
+  useEffect(() => {
+    if (!previo?.promesa) return undefined
+    let activo = true
+    previo.promesa
+      .then((respuesta) => activo && setPropuestas(respuesta.opciones ?? []))
+      .catch((error) => activo && setAviso({ tipo: 'error', texto: error?.message || 'No se pudieron crear los logos.' }))
+      .finally(() => activo && setProponiendo(false))
+    return () => {
+      activo = false
+    }
+    // Solo al abrir la pantalla.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const [esloganPropio, setEsloganPropio] = useState('')
 
   async function usarEslogan(texto) {
@@ -53,7 +75,13 @@ export function useIdentidadMarca(kit, alActualizar) {
     setProponiendo(true)
     setPropuestas([])
     try {
-      const respuesta = await proponerLogos(kit.id)
+      const promesa = proponerLogos(kit.id)
+      guardarMemoria(memoria, { promesa })
+      promesa.then(
+        (respuesta) => guardarMemoria(memoria, { promesa: null, propuestas: respuesta.opciones ?? [] }),
+        () => guardarMemoria(memoria, { promesa: null }),
+      )
+      const respuesta = await promesa
       setPropuestas(respuesta.opciones ?? [])
     } catch (error) {
       setAviso({ tipo: 'error', texto: error?.message || 'No se pudieron crear los logos. Inténtalo de nuevo.' })

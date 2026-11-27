@@ -46,6 +46,25 @@ export function useSolicitarKitMarca() {
     guardarKitEnCurso({ formulario })
   }, [formulario])
 
+  // El kit que se ve (con sus cambios: colores, logo, textos) se guarda cada vez que cambia; al volver se pide de
+  // nuevo al servidor para mostrarlo tal como quedó.
+  useEffect(() => {
+    guardarKitEnCurso({ kit: mostrarResultado ? kit : null })
+  }, [kit, mostrarResultado])
+
+  useEffect(() => {
+    if (!previo?.kit?.id || previo?.promesa) return undefined
+    let activo = true
+    obtenerKitMarca(previo.kit.id)
+      .then((actual) => activo && setKit(actual))
+      .catch(() => {})
+    return () => {
+      activo = false
+    }
+    // Solo al abrir la pantalla.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   // Si el kit se seguía creando al salir, se espera ese mismo pedido (no se pide otro).
   useEffect(() => {
     if (!previo?.promesa) return undefined

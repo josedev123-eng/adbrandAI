@@ -3,6 +3,7 @@
 // HU 63: para que la lista no se llene: "Todos" no muestra los cancelados (van en "Cancelados"), se ven de a 12
 // con "Ver más", hay buscador por texto o fecha, y los cancelados se pueden eliminar.
 import { useEffect, useState } from 'react'
+import { guardarMemoria, leerMemoria } from '../../../shared/services/memoriaPantallas'
 import {
   cancelarPublicacion,
   eliminarAnuncio,
@@ -48,10 +49,15 @@ export function useMisAnuncios(alVerAvisos) {
   const [anuncios, setAnuncios] = useState([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState(null)
-  const [filtro, setFiltroInterno] = useState('TODOS')
-  const [mostrar, setMostrar] = useState(POR_PAGINA)
-  const [busqueda, setBusquedaInterna] = useState('')
-  const [fecha, setFechaInterna] = useState('')
+  // El filtro, la búsqueda y cuántos se ven se recuerdan: al volver de otra ventana la lista sigue igual.
+  const [previo] = useState(() => leerMemoria('mis-anuncios'))
+  const [filtro, setFiltroInterno] = useState(previo?.filtro ?? 'TODOS')
+  const [mostrar, setMostrar] = useState(previo?.mostrar ?? POR_PAGINA)
+  const [busqueda, setBusquedaInterna] = useState(previo?.busqueda ?? '')
+  const [fecha, setFechaInterna] = useState(previo?.fecha ?? '')
+  useEffect(() => {
+    guardarMemoria('mis-anuncios', { filtro, mostrar, busqueda, fecha })
+  }, [filtro, mostrar, busqueda, fecha])
   // Aviso después de cancelar, volver a activar o eliminar ({ tipo, texto }).
   const [mensaje, setMensaje] = useState(null)
   const [procesando, setProcesando] = useState(null)

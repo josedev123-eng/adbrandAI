@@ -2,6 +2,7 @@
 // Primero se muestran solo para leer; con "Editar" se abre el formulario y al guardar vuelve a la vista.
 import { useEffect, useState } from 'react'
 import { guardarEmpresa, obtenerEmpresa } from '../models/cuentaApi'
+import { useCambiosSinGuardar } from '../../../shared/hooks/useCambiosSinGuardar'
 
 const EMPRESA_VACIA = { ruc: '', razonSocial: '', telefono: '', direccion: '', colorAvatar: '' }
 const RUC_VALIDO = /^(10|20)\d{9}$/
@@ -42,6 +43,8 @@ export function useMiCuenta(alGuardar) {
   const [cargando, setCargando] = useState(true)
   const [guardando, setGuardando] = useState(false)
   const [editando, setEditando] = useState(false)
+  // Igual que en Perfil: si se va a otra ventana con cambios sin guardar, se le pregunta antes de perderlos.
+  useCambiosSinGuardar(datos, { original: cuenta ? aFormulario(cuenta) : EMPRESA_VACIA, activo: editando && !cargando })
 
   useEffect(() => {
     obtenerEmpresa()
