@@ -116,6 +116,34 @@ describe('ListoParaPublicar', () => {
     expect(screen.getByLabelText('Válido hasta')).toHaveValue('2026-12-24')
   })
 
+  it('la X cierra Listo para publicar para ir a otra publicación', async () => {
+    prepararPublicacion.mockResolvedValue({ ...CON_WHATSAPP, observaciones: [] })
+    render(<ListoParaPublicar anuncioId={5} />)
+    await userEvent.click(screen.getByRole('button', { name: '📣 Listo para publicar' }))
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Cerrar Listo para publicar' }))
+
+    expect(screen.getByRole('button', { name: '📣 Listo para publicar' })).toBeInTheDocument()
+  })
+
+  it('WhatsApp a un chat: en el celular comparte la imagen con el texto en un solo mensaje', async () => {
+    prepararPublicacion.mockResolvedValue({ ...CON_WHATSAPP, observaciones: [] })
+    descargarImagenFinal.mockResolvedValue(new Blob(['jpg'], { type: 'image/jpeg' }))
+    navigator.canShare = vi.fn(() => true)
+    navigator.share = vi.fn(() => Promise.resolve())
+    render(<ListoParaPublicar anuncioId={5} />)
+    await userEvent.click(screen.getByRole('button', { name: '📣 Listo para publicar' }))
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Compartir por WhatsApp' }))
+    await userEvent.click(screen.getByRole('button', { name: /A un chat o grupo/ }))
+
+    await vi.waitFor(() => expect(navigator.share).toHaveBeenCalledWith(
+      expect.objectContaining({ files: [expect.any(File)], text: expect.any(String) }),
+    ))
+    delete navigator.canShare
+    delete navigator.share
+  })
+
   it('HU 64: sin observaciones dice que cumple las reglas', async () => {
     prepararPublicacion.mockResolvedValue({ ...CON_WHATSAPP, observaciones: [] })
     render(<ListoParaPublicar anuncioId={5} />)

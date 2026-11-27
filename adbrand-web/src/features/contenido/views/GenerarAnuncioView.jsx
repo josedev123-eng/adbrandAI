@@ -183,7 +183,7 @@ export default function GenerarAnuncioView({ irAPerfil, irAPlanes, irAMisAnuncio
               <small className="campo-error">{errores.foto}</small>
             ) : (
               <small className="campo-ayuda">
-                Sube hasta 3 fotos (JPG o PNG) de lo que promocionas; cada opción usa una distinta. Se usan tal cual, o si en tu pedido dices dónde ponerlo (por ej. "mi torta en una fiesta"), la IA arma esa escena con tu producto en 2 de las opciones (planes de pago).
+                Sube hasta 3 fotos (JPG o PNG) de lo que promocionas; todas salen juntas en las 4 opciones, cada una con su estilo. Se usan tal cual, o si en tu pedido dices dónde ponerlo (por ej. "mi torta en una fiesta"), la IA arma esa escena con tu producto en 2 de las opciones (planes de pago).
               </small>
             )}
           </div>

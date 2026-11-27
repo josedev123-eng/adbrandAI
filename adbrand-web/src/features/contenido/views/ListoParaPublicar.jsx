@@ -139,6 +139,7 @@ export default function ListoParaPublicar({
   irAPlanes,
 }) {
   const {
+    cerrar,
     publicacion,
     cambiarRed,
     textoFinal,
@@ -179,7 +180,12 @@ export default function ListoParaPublicar({
       className="publicar publicar-abierto"
       aria-label="Listo para publicar"
     >
-      <h3>Listo para publicar</h3>
+      <div className="publicar-cabecera">
+        <h3>Listo para publicar</h3>
+        <button type="button" className="publicar-cerrar" onClick={cerrar} aria-label="Cerrar Listo para publicar">
+          ×
+        </button>
+      </div>
       {/* HU 61: la imagen final con el logo, los colores y el eslogan del kit de marca. */}
       {/* HU 10: el anuncio ya viene escrito para cada red; cambiar no gasta tokens. */}
       {publicacion.redes?.length > 1 && (

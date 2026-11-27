@@ -77,7 +77,26 @@
 
 /* Cuando el video con IA ya está listo, ocupa todo el ancho y se centra (antes quedaba a la derecha con un gran
    espacio vacío a la izquierda). */
-.publicar-videos > .video-ia:has(.video-ia-listo) { grid-column: 1 / -1; align-items: center; }
-.publicar-videos > .video-ia:has(.video-ia-listo) > * { width: 100%; max-width: 360px; }
 .video-ia-listo { align-items: center; }
 .video-ia-listo > button { width: 100%; max-width: 360px; }
+
+/* Cabecera con la X para cerrar y pasar a otra publicación. */
+.publicar-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.publicar-cabecera h3 { margin: 0; }
+.publicar-cerrar {
+  width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface);
+  font-size: 1.3rem; line-height: 1; cursor: pointer; color: var(--muted);
+}
+.publicar-cerrar:hover { color: var(--fg); border-color: var(--fg); }
+
+/* Videos: los dos botones lado a lado y, cuando el video con IA está listo, el video centrado debajo de ambos. */
+.publicar-videos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; row-gap: 8px; align-items: start; }
+.publicar-videos > .video-opcion { grid-column: 1; grid-row: 1 / span 3; }
+.publicar-videos > .video-ia { display: contents; }
+.publicar-videos > .video-ia > * { grid-column: 2; }
+.publicar-videos > .video-ia > .video-ia-listo,
+.publicar-videos > .video-ia > .video-ia-avance { grid-column: 1 / -1; justify-self: center; width: 100%; max-width: 380px; }
+@media (max-width: 640px) {
+  .publicar-videos { grid-template-columns: 1fr; }
+  .publicar-videos > .video-opcion, .publicar-videos > .video-ia > * { grid-column: 1; grid-row: auto; }
+}

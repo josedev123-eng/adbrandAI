@@ -23,6 +23,13 @@ export function useListoParaPublicar(anuncioId) {
     setCondiciones((actuales) => ({ ...actuales, [campo]: valor }))
   }
 
+  // La X: cierra "Listo para publicar" (vuelve al botón) para ir a otra publicación.
+  function cerrar() {
+    setPublicacion(null)
+    setError(null)
+    setAvisoEstado(null)
+  }
+
   async function abrir() {
     setError(null)
     setCargando(true)
@@ -69,16 +76,39 @@ export function useListoParaPublicar(anuncioId) {
   // Abre WhatsApp con el texto listo para enviar a un contacto o a un grupo. En la computadora va directo a
   // WhatsApp Web (wa.me pasaba por una página que intentaba abrir la app de escritorio y dejaba la web trabada);
   // en el celular abre la app. Se usa un enlace en vez de window.open para no bloquear la pestaña.
-  function compartirWhatsapp() {
+  // A un chat o grupo: primero va la imagen y el texto como su descripción (antes llegaba el texto solo y después la
+  // imagen). En el celular se comparte la imagen con el texto en un solo mensaje. En la computadora se copia la imagen
+  // y se abre WhatsApp Web con el texto escrito: se pega la imagen (Ctrl + V) y se envía, y luego el texto.
+  async function compartirWhatsapp() {
     if (!publicacion) return
+    setAvisoEstado(null)
     const texto = encodeURIComponent(textoFinal)
     const enCelular = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+    let blob = null
+    try {
+      blob = await descargarImagenFinal(anuncioId, 'CUADRADO', condiciones)
+    } catch {
+      // Sin imagen se comparte solo el texto, como antes.
+    }
+    registrarInteraccion(anuncioId, 'COMPARTIDO', 'WHATSAPP')
+    const archivo = blob ? new File([blob], `anuncio-${anuncioId}.jpg`, { type: 'image/jpeg' }) : null
+    if (archivo && navigator.canShare?.({ files: [archivo] })) {
+      try {
+        await navigator.share({ files: [archivo], text: textoFinal })
+      } catch {
+        // Cerró el menú de compartir: no es un error.
+      }
+      return
+    }
+    const copiada = blob ? await copiarImagen(blob) : false
     const enlace = document.createElement('a')
     enlace.href = enCelular ? `https://wa.me/?text=${texto}` : `https://web.whatsapp.com/send?text=${texto}`
     enlace.target = '_blank'
     enlace.rel = 'noopener noreferrer'
     enlace.click()
-    registrarInteraccion(anuncioId, 'COMPARTIDO', 'WHATSAPP')
+    if (copiada) {
+      setAvisoEstado('Tu imagen ya está copiada: en el chat pégala con Ctrl + V y envíala, y luego envía el texto que ya está escrito.')
+    }
   }
 
   // Afiche A4 para pegar en la puerta o el mostrador: imagen, texto y un QR que abre el WhatsApp del negocio.
@@ -176,6 +206,7 @@ export function useListoParaPublicar(anuncioId) {
   }
 
   return {
+    cerrar,
     publicacion,
     cambiarRed,
     textoFinal,
@@ -198,6 +229,23 @@ export function useListoParaPublicar(anuncioId) {
 
 // HU 64: agrega "Válido hasta el 24/12/2026. Stock: 50 unidades." después del texto del anuncio
 // (antes del enlace de WhatsApp y de los hashtags).
+// Copia la imagen al portapapeles (como PNG, que es lo que aceptan los navegadores). false si no se pudo.
+async function copiarImagen(blob) {
+  try {
+    if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined') return false
+    const imagen = await createImageBitmap(blob)
+    const lienzo = document.createElement('canvas')
+    lienzo.width = imagen.width
+    lienzo.height = imagen.height
+    lienzo.getContext('2d').drawImage(imagen, 0, 0)
+    const png = await new Promise((resolver) => lienzo.toBlob(resolver, 'image/png'))
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })])
+    return true
+  } catch {
+    return false
+  }
+}
+
 export function conCondiciones(texto, { hasta, stock }) {
   const partes = []
   if (hasta) {
