@@ -50,8 +50,11 @@ button, input, select { font: inherit; color: inherit; }
 
 /* Menú lateral a la izquierda y la pantalla elegida a la derecha */
 .layout-admin { display: flex; min-height: 100vh; }
-.layout-contenido { flex: 1; min-width: 0; }
-@media (max-width: 860px) { .layout-admin { flex-direction: column; } }
+/* Pie de página siempre abajo ("sticky footer"): el área de la derecha ocupa al menos todo el alto
+   y el pie se empuja al fondo con margin-top: auto. */
+.layout-contenido { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 100vh; }
+.layout-contenido > .pie-admin { margin-top: auto; }
+@media (max-width: 860px) { .layout-admin { flex-direction: column; } .layout-contenido { min-height: 0; } }
 
 /* Botones comunes: índigo para acciones normales (filtrar, guardar), rojo para acciones peligrosas */
 .boton-primario { background: var(--primary); color: #ffffff; }

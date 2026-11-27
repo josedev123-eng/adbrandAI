@@ -51,8 +51,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* Menú lateral a la izquierda y la pantalla elegida a la derecha (igual que la web de administración) */
 .layout-usuario { display: flex; min-height: 100vh; }
-.layout-contenido { flex: 1; min-width: 0; }
-@media (max-width: 860px) { .layout-usuario { flex-direction: column; } }
+/* Pie de página siempre abajo ("sticky footer"): el área de la derecha ocupa al menos todo el alto
+   y el pie se empuja al fondo con margin-top: auto. Si el contenido es largo, el pie va al final como siempre. */
+.layout-contenido { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 100vh; }
+.layout-contenido > .pie-pagina { margin-top: auto; }
+@media (max-width: 860px) { .layout-usuario { flex-direction: column; } .layout-contenido { min-height: 0; } }
 
 /* Barra superior: empresa, sección actual y fecha de hoy */
 .barra-superior { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 24px; border-bottom: 1px solid var(--line); background: var(--surface); font-size: 0.85rem; color: var(--muted); }
