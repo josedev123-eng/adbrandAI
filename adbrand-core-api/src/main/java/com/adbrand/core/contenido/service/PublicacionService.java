@@ -62,6 +62,15 @@ public class PublicacionService {
         this.limites = limites;
     }
 
+    // Dirección pública de AdBrand (V88): el botón y el QR de WhatsApp pasan por /p/{id} para contar los clics.
+    // Vacía (pruebas armadas a mano) = el enlace va directo a wa.me como antes.
+    private String urlPublica;
+
+    @org.springframework.beans.factory.annotation.Value("${app.url-publica:}")
+    public void setUrlPublica(String urlPublica) {
+        this.urlPublica = urlPublica == null ? "" : urlPublica.replaceAll("/+$", "");
+    }
+
     @Transactional(readOnly = true)
     public PublicacionResponse preparar(Long usuarioId, Long contenidoId) {
         return preparar(usuarioId, contenidoId, null);
@@ -96,7 +105,9 @@ public class PublicacionService {
         String telefono = usuario == null ? null : celularWhatsapp(usuario.getTelefono());
         String mensajePedido = "Hola %s, vi su anuncio y quiero: %s".formatted(nombre, contenido.getOferta()).trim();
         String enlace = telefono == null ? null
-                : "https://wa.me/" + telefono + "?text=" + URLEncoder.encode(mensajePedido, StandardCharsets.UTF_8).replace("+", "%20");
+                : urlPublica != null && !urlPublica.isBlank()
+                        ? urlPublica + "/p/" + contenido.getId() + (red == null ? "" : "?red=" + red.name())
+                        : "https://wa.me/" + telefono + "?text=" + URLEncoder.encode(mensajePedido, StandardCharsets.UTF_8).replace("+", "%20");
 
         // HU 61: la firma de la marca con su eslogan va después del texto (antes del WhatsApp y los hashtags).
         MarcaDelNegocio.Marca marca = marcas.de(usuarioId);

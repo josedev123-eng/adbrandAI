@@ -14,6 +14,18 @@ object MetricasApi {
     suspend fun publicaciones(rango: RangoFechas): Result<RespuestaHttp> =
         ClienteApi.ejecutarAsync("GET", "metricas/publicaciones" + consulta(rango))
 
+    // Interacciones: GET /api/metricas/interacciones y POST para avisar que el dueño copió o compartió un anuncio.
+    suspend fun interacciones(rango: RangoFechas): Result<RespuestaHttp> =
+        ClienteApi.ejecutarAsync("GET", "metricas/interacciones" + consulta(rango))
+
+    suspend fun registrarInteraccion(contenidoId: Long, tipo: String, red: String?): Result<RespuestaHttp> =
+        ClienteApi.ejecutarAsync(
+            "POST",
+            "metricas/interacciones",
+            org.json.JSONObject().put("contenidoId", contenidoId).put("tipo", tipo).put("red", red ?: org.json.JSONObject.NULL)
+                .toString()
+        )
+
     internal fun consulta(rango: RangoFechas): String {
         val partes = listOfNotNull(
             rango.desde?.let { "desde=$it" },

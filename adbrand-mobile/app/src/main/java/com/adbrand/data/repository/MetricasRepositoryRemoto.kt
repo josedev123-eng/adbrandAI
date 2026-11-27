@@ -16,6 +16,33 @@ import org.json.JSONObject
 // HU 58: traduce { programadas, publicadas, canceladas, porRed, proximas }.
 class MetricasRepositoryRemoto : MetricasRepository {
 
+    override suspend fun interacciones(rango: RangoFechas): Resultado<com.adbrand.domain.model.MetricasInteracciones> {
+        val respuesta = MetricasApi.interacciones(rango).getOrElse { return errorDeRed(it) }
+        if (!respuesta.esExitosa) {
+            return Resultado.Error(mensajeDeError(respuesta.codigo, respuesta.cuerpo), respuesta.codigo)
+        }
+        return runCatching {
+            val json = JSONObject(respuesta.cuerpo)
+            Resultado.Exito(
+                com.adbrand.domain.model.MetricasInteracciones(
+                    total = json.optLong("total"),
+                    clicsWhatsapp = json.optLong("clicsWhatsapp"),
+                    copiados = json.optLong("copiados"),
+                    compartidos = json.optLong("compartidos"),
+                    descargas = json.optLong("descargas"),
+                    destacados = lista(json.optJSONArray("destacados")) { d ->
+                        com.adbrand.domain.model.AnuncioConInteracciones(
+                            contenidoId = d.optLong("contenidoId"),
+                            titulo = d.optString("titulo"),
+                            clicsWhatsapp = d.optLong("clicsWhatsapp"),
+                            total = d.optLong("total")
+                        )
+                    }
+                )
+            )
+        }.getOrElse { Resultado.Error("El servidor devolvió una respuesta inesperada.") }
+    }
+
     override suspend fun publicaciones(rango: RangoFechas): Resultado<MetricasPublicaciones> {
         val respuesta = MetricasApi.publicaciones(rango).getOrElse { return errorDeRed(it) }
         if (!respuesta.esExitosa) {

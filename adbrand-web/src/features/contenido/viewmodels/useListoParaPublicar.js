@@ -2,7 +2,7 @@
 // y arma el afiche para imprimir con un código QR que lleva a ese WhatsApp.
 import QRCode from 'qrcode'
 import { useState } from 'react'
-import { descargarImagenFinal, descargarVideoAnuncio, prepararPublicacion } from '../models/anunciosApi'
+import { descargarImagenFinal, descargarVideoAnuncio, prepararPublicacion, registrarInteraccion } from '../models/anunciosApi'
 import { comoDataUrl } from './useImagenConMarca'
 
 export function useListoParaPublicar(anuncioId) {
@@ -51,6 +51,7 @@ export function useListoParaPublicar(anuncioId) {
     if (!publicacion) return
     try {
       await navigator.clipboard.writeText(textoFinal)
+      registrarInteraccion(anuncioId, 'COPIADO', publicacion.red)
       setCopiado(true)
       setTimeout(() => setCopiado(false), 2000)
     } catch {
@@ -70,6 +71,7 @@ export function useListoParaPublicar(anuncioId) {
     enlace.target = '_blank'
     enlace.rel = 'noopener noreferrer'
     enlace.click()
+    registrarInteraccion(anuncioId, 'COMPARTIDO', 'WHATSAPP')
   }
 
   // Afiche A4 para pegar en la puerta o el mostrador: imagen, texto y un QR que abre el WhatsApp del negocio.
@@ -98,7 +100,8 @@ export function useListoParaPublicar(anuncioId) {
         vigencia: vigenciaDe(condiciones),
         texto: sinTitular(textoSinEnlace(publicacion.textoParaPublicar), publicacion.titular),
         qr,
-        telefono: telefonoDe(publicacion.enlaceWhatsapp),
+        // El enlace del QR pasa por AdBrand (para contar los clics): el número se lee del texto si no está en el enlace.
+        telefono: telefonoDe(publicacion.enlaceWhatsapp) || telefonoDe(publicacion.textoParaPublicar),
         conMarcaAdbrand,
       }),
     )
@@ -117,6 +120,7 @@ export function useListoParaPublicar(anuncioId) {
       enlace.href = url
       enlace.download = `anuncio-${anuncioId}.mp4`
       enlace.click()
+      registrarInteraccion(anuncioId, 'DESCARGA', publicacion?.red)
       setTimeout(() => URL.revokeObjectURL(url), 1000)
     } catch (e) {
       setError(e?.message || 'No se pudo crear el video.')

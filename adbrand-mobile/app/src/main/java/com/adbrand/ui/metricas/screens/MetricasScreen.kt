@@ -162,6 +162,7 @@ fun MetricasScreen(
                     item { AnunciosPorMes(metricas.porMes) }
                 }
                 item { PublicacionesPorRedSocial(estado.publicaciones) }
+                item { Interacciones(estado.interacciones) }
                 item { ProximasPublicaciones(estado.publicaciones.proximas) }
             }
         }
@@ -262,14 +263,31 @@ private fun TarjetasMetricas(metricas: MetricasContenido) {
 }
 
 @Composable
-private fun TarjetaNumero(etiqueta: String, valor: Long, color: Color, modifier: Modifier = Modifier) {
+// "compacta": para filas de 3 tarjetas en pantallas angostas (antes "Programadas" se partía en dos líneas).
+private fun TarjetaNumero(
+    etiqueta: String,
+    valor: Long,
+    color: Color,
+    modifier: Modifier = Modifier,
+    compacta: Boolean = false
+) {
     Card(
         modifier = modifier.testTag("metrica-$etiqueta"),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = color.copy(alpha = .10f))
     ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(etiqueta, style = MaterialTheme.typography.labelMedium, color = color, fontWeight = FontWeight.Bold)
+        Column(
+            modifier = Modifier.padding(horizontal = if (compacta) 10.dp else 16.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Text(
+                etiqueta,
+                style = if (compacta) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium,
+                color = color,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                softWrap = false
+            )
             Text(valor.toString(), style = MaterialTheme.typography.headlineMedium, color = color, fontWeight = FontWeight.ExtraBold)
         }
     }
@@ -309,9 +327,9 @@ private fun PublicacionesPorRedSocial(publicaciones: MetricasPublicaciones) {
         subtitulo = "Las mismas que tienes en el calendario de la web."
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            TarjetaNumero("Programadas", publicaciones.programadas, IndigoAdbrand, Modifier.weight(1f))
-            TarjetaNumero("Publicadas", publicaciones.publicadas, VerdeAprobado, Modifier.weight(1f))
-            TarjetaNumero("Canceladas", publicaciones.canceladas, TextoSecundario, Modifier.weight(1f))
+            TarjetaNumero("Programadas", publicaciones.programadas, IndigoAdbrand, Modifier.weight(1f), compacta = true)
+            TarjetaNumero("Publicadas", publicaciones.publicadas, VerdeAprobado, Modifier.weight(1f), compacta = true)
+            TarjetaNumero("Canceladas", publicaciones.canceladas, TextoSecundario, Modifier.weight(1f), compacta = true)
         }
         publicaciones.porRed.forEach { red ->
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -339,6 +357,47 @@ private fun BarraConValor(etiqueta: String, valor: Long, maximo: Long, color: Co
             }
         }
         Text(valor.toString(), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
+    }
+}
+
+// Interacciones: lo que hacen los clientes (clics en "Pide por WhatsApp") y el dueño (copiar, compartir, descargar).
+@Composable
+private fun Interacciones(datos: com.adbrand.domain.model.MetricasInteracciones) {
+    TarjetaSeccion(
+        titulo = "Interacciones",
+        subtitulo = "Clics en \"Pide por WhatsApp\" de tus anuncios, y cuántas veces los copiaste, compartiste o descargaste."
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            TarjetaNumero("Clics WhatsApp", datos.clicsWhatsapp, ExitoVerde, Modifier.weight(1f), compacta = true)
+            TarjetaNumero("Compartidos", datos.compartidos, IndigoAdbrand, Modifier.weight(1f), compacta = true)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            TarjetaNumero("Copiados", datos.copiados, AmbarOscuro, Modifier.weight(1f), compacta = true)
+            TarjetaNumero("Descargas", datos.descargas, TextoSecundario, Modifier.weight(1f), compacta = true)
+        }
+        if (datos.destacados.isEmpty()) {
+            Text(
+                "Todavía no hay interacciones. Comparte tus anuncios con su enlace de WhatsApp y aquí verás los clics.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else {
+            Text("Anuncios con más movimiento", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+            datos.destacados.forEach { anuncio ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(anuncio.titulo, style = MaterialTheme.typography.bodyMedium, maxLines = 1, modifier = Modifier.weight(1f))
+                    Text(
+                        "${anuncio.total} · ${anuncio.clicsWhatsapp} clics",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextoSecundario
+                    )
+                }
+            }
+        }
     }
 }
 

@@ -28,6 +28,8 @@ data class MetricasEstado(
     val cargando: Boolean = false,
     val metricas: MetricasContenido = MetricasContenido(),
     val publicaciones: MetricasPublicaciones = MetricasPublicaciones(),
+    // Interacciones: clics en "Pide por WhatsApp", copias, compartidos y descargas del periodo.
+    val interacciones: com.adbrand.domain.model.MetricasInteracciones = com.adbrand.domain.model.MetricasInteracciones(),
     val error: String? = null,
     val cargado: Boolean = false,
     val periodo: OpcionPeriodo = OpcionPeriodo.TODO,
@@ -71,6 +73,7 @@ class MetricasViewModel(
             _estado.update { it.copy(cargando = true, error = null) }
             val contenido = repositorio.contenido(rango)
             val publicaciones = repositorio.publicaciones(rango)
+            val interacciones = repositorio.interacciones(rango)
             _estado.update { actual ->
                 val error = (contenido as? Resultado.Error)?.mensaje ?: (publicaciones as? Resultado.Error)?.mensaje
                 actual.copy(
@@ -78,7 +81,8 @@ class MetricasViewModel(
                     cargado = true,
                     error = error,
                     metricas = (contenido as? Resultado.Exito)?.dato ?: actual.metricas,
-                    publicaciones = (publicaciones as? Resultado.Exito)?.dato ?: actual.publicaciones
+                    publicaciones = (publicaciones as? Resultado.Exito)?.dato ?: actual.publicaciones,
+                    interacciones = (interacciones as? Resultado.Exito)?.dato ?: actual.interacciones
                 )
             }
         }

@@ -1,5 +1,6 @@
 package com.adbrand.ui.previsualizacion.screens
 
+import kotlinx.coroutines.launch
 import com.adbrand.core.theme.CoralAdbrand
 import com.adbrand.core.theme.IndigoAdbrand
 import com.adbrand.core.theme.FondoClaro
@@ -209,7 +210,7 @@ fun VistaPublicacion(
                 if (bitmapDiseno != null) {
                     DisenoEnFormato(bitmapDiseno, formato)
                     OutlinedButton(
-                        onClick = { alGuardar { ExportadorAnuncio.guardarEnGaleria(contexto, imagenFinal(), nombreArchivo) } },
+                        onClick = { alGuardar { avisarInteraccion(anuncio.id, "DESCARGA"); ExportadorAnuncio.guardarEnGaleria(contexto, imagenFinal(), nombreArchivo) } },
                         modifier = Modifier.fillMaxWidth()
                     ) { Text("Guardar en la galería") }
                 } else {
@@ -228,7 +229,7 @@ fun VistaPublicacion(
                             Text("Restablecer")
                         }
                         OutlinedButton(
-                            onClick = { alGuardar { ExportadorAnuncio.guardarEnGaleria(contexto, imagenFinal(), nombreArchivo) } },
+                            onClick = { alGuardar { avisarInteraccion(anuncio.id, "DESCARGA"); ExportadorAnuncio.guardarEnGaleria(contexto, imagenFinal(), nombreArchivo) } },
                             modifier = Modifier.weight(1f)
                         ) { Text("Guardar") }
                     }
@@ -242,6 +243,7 @@ fun VistaPublicacion(
                             { uri ->
                                 // Instagram no recibe el texto al compartir: se copia solo para pegarlo en la descripción.
                                 textoPublicar?.let { copiarAlPortapapeles(contexto, it) }
+                                avisarInteraccion(anuncio.id, "COMPARTIDO")
                                 ExportadorAnuncio.abrirMenuCompartir(
                                     contexto, uri,
                                     textoPublicar?.let { MensajeCompartir("Anuncio de ${nombreDe(kit)}", it) }
@@ -258,6 +260,7 @@ fun VistaPublicacion(
                     onClick = {
                         alSubirAEstado { bytes ->
                             textoPublicar?.let { copiarAlPortapapeles(contexto, it) }
+                            avisarInteraccion(anuncio.id, "COMPARTIDO")
                             subirAEstadoWhatsapp(contexto, bytes, "estado_${anuncio.id ?: 0}")
                         }
                     },
@@ -319,6 +322,7 @@ fun VistaPublicacion(
                 if (textoPublicar != null) {
                     OutlinedButton(
                         onClick = {
+                            avisarInteraccion(anuncio.id, "COPIADO")
                             copiarAlPortapapeles(contexto, textoPublicar)
                             alAvisar("Texto con hashtags copiado. Pégalo en la descripción de tu publicación.")
                         },
@@ -342,6 +346,7 @@ fun VistaPublicacion(
                     onClick = {
                         alCrearVideo { bytes ->
                             textoPublicar?.let { copiarAlPortapapeles(contexto, it) }
+                            avisarInteraccion(anuncio.id, "COMPARTIDO")
                             compartirVideo(contexto, bytes, "anuncio_${anuncio.id ?: 0}", textoPublicar ?: anuncio.textoAjustado)
                         }
                     },
@@ -369,6 +374,7 @@ fun VistaPublicacion(
                             onClick = {
                                 alCrearVideoIa { bytes ->
                                     textoPublicar?.let { copiarAlPortapapeles(contexto, it) }
+                                    avisarInteraccion(anuncio.id, "COMPARTIDO")
                                     compartirVideo(contexto, bytes, "anuncio_ia_${anuncio.id ?: 0}", textoPublicar ?: anuncio.textoAjustado)
                                 }
                             },
@@ -565,6 +571,16 @@ internal fun decodificarBitmap(dataUrl: String): Bitmap? = runCatching {
     val bytes = Base64.decode(dataUrl.substringAfter("base64,"), Base64.DEFAULT)
     BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
 }.getOrNull()
+
+// Interacciones: avisa en segundo plano que el dueño copió, compartió o descargó el anuncio (para Métricas).
+// Si falla no pasa nada: no se le muestra ningún error.
+private fun avisarInteraccion(anuncioId: Long?, tipo: String) {
+    if (anuncioId == null) return
+    @OptIn(kotlinx.coroutines.DelicateCoroutinesApi::class)
+    kotlinx.coroutines.GlobalScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+        runCatching { com.adbrand.data.remote.MetricasApi.registrarInteraccion(anuncioId, tipo, null) }
+    }
+}
 
 // Copia el texto listo para publicar (Instagram no lo recibe al compartir una imagen).
 private fun copiarAlPortapapeles(contexto: android.content.Context, texto: String) {

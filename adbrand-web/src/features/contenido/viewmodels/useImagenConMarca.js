@@ -1,7 +1,7 @@
 // ViewModel (HU 61): la imagen final del anuncio con el logo, los colores y el eslogan del kit.
 // La arma Spring en el formato elegido; aquí se muestra, se descarga o se comparte (con el texto listo).
 import { useEffect, useState } from 'react'
-import { descargarImagenFinal } from '../models/anunciosApi'
+import { descargarImagenFinal, registrarInteraccion } from '../models/anunciosApi'
 
 export const FORMATOS_IMAGEN = [
   { valor: 'CUADRADO', nombre: 'Publicación', detalle: 'cuadrada' },
@@ -59,6 +59,7 @@ export function useImagenConMarca(anuncioId, condiciones = {}, formatoInicial = 
     enlace.href = actual.url
     enlace.download = nombreArchivo
     enlace.click()
+    registrarInteraccion(anuncioId, 'DESCARGA')
   }
 
   // En el celular abre el menú de compartir con la imagen y el texto; en la computadora la descarga.

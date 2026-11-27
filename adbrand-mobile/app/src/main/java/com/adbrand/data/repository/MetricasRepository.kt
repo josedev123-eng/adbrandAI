@@ -12,4 +12,8 @@ interface MetricasRepository {
     suspend fun contenido(rango: RangoFechas): Resultado<MetricasContenido>
 
     suspend fun publicaciones(rango: RangoFechas): Resultado<MetricasPublicaciones>
+
+    // Interacciones del periodo. Por defecto vacías (así las pruebas que no las usan no tienen que simularlas).
+    suspend fun interacciones(rango: RangoFechas): Resultado<com.adbrand.domain.model.MetricasInteracciones> =
+        Resultado.Exito(com.adbrand.domain.model.MetricasInteracciones())
 }
