@@ -1,5 +1,6 @@
 /* Ayuda / Preguntas frecuentes. */
-.pagina.pagina-ayuda { max-width: 760px; }
+/* Ancho fijo: las tarjetas no cambian de tamaño al abrir o cerrar una pregunta. */
+.pagina.pagina-ayuda { width: 100%; max-width: 760px; box-sizing: border-box; }
 .ayuda-volver { align-self: flex-start; }
 .ayuda-buscador input { width: 100%; }
 .ayuda-tema { display: flex; flex-direction: column; gap: 4px; }

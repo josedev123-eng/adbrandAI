@@ -291,9 +291,9 @@ function App() {
 
   function cerrarSesion() {
     setVerTutorial(false)
-    // Primero se va a la landing y después se cierra la sesión, así no se "recuerda" la pantalla actual para volver.
-    // Si hay cambios sin guardar y el usuario decide quedarse, no se cierra la sesión.
-    if (!navegar(RUTAS_PUBLICAS.inicio)) return
+    // Primero se va al inicio de sesión y después se cierra la sesión, así no se "recuerda" la pantalla actual para
+    // volver. Si hay cambios sin guardar y el usuario decide quedarse, no se cierra la sesión.
+    if (!navegar(RUTAS_PUBLICAS.login)) return
     salir()
   }
 
