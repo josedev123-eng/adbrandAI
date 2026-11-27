@@ -78,6 +78,7 @@ import com.adbrand.core.theme.VioletaAdbrand
 import com.adbrand.ui.components.AvisoEstado
 import com.adbrand.ui.components.BotonPrincipal
 import com.adbrand.ui.components.CampoAdbrand
+import com.adbrand.ui.components.SLOGAN_ADBRAND
 import com.adbrand.ui.components.ChipSuave
 import com.adbrand.ui.components.EntradaAnimada
 import com.adbrand.ui.components.HaloMarca
@@ -287,7 +288,7 @@ private fun MarcaAcceso() {
                 fontWeight = FontWeight.ExtraBold
             )
             Text(
-                text = "Contenido con tu identidad",
+                text = SLOGAN_ADBRAND,
                 style = MaterialTheme.typography.bodySmall,
                 color = TextoSecundario
             )

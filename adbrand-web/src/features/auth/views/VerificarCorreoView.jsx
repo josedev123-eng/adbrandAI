@@ -3,6 +3,7 @@ import Aviso from '../../../shared/components/Aviso'
 import { useVerificarCorreo } from '../viewmodels/useVerificarCorreo'
 import CampoAuth from './CampoAuth'
 import './Auth.css'
+import { SLOGAN } from '../../../shared/components/MarcaAdbrand'
 
 export default function VerificarCorreoView({ correo, desdeLogin = false, irALogin }) {
   const { codigo, error, mensaje, enviando, espera, cambiarCodigo, confirmar, reenviar } = useVerificarCorreo(correo, {
@@ -19,6 +20,7 @@ export default function VerificarCorreoView({ correo, desdeLogin = false, irALog
       <p className="auth-marca">
         AdBrand<b>.AI</b>
       </p>
+      <p className="auth-slogan">{SLOGAN}</p>
       <header className="pagina-cabecera">
         <h1>Confirma tu correo</h1>
         <p>

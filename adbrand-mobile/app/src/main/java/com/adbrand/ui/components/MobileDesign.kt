@@ -104,6 +104,9 @@ import com.adbrand.core.theme.TextoSecundario
 import com.adbrand.core.theme.TintaSuave
 import com.adbrand.core.theme.VioletaAdbrand
 
+// Slogan de AdBrand.AI: va debajo del logo, igual que en la web del usuario y en el panel.
+const val SLOGAN_ADBRAND = "Tu marca, lista para publicar"
+
 // ---------------------------------------------------------------------------
 // Marca
 // ---------------------------------------------------------------------------

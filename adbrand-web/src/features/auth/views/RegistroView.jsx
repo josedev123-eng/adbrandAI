@@ -5,6 +5,7 @@ import { useRegistro } from '../viewmodels/useRegistro'
 import { reglasDeContrasena } from '../viewmodels/validaciones'
 import CampoAuth from './CampoAuth'
 import './Auth.css'
+import { SLOGAN } from '../../../shared/components/MarcaAdbrand'
 
 export default function RegistroView({ irALogin, abrir, irAInicio, irAVerificar }) {
   const { formulario, errores, validos, mensaje, enviando, creada, cambiarCampo, tocar, enviar } = useRegistro(irAVerificar)
@@ -24,6 +25,7 @@ export default function RegistroView({ irALogin, abrir, irAInicio, irAVerificar 
       <p className="auth-marca">
         AdBrand<b>.AI</b>
       </p>
+      <p className="auth-slogan">{SLOGAN}</p>
       <header className="pagina-cabecera">
         <h1>Crea la cuenta de tu empresa</h1>
         <p>Con tu cuenta, la IA guarda el perfil, los anuncios y el kit de marca solo para tu negocio.</p>

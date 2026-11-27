@@ -4,6 +4,7 @@ import Aviso from '../../../shared/components/Aviso'
 import { useLogin } from '../viewmodels/useLogin'
 import CampoAuth from './CampoAuth'
 import './Auth.css'
+import { SLOGAN } from '../../../shared/components/MarcaAdbrand'
 
 export default function LoginView({ aviso, irARegistro, irARecuperar, irAInicio, irAVerificar }) {
   const { formulario, errores, mensaje, enviando, cambiarCampo, enviar } = useLogin(aviso, irAVerificar)
@@ -23,6 +24,7 @@ export default function LoginView({ aviso, irARegistro, irARecuperar, irAInicio,
       <p className="auth-marca">
         AdBrand<b>.AI</b>
       </p>
+      <p className="auth-slogan">{SLOGAN}</p>
       <header className="pagina-cabecera">
         <h1>Inicia sesión</h1>
         <p>Entra con el correo y la contraseña de tu empresa.</p>

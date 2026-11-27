@@ -4,6 +4,7 @@ import Aviso from '../../../shared/components/Aviso'
 import { useRecuperarContrasena } from '../viewmodels/useRecuperarContrasena'
 import CampoAuth from './CampoAuth'
 import './Auth.css'
+import { SLOGAN } from '../../../shared/components/MarcaAdbrand'
 
 export default function RecuperarContrasenaView({ irALogin, alTerminar }) {
   const {
@@ -31,6 +32,7 @@ export default function RecuperarContrasenaView({ irALogin, alTerminar }) {
       <p className="auth-marca">
         AdBrand<b>.AI</b>
       </p>
+      <p className="auth-slogan">{SLOGAN}</p>
       <header className="pagina-cabecera">
         <h1>Recupera tu contraseña</h1>
         <p>

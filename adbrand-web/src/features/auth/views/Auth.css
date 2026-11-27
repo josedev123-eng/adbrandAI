@@ -31,6 +31,9 @@
 .pagina-auth .pagina-cabecera p { color: #746b82; line-height: 1.55; }
 .pagina-auth .auth-marca { color: #2f1c4a; font-size: 1.55rem; letter-spacing: -.04em; }
 .pagina-auth .auth-marca b { color: var(--acento-texto); }
+
+/* Slogan debajo del logo, en el mismo tono suave de los textos de ayuda. */
+.auth-slogan { margin: -18px 0 0; color: #746b82; font-size: .95rem; font-weight: 600; letter-spacing: -.01em; }
 .pagina-auth .boton-primario { min-height: 48px; border-radius: 12px; box-shadow: 0 6px 16px rgba(79, 70, 229, .22); }
 .pagina-auth .campo input { min-height: 46px; border-radius: 12px; background: #fff; }
 .pagina-auth .auth-enlaces { justify-content: center; gap: 12px 24px; }

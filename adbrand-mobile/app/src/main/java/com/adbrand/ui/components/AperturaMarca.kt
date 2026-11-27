@@ -171,7 +171,7 @@ fun AperturaMarca(
                     color = TextoPrincipal
                 )
                 Text(
-                    text = "contenido con la voz de tu negocio",
+                    text = SLOGAN_ADBRAND,
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextoSecundario
                 )

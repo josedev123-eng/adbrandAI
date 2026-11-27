@@ -3,6 +3,7 @@ import InputContrasena from '../../../shared/components/InputContrasena'
 import { useSesion } from '../../../app/context/useSesion'
 import { useLogin } from '../viewmodels/useLogin'
 import './LoginView.css'
+import { SLOGAN } from '../../../shared/components/MarcaAdbrand'
 
 export default function LoginView({ irARecuperar, aviso: avisoExterno }) {
   const { aviso: avisoSesion } = useSesion()
@@ -16,6 +17,7 @@ export default function LoginView({ irARecuperar, aviso: avisoExterno }) {
         <p className="login-marca">
           AdBrand<b>.AI</b> <small>Admin</small>
         </p>
+        <p className="login-slogan">{SLOGAN}</p>
         <h1>Inicia sesión</h1>
         <p className="login-ayuda">Usa la cuenta que te creó el superadministrador.</p>
 

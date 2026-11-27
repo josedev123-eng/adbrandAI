@@ -2,6 +2,8 @@
 .login-tarjeta { width: 100%; max-width: 400px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 32px 28px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px; }
 .login-marca { margin: 0; font-family: var(--f-display); font-weight: 700; font-size: 1.2rem; }
 .login-marca b { color: var(--ia); }
+/* Slogan debajo del logo, igual que en la web del usuario. */
+.login-slogan { margin: 2px 0 0; color: var(--muted); font-size: 0.85rem; font-weight: 600; }
 .login-marca small { font-family: var(--f-body); font-size: 0.75rem; font-weight: 700; color: var(--primary); background: var(--primary-soft); padding: 2px 8px; border-radius: 999px; vertical-align: middle; }
 .login-tarjeta h1 { margin: 8px 0 0; font-size: 1.5rem; }
 .login-ayuda { margin: 0; color: var(--muted); font-size: 0.9rem; }
