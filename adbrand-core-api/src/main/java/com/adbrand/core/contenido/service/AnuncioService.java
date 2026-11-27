@@ -103,6 +103,17 @@ public class AnuncioService {
     }
 
     // HU 12: regenera un contenido usando los mismos parámetros originales
+    // El anuncio que ya se creó al elegir una opción (si sigue existiendo): volver a elegirla no crea otro igual.
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public java.util.Optional<AnuncioGeneradoResponse> existente(Long usuarioId, Long contenidoId, boolean simulado) {
+        if (contenidoId == null) {
+            return java.util.Optional.empty();
+        }
+        return contenidos.findById(contenidoId)
+                .filter(c -> c.getUsuarioId().equals(usuarioId) && !c.isEliminado())
+                .map(c -> AnuncioGeneradoResponse.desde(c, simulado));
+    }
+
     public AnuncioGeneradoResponse regenerar(Long usuarioId, Long contenidoId) {
         // Obtener el contenido original
         Contenido original = contenidos.findById(contenidoId)

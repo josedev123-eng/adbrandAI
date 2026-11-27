@@ -88,6 +88,14 @@ public class OpcionesAnuncioService {
         this.gasto = gasto;
     }
 
+    // Moderación del pedido del dueño (V87). Opcional para las pruebas que arman el servicio a mano.
+    private com.adbrand.core.revision.service.SancionesContenido sanciones;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setSanciones(com.adbrand.core.revision.service.SancionesContenido sanciones) {
+        this.sanciones = sanciones;
+    }
+
     @Transactional
     public OpcionesAnuncioResponse generar(Long usuarioId, GenerarAnuncioRequest datos) {
         return generar(usuarioId, datos, OrigenConsumo.ANUNCIO);
@@ -96,6 +104,10 @@ public class OpcionesAnuncioService {
     // "origen": cómo se registran los tokens (ANUNCIO, o ANUNCIO_AUTOMATICO para los festivos y eventos).
     @Transactional
     public OpcionesAnuncioResponse generar(Long usuarioId, GenerarAnuncioRequest datos, OrigenConsumo origen) {
+        // Moderación (V87): si el pedido trae palabras prohibidas no se gasta nada y queda anotado.
+        if (sanciones != null) {
+            sanciones.revisarPedido(usuarioId, datos.oferta());
+        }
         // HU 10, criterio 1: sin perfil registrado no se puede generar (404 PERFIL_NO_ENCONTRADO).
         PerfilNegocioResponse perfil = perfilService.obtener(usuarioId);
         IdentidadMarca identidad = anuncios.identidadDe(usuarioId);
@@ -211,13 +223,18 @@ public class OpcionesAnuncioService {
                 .orElseThrow(() -> new RecursoNoEncontradoException(
                         "OPCION_NO_ENCONTRADA", "La opción de anuncio no existe."));
         GeneracionAnuncio generacion = opcion.getGeneracion();
-        PerfilNegocioResponse perfil = perfilService.obtener(usuarioId);
-        PromptAnuncio prompt = plantilla.construir(perfil, generacion.getOferta(), generacion.getRedSocial(),
-                anuncios.identidadDe(usuarioId));
-
-        AnuncioGeneradoResponse anuncio = anuncios.guardar(usuarioId, perfil, generacion.getOferta(),
-                generacion.getRedSocial(), opcion.getTexto(), prompt, opcion.isTextoSimulado(), opcion.getTitular());
-        anuncios.ponerTextosRed(anuncio.id(), opcion.getTextosRed());
+        // Si esta opción ya se eligió antes (y luego se probó otra), se vuelve a su mismo anuncio: no se duplica en
+        // Mis anuncios y conserva sus retoques.
+        AnuncioGeneradoResponse anuncio = anuncios.existente(usuarioId, opcion.getContenidoId(), opcion.isTextoSimulado())
+                .orElse(null);
+        if (anuncio == null) {
+            PerfilNegocioResponse perfil = perfilService.obtener(usuarioId);
+            PromptAnuncio prompt = plantilla.construir(perfil, generacion.getOferta(), generacion.getRedSocial(),
+                    anuncios.identidadDe(usuarioId));
+            anuncio = anuncios.guardar(usuarioId, perfil, generacion.getOferta(),
+                    generacion.getRedSocial(), opcion.getTexto(), prompt, opcion.isTextoSimulado(), opcion.getTitular());
+            anuncios.ponerTextosRed(anuncio.id(), opcion.getTextosRed());
+        }
 
         for (OpcionAnuncio otra : opciones.findByGeneracionIdOrderByNumero(generacion.getId())) {
             otra.setElegida(otra.getId().equals(opcion.getId()));

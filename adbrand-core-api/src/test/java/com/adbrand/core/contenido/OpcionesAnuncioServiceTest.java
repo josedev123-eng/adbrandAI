@@ -378,6 +378,26 @@ class OpcionesAnuncioServiceTest {
         assertThat(guardadas.get(0).isElegida()).isFalse();
     }
 
+    // Elegir una opción, probar otra y volver a la primera: es el mismo anuncio (no se duplica en Mis anuncios).
+    @Test
+    void volverAElegirUnaOpcionUsaSuMismoAnuncio() {
+        when(ia.generarTexto(anyString(), anyString(), any(), any()))
+                .thenReturn("{\"opciones\": [\"Uno\", \"Dos\", \"Tres\", \"Cuatro\"]}");
+        servicio.generar(1L, pedido());
+        OpcionAnuncio segunda = guardadas.get(1);
+        when(opciones.findByIdAndGeneracionUsuarioId(102L, 1L)).thenReturn(Optional.of(segunda));
+        when(opciones.findByGeneracionIdOrderByNumero(7L)).thenReturn(guardadas);
+        servicio.elegir(1L, 102L);
+        ArgumentCaptor<Contenido> captor = ArgumentCaptor.forClass(Contenido.class);
+        verify(contenidos).save(captor.capture());
+        when(contenidos.findById(50L)).thenReturn(Optional.of(captor.getValue()));
+
+        OpcionElegidaResponse otraVez = servicio.elegir(1L, 102L);
+
+        assertThat(otraVez.anuncio().id()).isEqualTo(50L);
+        verify(contenidos, org.mockito.Mockito.times(1)).save(any(Contenido.class));
+    }
+
     @Test
     void laOpcionDeOtraEmpresaRespondeNoEncontrada() {
         when(opciones.findByIdAndGeneracionUsuarioId(102L, 2L)).thenReturn(Optional.empty());
