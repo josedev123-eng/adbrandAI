@@ -9,6 +9,9 @@ const FECHA = new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'short' 
 // Clave con la que la tarjeta de Inicio deja el festivo cuyo producto hay que elegir al llegar al Calendario.
 export const PRODUCTO_PENDIENTE = 'adbrand.productoPendiente'
 
+// Cuántas fechas se muestran abiertas, con su producto; las demás van plegadas.
+const PROXIMAS = 4
+
 function fechaCorta(iso) {
   return FECHA.format(new Date(`${iso}T00:00:00`))
 }
@@ -74,9 +77,8 @@ function ProductoDeLaFecha({ fecha, guardando, alGuardar, alQuitar, abiertoAlIni
 }
 
 export default function AnunciosAutomaticos() {
-  const { preferencia, guardando, simulando, aviso, alternar, alternarFestivo, elegirProducto, borrarProducto, simular } =
+  const { preferencia, guardando, aviso, alternar, alternarFestivo, elegirProducto, borrarProducto } =
     useAnunciosAutomaticos()
-  const [fechaSimulada, setFechaSimulada] = useState('')
   // Desde la tarjeta de Inicio ("Sí, prepáralo") se llega con el festivo a preparar: se abre su producto.
   const [pendiente] = useState(() => {
     try {
@@ -88,6 +90,8 @@ export default function AnunciosAutomaticos() {
     }
   })
   if (!preferencia) return null
+  const proximas = preferencia.festivos.slice(0, PROXIMAS)
+  const resto = preferencia.festivos.slice(PROXIMAS)
 
   return (
     <section className="tarjeta anuncios-auto" aria-label="Anuncios automáticos">
@@ -114,31 +118,51 @@ export default function AnunciosAutomaticos() {
       <p className="aviso-tokens">⚠ Esto gastará tokens de tu plan cada vez que se cree un anuncio.</p>
 
       {preferencia.activo && (
-        <ul className="anuncios-auto-festivos" aria-label="Festivos">
-          {preferencia.festivos.map((festivo) => (
-            <li key={festivo.codigo}>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={festivo.activo}
-                  disabled={guardando}
-                  onChange={() => alternarFestivo(festivo.codigo)}
-                />
-                <span>{festivo.nombre}</span>
-                <small>{fechaCorta(festivo.fecha)}</small>
-              </label>
-              {festivo.activo && (
-                <ProductoDeLaFecha
-                  fecha={festivo}
-                  guardando={guardando}
-                  alGuardar={elegirProducto}
-                  alQuitar={borrarProducto}
-                  abiertoAlInicio={festivo.codigo === pendiente}
-                />
-              )}
-            </li>
-          ))}
-        </ul>
+        <>
+          {/* Las fechas que vienen primero, con su producto. Así la lista no abruma ni se pone lenta. */}
+          <h3 className="anuncios-auto-subtitulo">Próximas fechas</h3>
+          <ul className="anuncios-auto-festivos" aria-label="Próximas fechas">
+            {proximas.map((festivo) => (
+              <li key={festivo.codigo}>
+                <label>
+                  <input type="checkbox" checked={festivo.activo} onChange={() => alternarFestivo(festivo.codigo)} />
+                  <span>{festivo.nombre}</span>
+                  <small>{fechaCorta(festivo.fecha)}</small>
+                </label>
+                {festivo.activo && (
+                  <ProductoDeLaFecha
+                    fecha={festivo}
+                    guardando={guardando}
+                    alGuardar={elegirProducto}
+                    alQuitar={borrarProducto}
+                    abiertoAlInicio={festivo.codigo === pendiente}
+                  />
+                )}
+              </li>
+            ))}
+          </ul>
+          {resto.length > 0 && (
+            <details className="anuncios-auto-todas" open={resto.some((f) => f.codigo === pendiente)}>
+              <summary>
+                Ver las demás fechas del año ({resto.filter((f) => f.activo).length} de {resto.length} marcadas)
+              </summary>
+              <ul className="anuncios-auto-chips" aria-label="Demás fechas">
+                {resto.map((festivo) => (
+                  <li key={festivo.codigo}>
+                    <label className={festivo.activo ? 'chip-fecha chip-fecha-activa' : 'chip-fecha'}>
+                      <input type="checkbox" checked={festivo.activo} onChange={() => alternarFestivo(festivo.codigo)} />
+                      {festivo.nombre} <small>{fechaCorta(festivo.fecha)}</small>
+                    </label>
+                    {festivo.activo && festivo.codigo === pendiente && (
+                      <ProductoDeLaFecha fecha={festivo} guardando={guardando} alGuardar={elegirProducto}
+                        alQuitar={borrarProducto} abiertoAlInicio />
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </>
       )}
 
       {preferencia.eventos?.length > 0 && (
@@ -170,23 +194,6 @@ export default function AnunciosAutomaticos() {
         </div>
       )}
 
-      {/* Para la demo: crea ya los anuncios como si hoy fuera esa fecha (solo en desarrollo). */}
-      {import.meta.env.DEV && (
-        <div className="anuncios-auto-simular">
-          <label className="campo">
-            <span>Simular fecha (demo)</span>
-            <input type="date" value={fechaSimulada} onChange={(e) => setFechaSimulada(e.target.value)} />
-          </label>
-          <button
-            type="button"
-            className="boton-secundario"
-            disabled={!fechaSimulada || simulando}
-            onClick={() => simular(fechaSimulada)}
-          >
-            {simulando ? 'Creando anuncios…' : 'Simular'}
-          </button>
-        </div>
-      )}
       <Aviso mensaje={aviso} como="p" />
     </section>
   )

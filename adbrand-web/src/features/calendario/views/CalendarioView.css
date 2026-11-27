@@ -236,3 +236,21 @@
 .anuncios-auto-eventos h3 { margin: 0 0 6px; font-size: 0.95rem; }
 .evento-nombre { padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; }
 .evento-nombre small { color: var(--muted); margin-left: 6px; }
+
+/* Anuncios automáticos: próximas fechas a la vista y las demás plegadas, como chips livianos. */
+.anuncios-auto-subtitulo { margin: 12px 0 6px; font-size: 0.95rem; }
+.anuncios-auto-todas { margin-top: 10px; }
+.anuncios-auto-todas > summary { cursor: pointer; color: var(--primario, #4f46e5); font-weight: 600; padding: 6px 0; }
+.anuncios-auto-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 0 0; margin: 0; }
+.chip-fecha {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+  border: 1px solid var(--borde, #e5e7eb); background: var(--superficie, #fff); cursor: pointer; font-size: 0.9rem;
+}
+.chip-fecha small { color: var(--muted); }
+.chip-fecha-activa { border-color: var(--primario, #4f46e5); background: var(--primario-suave, #eef2ff); }
+.chip-fecha input { margin: 0; }
+
+/* Simular un día (demo): se elige el día en el calendario. */
+.calendario-simular { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
+.calendario-simulando .calendario-celda:not(.calendario-celda-vacia) { cursor: crosshair; }
+.calendario-simulando .calendario-celda:not(.calendario-celda-vacia):hover { outline: 2px dashed var(--ia, #b5179e); }

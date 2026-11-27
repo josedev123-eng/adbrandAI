@@ -1,12 +1,11 @@
 // ViewModel: anuncios automáticos. Apagados por defecto; al encenderlos, todos los festivos quedan activos y el
 // dueño desmarca los que no quiera. Cada anuncio creado gasta tokens de su plan (se avisa en amarillo).
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   guardarAnunciosAutomaticos,
   guardarProducto,
   obtenerAnunciosAutomaticos,
   quitarProducto,
-  simularFecha,
 } from '../models/anunciosAutomaticosApi'
 
 const TIPOS_FOTO = ['image/jpeg', 'image/png']
@@ -24,8 +23,9 @@ function leerFoto(archivo) {
 export function useAnunciosAutomaticos() {
   const [preferencia, setPreferencia] = useState(null)
   const [guardando, setGuardando] = useState(false)
-  const [simulando, setSimulando] = useState(false)
   const [aviso, setAviso] = useState(null)
+  // Cada cambio de casilla lleva un número: solo la respuesta del último se usa (si marca varias seguidas, no "salta").
+  const ultimoCambio = useRef(0)
 
   useEffect(() => {
     let vigente = true
@@ -58,10 +58,21 @@ export function useAnunciosAutomaticos() {
     guardar(encender, encender ? [] : excluidos(preferencia.festivos))
   }
 
-  function alternarFestivo(codigo) {
+  // Marcar o desmarcar una fecha se ve al instante; se guarda por detrás sin bloquear la lista.
+  async function alternarFestivo(codigo) {
     if (!preferencia) return
     const lista = preferencia.festivos.map((f) => (f.codigo === codigo ? { ...f, activo: !f.activo } : f))
-    guardar(true, excluidos(lista))
+    setPreferencia((actual) => ({ ...actual, festivos: lista }))
+    const numero = ++ultimoCambio.current
+    try {
+      const guardada = await guardarAnunciosAutomaticos(true, excluidos(lista))
+      if (numero === ultimoCambio.current) setPreferencia(guardada)
+    } catch (e) {
+      if (numero === ultimoCambio.current) {
+        setAviso({ tipo: 'error', texto: e?.message || 'No se pudo guardar.' })
+        setPreferencia(await obtenerAnunciosAutomaticos().catch(() => preferencia))
+      }
+    }
   }
 
   // El producto a promocionar en una fecha. "archivo" es la foto (opcional, JPG o PNG de hasta 5 MB).
@@ -99,25 +110,5 @@ export function useAnunciosAutomaticos() {
     }
   }
 
-  async function simular(fecha) {
-    setSimulando(true)
-    setAviso(null)
-    try {
-      const { creados } = await simularFecha(fecha)
-      setPreferencia(await obtenerAnunciosAutomaticos())
-      setAviso({
-        tipo: creados > 0 ? 'exito' : 'info',
-        texto:
-          creados > 0
-            ? `Listo: se ${creados === 1 ? 'creó 1 anuncio' : `crearon ${creados} anuncios`}. Los encuentras en Mis anuncios.`
-            : 'No hay festivos ni eventos marcados en los 5 días siguientes a esa fecha.',
-      })
-    } catch (e) {
-      setAviso({ tipo: 'error', texto: e?.message || 'No se pudo simular la fecha.' })
-    } finally {
-      setSimulando(false)
-    }
-  }
-
-  return { preferencia, guardando, simulando, aviso, alternar, alternarFestivo, elegirProducto, borrarProducto, simular }
+  return { preferencia, guardando, aviso, alternar, alternarFestivo, elegirProducto, borrarProducto }
 }

@@ -16,7 +16,7 @@ public record MesContenidoResponse(
     public record FechaSugerida(LocalDate fecha, String nombre, String idea, long diasFaltan) {
     }
 
-    // tipo: OFERTA, PRODUCTO_ESTRELLA, DETRAS_DE_CAMARAS o FECHA_ESPECIAL; idea: qué publicar ese día.
+    // tipo: OFERTA, PRODUCTO_ESTRELLA o FECHA_ESPECIAL; idea: qué publicar ese día.
     public record PublicacionSugerida(LocalDate fecha, String tipo, String titulo, String idea) {
     }
 }

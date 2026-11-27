@@ -73,21 +73,18 @@ public class MesContenidoService {
             if (especial != null) {
                 plan.add(new PublicacionSugerida(dia, "FECHA_ESPECIAL", especial.nombre(), especial.ideaPara(rubro)));
             } else if (DIAS_DE_PUBLICAR.contains(dia.getDayOfWeek())) {
-                plan.add(sugerencia(dia, turno++ % 3));
+                plan.add(sugerencia(dia, turno++ % 2));
             }
         }
         return new MesContenidoResponse(periodo.getYear(), periodo.getMonthValue(), rubro, fechas, plan);
     }
 
-    // La mezcla que recomiendan las guías de redes: vender, mostrar y generar confianza, por turnos.
+    // Por turnos: una publicación para vender ya (oferta) y otra para mostrar lo mejor (producto estrella).
     private static PublicacionSugerida sugerencia(LocalDate dia, int turno) {
-        return switch (turno) {
-            case 0 -> new PublicacionSugerida(dia, "OFERTA", "Oferta de la semana",
-                    "Una promoción concreta con precio y hasta cuándo vale (ej.: 2x1 hasta el sábado).");
-            case 1 -> new PublicacionSugerida(dia, "PRODUCTO_ESTRELLA", "Tu producto estrella",
-                    "Muestra lo que más te piden y por qué les encanta.");
-            default -> new PublicacionSugerida(dia, "DETRAS_DE_CAMARAS", "Detrás de cámaras",
-                    "Cómo preparas tu producto o quién está detrás del negocio: genera confianza.");
-        };
+        return turno == 0
+                ? new PublicacionSugerida(dia, "OFERTA", "Oferta de la semana",
+                        "Una promoción concreta con precio y hasta cuándo vale (ej.: 2x1 hasta el sábado).")
+                : new PublicacionSugerida(dia, "PRODUCTO_ESTRELLA", "Tu producto estrella",
+                        "Muestra lo que más te piden y por qué les encanta.");
     }
 }

@@ -33,8 +33,8 @@ describe('MesContenido', () => {
     expect(screen.getByText('Faltan 24 días')).toBeInTheDocument()
     expect(screen.getAllByText('Oferta').length).toBeGreaterThan(0)
     // La leyenda explica qué es cada tipo de publicación.
-    expect(screen.getByRole('list', { name: 'Qué es cada tipo de publicación' })).toHaveTextContent('Detrás de cámaras')
-    expect(screen.getByText(/Genera confianza/)).toBeInTheDocument()
+    expect(screen.getByRole('list', { name: 'Qué es cada tipo de publicación' })).toHaveTextContent('Producto estrella')
+    expect(screen.queryByText(/Detrás de cámaras/)).toBeNull()
   })
 
   it('crear anuncio para una fecha manda su idea; las fechas pasadas no tienen el botón', async () => {

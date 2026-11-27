@@ -29,12 +29,12 @@ describe('AnunciosAutomaticos', () => {
     const interruptor = await screen.findByRole('switch', { name: 'Prepárame los anuncios de cada fecha especial' })
     expect(interruptor).not.toBeChecked()
     expect(screen.getByText(/Esto gastará tokens de tu plan/)).toBeInTheDocument()
-    expect(screen.queryByRole('list', { name: 'Festivos' })).toBeNull()
+    expect(screen.queryByRole('list', { name: 'Próximas fechas' })).toBeNull()
 
     await userEvent.click(interruptor)
 
     expect(guardarAnunciosAutomaticos).toHaveBeenCalledWith(true, [])
-    const festivos = await screen.findByRole('list', { name: 'Festivos' })
+    const festivos = await screen.findByRole('list', { name: 'Próximas fechas' })
     expect(within(festivos).getAllByRole('checkbox').every((casilla) => casilla.checked)).toBe(true)
   })
 

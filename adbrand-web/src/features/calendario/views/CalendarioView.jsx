@@ -4,6 +4,7 @@
 // HU 36: las publicaciones programadas se arrastran a otro día.
 // HU 35: los días que dura cada campaña se pintan con su color y el primero lleva su nombre.
 import AnunciosAutomaticos from './AnunciosAutomaticos'
+import { useSimularFecha } from '../viewmodels/useSimularFecha'
 import MesContenido from './MesContenido'
 import Aviso from '../../../shared/components/Aviso'
 import { useState } from 'react'
@@ -60,6 +61,8 @@ export default function CalendarioView({ alCrearAnuncio }) {
     moverPublicacion,
     avisoArrastre,
   } = useCalendario()
+  // Demo: elegir un día en el calendario para crear los anuncios automáticos como si hoy fuera esa fecha.
+  const simulacion = useSimularFecha()
   // HU 36: día sobre el que se está arrastrando una publicación, para resaltarlo.
   const [diaDestino, setDiaDestino] = useState(null)
   const [formulario, setFormulario] = useState({
@@ -155,7 +158,7 @@ export default function CalendarioView({ alCrearAnuncio }) {
 
       <MesContenido alCrearAnuncio={alCrearAnuncio} />
 
-      <AnunciosAutomaticos />
+      <AnunciosAutomaticos key={simulacion.version} />
 
       <section className="tarjeta calendario">
         <div className="calendario-barra">
@@ -166,7 +169,26 @@ export default function CalendarioView({ alCrearAnuncio }) {
           <button type="button" className="boton-secundario" onClick={() => cambiarMes(1)} aria-label="Mes siguiente">
             →
           </button>
+          {import.meta.env.DEV && (
+            <div className="calendario-simular">
+              <button
+                type="button"
+                className={simulacion.activo ? 'boton-ia' : 'boton-secundario'}
+                aria-pressed={simulacion.activo}
+                onClick={simulacion.alternar}
+                disabled={simulacion.simulando}
+              >
+                {simulacion.simulando ? 'Creando anuncios…' : simulacion.activo ? 'Cancelar simulación' : '🧪 Simular un día (demo)'}
+              </button>
+            </div>
+          )}
         </div>
+        {simulacion.activo && (
+          <p className="aviso aviso-info" role="status">
+            Toca un día del calendario: se crearán los anuncios automáticos como si hoy fuera ese día.
+          </p>
+        )}
+        <Aviso mensaje={simulacion.aviso} como="p" />
 
         {campanas.length > 0 && (
           <div className="calendario-filtro">
@@ -202,7 +224,7 @@ export default function CalendarioView({ alCrearAnuncio }) {
         {cargando ? (
           <Cargando texto="Cargando calendario…" filas={4} />
         ) : (
-          <div className="calendario-grid" role="grid" aria-label={`Publicaciones de ${etiquetaMes(mes)}`}>
+          <div className={simulacion.activo ? 'calendario-grid calendario-simulando' : 'calendario-grid'} role="grid" aria-label={`Publicaciones de ${etiquetaMes(mes)}`}>
             {DIAS.map((dia) => (
               <span key={dia} className="calendario-dia-semana" role="columnheader">
                 {dia}
@@ -236,6 +258,7 @@ export default function CalendarioView({ alCrearAnuncio }) {
                   onDragOver={(evento) => alPasarSobreDia(evento, fecha)}
                   onDragLeave={() => setDiaDestino((actual) => (actual === fecha ? null : actual))}
                   onDrop={(evento) => alSoltarEnDia(evento, fecha)}
+                  onClick={simulacion.activo && !simulacion.simulando ? () => simulacion.simular(fecha) : undefined}
                 >
                   <span className="calendario-numero">{dia}</span>
                   {nombresQueEmpiezan.length > 0 && (

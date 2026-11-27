@@ -18,11 +18,6 @@ const TIPOS = {
     clase: 'mes-tipo-producto',
     explicacion: 'Presume lo que más te piden o te hace único, sin descuento.',
   },
-  DETRAS_DE_CAMARAS: {
-    nombre: 'Detrás de cámaras',
-    clase: 'mes-tipo-detras',
-    explicacion: 'Muestra tu día a día (cómo preparas, tu equipo, tu local). Genera confianza y la gente compra más a quien conoce.',
-  },
   FECHA_ESPECIAL: {
     nombre: 'Fecha especial',
     clase: 'mes-tipo-fecha',
@@ -100,7 +95,7 @@ export default function MesContenido({ alCrearAnuncio }) {
             <h3>Plan sugerido: 3 publicaciones por semana</h3>
             {/* Leyenda: qué significa cada tipo, para que el dueño sepa qué publicar. */}
             <ul className="mes-leyenda" aria-label="Qué es cada tipo de publicación">
-              {['OFERTA', 'PRODUCTO_ESTRELLA', 'DETRAS_DE_CAMARAS'].map((clave) => (
+              {['OFERTA', 'PRODUCTO_ESTRELLA'].map((clave) => (
                 <li key={clave}>
                   <span className={`mes-tipo ${TIPOS[clave].clase}`}>{TIPOS[clave].nombre}</span>
                   <span>{TIPOS[clave].explicacion}</span>
