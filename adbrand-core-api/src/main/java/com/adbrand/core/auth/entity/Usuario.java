@@ -45,6 +45,10 @@ public class Usuario {
     @Column(name = "fecha_suspension")
     private java.time.OffsetDateTime fechaSuspension;
 
+    // V87: si la suspensión es automática, hasta cuándo dura (después la cuenta se reactiva sola).
+    @Column(name = "suspendida_hasta")
+    private java.time.OffsetDateTime suspendidaHasta;
+
     @Column(name = "fecha_creacion", nullable = false, updatable = false)
     private LocalDateTime fechaCreacion;
 
@@ -127,6 +131,14 @@ public class Usuario {
     public void setMotivoSuspension(String motivoSuspension) { this.motivoSuspension = motivoSuspension; }
 
     public java.time.OffsetDateTime getFechaSuspension() { return fechaSuspension; }
+    public java.time.OffsetDateTime getSuspendidaHasta() { return suspendidaHasta; }
+    public void setSuspendidaHasta(java.time.OffsetDateTime suspendidaHasta) { this.suspendidaHasta = suspendidaHasta; }
+
+    // Una suspensión automática que ya terminó no cuenta (la tarea programada la limpia en unos minutos).
+    public boolean estaSuspendida() {
+        return estado == EstadoUsuario.INACTIVO
+                && (suspendidaHasta == null || suspendidaHasta.isAfter(java.time.OffsetDateTime.now()));
+    }
     public void setFechaSuspension(java.time.OffsetDateTime fechaSuspension) { this.fechaSuspension = fechaSuspension; }
 
     public LocalDateTime getFechaCreacion() { return fechaCreacion; }

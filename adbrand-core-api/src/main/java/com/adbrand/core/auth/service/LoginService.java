@@ -98,6 +98,13 @@ public class LoginService {
     // Revisa que la cuenta esté activa y entrega los tokens. La usa también el inicio de sesión con Firebase (app móvil).
     @Transactional
     public LoginResponse entregarSesion(Usuario usuario) {
+        if (usuario.getEstado() == EstadoUsuario.INACTIVO && !usuario.estaSuspendida()) {
+            // V87: la suspensión automática ya terminó: la cuenta vuelve a estar activa.
+            usuario.setEstado(EstadoUsuario.ACTIVO);
+            usuario.setMotivoSuspension(null);
+            usuario.setFechaSuspension(null);
+            usuario.setSuspendidaHasta(null);
+        }
         if (usuario.getEstado() == EstadoUsuario.INACTIVO) {
             // Si la suspendió el administrador, se explica el motivo (V45).
             String mensaje = usuario.getFechaSuspension() == null

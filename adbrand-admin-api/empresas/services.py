@@ -64,7 +64,9 @@ def suspender(empresa_id, motivo, admin_id):
     empresa.estado = Empresa.INACTIVO
     empresa.motivo_suspension = motivo.strip()
     empresa.fecha_suspension = timezone.now()
-    empresa.save(update_fields=["estado", "motivo_suspension", "fecha_suspension"])
+    # La suspensión del administrador no vence sola (a diferencia de la automática por contenido prohibido).
+    empresa.suspendida_hasta = None
+    empresa.save(update_fields=["estado", "motivo_suspension", "fecha_suspension", "suspendida_hasta"])
 
     registrar_accion(
         admin_id, "SUSPENDER_EMPRESA", "usuario", empresa.id,
@@ -93,7 +95,8 @@ def reactivar(empresa_id, admin_id):
     empresa.estado = Empresa.ACTIVO
     empresa.motivo_suspension = None
     empresa.fecha_suspension = None
-    empresa.save(update_fields=["estado", "motivo_suspension", "fecha_suspension"])
+    empresa.suspendida_hasta = None
+    empresa.save(update_fields=["estado", "motivo_suspension", "fecha_suspension", "suspendida_hasta"])
 
     registrar_accion(
         admin_id, "REACTIVAR_EMPRESA", "usuario", empresa.id,

@@ -17,6 +17,8 @@ class Empresa(models.Model):
     estado = models.CharField(max_length=20, default=ACTIVO)
     motivo_suspension = models.CharField(max_length=300, null=True, blank=True)
     fecha_suspension = models.DateTimeField(null=True, blank=True)
+    # V87: hasta cuándo dura una suspensión automática por contenido prohibido (None = la puso un administrador).
+    suspendida_hasta = models.DateTimeField(null=True, blank=True)
     fecha_creacion = models.DateTimeField(null=True, blank=True)
 
     class Meta:

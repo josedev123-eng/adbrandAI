@@ -15,6 +15,7 @@ class EmpresaSerializer(serializers.ModelSerializer):
         model = Empresa
         fields = [
             "id", "nombre", "nombre_empresa", "correo", "estado", "motivo_suspension", "fecha_suspension",
+            "suspendida_hasta",
             "fecha_creacion", "plan", "tokens_mes", "anuncios", "rechazados",
         ]
 
