@@ -56,11 +56,11 @@ export default function InformeCampanasView() {
         <p>El registro de todas las campañas que generaste, para guardarlo o presentarlo.</p>
         {informe && !sinCampanas && (
           <div className="informe-descargas">
-            <button type="button" className="boton-primario" onClick={descargarPdf} disabled={descargando}>
-              {descargando ? 'Preparando PDF...' : '📄 Descargar PDF'}
+            <button aria-busy={descargando} type="button" className="boton-primario" onClick={descargarPdf} disabled={descargando}>
+              {descargando ? 'Preparando PDF' : '📄 Descargar PDF'}
             </button>
-            <button type="button" className="boton-secundario" onClick={descargarWord} disabled={descargandoWord}>
-              {descargandoWord ? 'Preparando Word...' : '📝 Descargar Word'}
+            <button aria-busy={descargandoWord} type="button" className="boton-secundario" onClick={descargarWord} disabled={descargandoWord}>
+              {descargandoWord ? 'Preparando Word' : '📝 Descargar Word'}
             </button>
           </div>
         )}
@@ -87,8 +87,8 @@ export default function InformeCampanasView() {
           </select>
         </label>
         <div className="informe-filtros-acciones">
-          <button type="submit" className="boton-primario" disabled={actualizando}>
-            {actualizando ? 'Aplicando...' : 'Aplicar filtros'}
+          <button aria-busy={actualizando} type="submit" className="boton-primario" disabled={actualizando}>
+            {actualizando ? 'Aplicando' : 'Aplicar filtros'}
           </button>
           {conFiltros && (
             <button type="button" className="boton-secundario" onClick={quitarFiltros} disabled={actualizando}>

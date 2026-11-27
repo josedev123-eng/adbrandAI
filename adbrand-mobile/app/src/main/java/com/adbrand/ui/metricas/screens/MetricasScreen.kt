@@ -1,5 +1,9 @@
 package com.adbrand.ui.metricas.screens
 
+import com.adbrand.ui.components.EsqueletoTarjetas
+import com.adbrand.core.theme.ExitoVerde
+import com.adbrand.core.theme.AmbarOscuro
+import com.adbrand.core.theme.ErrorRojo
 import android.os.Environment
 import android.widget.Toast
 import androidx.compose.material3.OutlinedButton
@@ -62,9 +66,9 @@ import com.adbrand.ui.components.TarjetaSeccion
 import com.adbrand.ui.metricas.viewmodel.MetricasViewModel
 
 // Mismos colores de estado que la web: verde aprobado, ámbar en revisión, rojo rechazado.
-private val VerdeAprobado = Color(0xFF16733C)
-private val AmbarRevision = Color(0xFFA15C07)
-private val RojoRechazado = Color(0xFFB91C1C)
+private val VerdeAprobado = ExitoVerde
+private val AmbarRevision = AmbarOscuro
+private val RojoRechazado = ErrorRojo
 
 private val MESES = listOf("Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic")
 
@@ -126,9 +130,7 @@ fun MetricasScreen(
 
             if (estado.cargando) {
                 item {
-                    Box(modifier = Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
-                    }
+                    EsqueletoTarjetas(cantidad = 3)
                 }
             }
 
@@ -228,7 +230,7 @@ private fun DescargaReporte(
         titulo = "Reporte en PDF",
         subtitulo = "El mismo informe de la web, con el periodo que elegiste."
     ) {
-        BotonPrincipal(texto = "Descargar PDF", onClick = alDescargar, cargando = descargando)
+        BotonPrincipal(texto = "Descargar PDF", onClick = alDescargar, cargando = descargando, textoCargando = "Descargando")
         reporte?.let { descargado ->
             AvisoEstado("PDF guardado: ${descargado.nombre}", tipo = TipoAviso.EXITO)
             // HU 59: con el PDF ya guardado, se puede abrir o enviar a otra app.

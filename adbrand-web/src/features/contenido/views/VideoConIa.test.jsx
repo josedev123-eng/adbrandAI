@@ -27,7 +27,7 @@ describe('VideoConIa', () => {
     const irAPlanes = vi.fn()
     render(<VideoConIa anuncioId={5} irAPlanes={irAPlanes} />)
 
-    await userEvent.click(await screen.findByRole('button', { name: /Video con IA · plan Premium/ }))
+    await userEvent.click(await screen.findByRole('button', { name: /Video con IA · Disponible en Premium · Mejorar plan/ }))
     expect(irAPlanes).toHaveBeenCalled()
     expect(iniciarVideoIa).not.toHaveBeenCalled()
   })

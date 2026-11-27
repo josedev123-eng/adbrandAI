@@ -2,6 +2,9 @@
 // favicon y de la app móvil). Sin degradados: colores planos, un color principal y un acento.
 import './MarcaAdbrand.css'
 
+// Slogan de AdBrand.AI: va debajo del logo en las pantallas de cuenta (igual en la web, el panel y la app móvil).
+export const SLOGAN = 'Tu marca, lista para publicar'
+
 export function IconoAdbrand({ tamano = 32 }) {
   return (
     <svg className="marca-icono" width={tamano} height={tamano} viewBox="0 0 64 64" aria-hidden="true" focusable="false">

@@ -52,8 +52,7 @@
   border: 1px solid var(--line);
   border-radius: 18px;
   background: var(--surface);
-  box-shadow: 0 24px 60px rgba(27, 29, 46, 0.12);
-  transform: rotate(1.5deg);
+  box-shadow: 0 18px 40px rgba(27, 29, 46, 0.12);
 }
 .landing-ejemplo-cabecera { display: flex; align-items: center; gap: 10px; }
 .landing-ejemplo-cabecera strong, .landing-ejemplo-cabecera small { display: block; }
@@ -64,7 +63,7 @@
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: #a8541a;
+  background: var(--ejemplo-avatar, #a8541a);
   color: #ffffff;
   font-weight: 700;
   font-size: 0.85rem;
@@ -76,8 +75,8 @@
   align-items: center;
   aspect-ratio: 4 / 3;
   border-radius: 12px;
-  background: #6e3b1e;
-  color: #fff4e6;
+  background: var(--ejemplo-fondo, #6e3b1e);
+  color: var(--ejemplo-texto, #fff4e6);
 }
 .landing-ejemplo-imagen span { font-family: var(--f-display); font-size: 4rem; font-weight: 700; line-height: 1; color: #ffb35c; }
 .landing-ejemplo-imagen small { font-size: 1.1rem; }
@@ -147,7 +146,7 @@
 
 @media (max-width: 860px) {
   .landing-hero { grid-template-columns: 1fr; padding-top: 40px; gap: 36px; }
-  .landing-ejemplo { max-width: 380px; transform: none; }
+  .carrusel { width: 100%; max-width: 400px; justify-self: center; }
   .landing-pasos, .landing-funciones { grid-template-columns: 1fr; }
 }
 
@@ -157,3 +156,20 @@
   .landing-barra-acciones .boton-primario { padding: 9px 14px; font-size: 0.9rem; }
   .landing main { padding: 0 16px; }
 }
+
+/* Carrusel de ejemplos de anuncios (CarruselAnuncios.jsx). Los colores de cada negocio van solo
+   dentro de su anuncio (variables --ejemplo-*), nunca en la interfaz. */
+.carrusel { display: flex; flex-direction: column; gap: 12px; min-width: 0; border-radius: 20px; }
+.carrusel:focus-visible { outline-offset: 6px; }
+.carrusel-ventana { overflow: hidden; border-radius: 20px; }
+.carrusel-pista { display: flex; margin: 0; padding: 0; list-style: none; transition: transform .5s cubic-bezier(.22, .8, .3, 1); }
+.carrusel-item { flex: 0 0 100%; box-sizing: border-box; padding: 12px 12px 28px; }
+.carrusel-controles { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.carrusel-flecha { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--fg); cursor: pointer; transition: background-color .15s, border-color .15s, transform .1s; }
+.carrusel-flecha:hover { border-color: var(--primary); color: var(--primary); }
+.carrusel-flecha:active { transform: scale(.94); }
+.carrusel-puntos { display: flex; align-items: center; gap: 2px; }
+.carrusel-punto { display: grid; place-items: center; height: 24px; padding: 0 5px; border: 0; background: transparent; cursor: pointer; }
+.carrusel-punto::before { content: ""; display: block; width: 10px; height: 10px; border-radius: 999px; background: var(--line); transition: width .25s ease, background-color .25s ease; }
+.carrusel-punto:hover::before { background: var(--muted); }
+.carrusel-punto-activo::before, .carrusel-punto-activo:hover::before { width: 26px; background: var(--primary); }

@@ -2,14 +2,34 @@
 .pagina.pagina-inicio { max-width: 1100px; }
 
 .inicio-bienvenida { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 24px; border: 1px solid var(--line); border-radius: 18px; background: var(--primary-soft); }
-.inicio-bienvenida h1 { margin: 4px 0; color: #25143c; font-size: clamp(1.6rem, 3.5vw, 2.1rem); letter-spacing: -.03em; }
-.inicio-bienvenida p { margin: 0; color: #766d81; }
-.inicio-kicker { color: #7940a8; font-size: .72rem; font-weight: 800; letter-spacing: .15em; }
+.inicio-bienvenida h1 { margin: 4px 0; color: var(--fg); font-size: clamp(1.6rem, 3.5vw, 2.1rem); letter-spacing: -.03em; }
+.inicio-bienvenida p { margin: 0; color: var(--muted); }
+.inicio-kicker { color: var(--primary); font-size: .72rem; font-weight: 800; letter-spacing: .15em; }
 .inicio-bienvenida-acciones { display: flex; flex-wrap: wrap; gap: 10px; }
 .inicio-aviso { background: var(--warn-soft); color: var(--warn); }
 
 .inicio-tarjetas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-.inicio-tarjeta { display: flex; flex-direction: column; gap: 12px; border: 1px solid #e9e5f0; border-radius: 18px; box-shadow: 0 14px 36px rgba(39, 25, 62, .07); }
+.inicio-tarjeta { display: flex; flex-direction: column; gap: 12px; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 14px 36px rgba(27, 29, 46, .07); transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+/* Al pasar el mouse la tarjeta sube un poco y su sombra crece. */
+.inicio-tarjeta:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--primary) 30%, var(--line)); box-shadow: 0 20px 44px rgba(27, 29, 46, .12); }
+
+/* Accesos rápidos grandes: Crear anuncio (color de la IA) y Kit de marca. */
+.inicio-accesos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.inicio-acceso { display: flex; align-items: center; gap: 16px; min-height: 88px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--fg); text-align: left; cursor: pointer; box-shadow: var(--shadow); transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.inicio-acceso:hover { transform: translateY(-3px); border-color: var(--primary); box-shadow: 0 18px 40px rgba(79, 70, 229, .16); }
+.inicio-acceso:active { transform: translateY(0); }
+.inicio-acceso-icono { display: grid; flex-shrink: 0; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: var(--primary-soft); color: var(--primary); }
+.inicio-acceso-icono svg { width: 26px; height: 26px; }
+.inicio-acceso-texto { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.inicio-acceso-texto strong { font-family: var(--f-display); font-size: 1.15rem; }
+.inicio-acceso-texto small { color: var(--muted); font-size: .88rem; }
+.inicio-acceso-flecha { color: var(--primary); font-size: 1.3rem; font-weight: 700; transition: transform .2s ease; }
+.inicio-acceso:hover .inicio-acceso-flecha { transform: translateX(4px); }
+.inicio-acceso-ia { border-color: color-mix(in srgb, var(--ia) 30%, var(--line)); }
+.inicio-acceso-ia .inicio-acceso-icono { background: var(--ia-soft); color: var(--ia); }
+.inicio-acceso-ia .inicio-acceso-flecha { color: var(--ia); }
+.inicio-acceso-ia:hover { border-color: var(--ia); box-shadow: 0 18px 40px rgba(181, 23, 158, .16); }
+@media (max-width: 760px) { .inicio-accesos { grid-template-columns: 1fr; } }
 .inicio-tarjeta-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .inicio-tarjeta-cabecera h2 { font-size: 1rem; }
 .inicio-enlace { border: 0; background: transparent; padding: 4px 0; color: var(--primary); font-weight: 700; font-size: .85rem; cursor: pointer; }

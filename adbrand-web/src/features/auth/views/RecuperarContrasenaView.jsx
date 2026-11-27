@@ -4,6 +4,7 @@ import Aviso from '../../../shared/components/Aviso'
 import { useRecuperarContrasena } from '../viewmodels/useRecuperarContrasena'
 import CampoAuth from './CampoAuth'
 import './Auth.css'
+import MarcoAuth from './MarcoAuth'
 
 export default function RecuperarContrasenaView({ irALogin, alTerminar }) {
   const {
@@ -27,10 +28,7 @@ export default function RecuperarContrasenaView({ irALogin, alTerminar }) {
   }
 
   return (
-    <main className="pagina pagina-auth">
-      <p className="auth-marca">
-        AdBrand<b>.AI</b>
-      </p>
+    <MarcoAuth>
       <header className="pagina-cabecera">
         <h1>Recupera tu contraseña</h1>
         <p>
@@ -94,9 +92,9 @@ export default function RecuperarContrasenaView({ irALogin, alTerminar }) {
           </>
         )}
 
-        <button className="boton-primario" type="submit" disabled={enviando}>
-          {paso === 1 && (enviando ? 'Enviando...' : 'Enviar código')}
-          {paso === 2 && (enviando ? 'Guardando...' : 'Cambiar contraseña')}
+        <button aria-busy={paso === 1 && (enviando} className="boton-primario" type="submit" disabled={enviando}>
+          {paso === 1 && (enviando ? 'Enviando' : 'Enviar código')}
+          {paso === 2 && (enviando ? 'Guardando' : 'Cambiar contraseña')}
         </button>
       </form>
 
@@ -112,6 +110,6 @@ export default function RecuperarContrasenaView({ irALogin, alTerminar }) {
           Volver a iniciar sesión
         </button>
       </div>
-    </main>
+    </MarcoAuth>
   )
 }

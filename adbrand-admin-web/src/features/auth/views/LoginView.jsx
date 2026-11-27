@@ -3,6 +3,7 @@ import InputContrasena from '../../../shared/components/InputContrasena'
 import { useSesion } from '../../../app/context/useSesion'
 import { useLogin } from '../viewmodels/useLogin'
 import './LoginView.css'
+import MarcoLogin from './MarcoLogin'
 
 export default function LoginView({ irARecuperar, aviso: avisoExterno }) {
   const { aviso: avisoSesion } = useSesion()
@@ -11,11 +12,8 @@ export default function LoginView({ irARecuperar, aviso: avisoExterno }) {
   const { correo, contrasena, errores, error, enviando, cambiarCorreo, cambiarContrasena, enviar } = useLogin()
 
   return (
-    <main className="login">
+    <MarcoLogin>
       <section className="login-tarjeta">
-        <p className="login-marca">
-          AdBrand<b>.AI</b> <small>Admin</small>
-        </p>
         <h1>Inicia sesión</h1>
         <p className="login-ayuda">Usa la cuenta que te creó el superadministrador.</p>
 
@@ -51,8 +49,8 @@ export default function LoginView({ irARecuperar, aviso: avisoExterno }) {
             {errores.contrasena && <small>{errores.contrasena}</small>}
           </label>
 
-          <button type="submit" className="login-boton" disabled={enviando}>
-            {enviando ? 'Ingresando…' : 'Ingresar'}
+          <button aria-busy={enviando} type="submit" className="login-boton" disabled={enviando}>
+            {enviando ? 'Ingresando' : 'Ingresar'}
           </button>
         </form>
         {irARecuperar && (
@@ -61,6 +59,6 @@ export default function LoginView({ irARecuperar, aviso: avisoExterno }) {
           </button>
         )}
       </section>
-    </main>
+    </MarcoLogin>
   )
 }

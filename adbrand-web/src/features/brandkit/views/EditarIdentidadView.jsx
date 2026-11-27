@@ -89,8 +89,8 @@ export default function EditarIdentidadView({ kit, alGuardar, alCancelar }) {
           </label>
 
           <div className="formulario-acciones">
-            <button type="submit" className="boton-primario" disabled={guardando}>
-              {guardando ? 'Guardando...' : 'Guardar identidad'}
+            <button aria-busy={guardando} type="submit" className="boton-primario" disabled={guardando}>
+              {guardando ? 'Guardando' : 'Guardar identidad'}
             </button>
             <button type="button" className="boton-secundario" onClick={alCancelar} disabled={guardando}>
               Cancelar

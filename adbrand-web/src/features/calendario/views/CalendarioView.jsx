@@ -355,8 +355,8 @@ export default function CalendarioView({ alCrearAnuncio }) {
         <Aviso mensaje={aviso} como="p" />
 
         <div className="pago-acciones">
-          <button type="submit" className="boton-primario" disabled={guardando}>
-            {guardando ? 'Guardando…' : 'Programar publicación'}
+          <button aria-busy={guardando} type="submit" className="boton-primario" disabled={guardando}>
+            {guardando ? 'Guardando' : 'Programar publicación'}
           </button>
         </div>
       </form>
@@ -443,8 +443,8 @@ export default function CalendarioView({ alCrearAnuncio }) {
         <Aviso mensaje={avisoCampana} como="p" />
 
         <div className="pago-acciones">
-          <button type="submit" className="boton-primario" disabled={guardandoCampana}>
-            {guardandoCampana ? 'Guardando…' : 'Crear campaña'}
+          <button aria-busy={guardandoCampana} type="submit" className="boton-primario" disabled={guardandoCampana}>
+            {guardandoCampana ? 'Guardando' : 'Crear campaña'}
           </button>
         </div>
       </form>

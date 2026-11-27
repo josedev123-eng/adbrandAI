@@ -93,13 +93,13 @@ export default function DetalleContenidoView({ id, alVolver, onActualizado }) {
           {contenido.estado === 'DUDOSO' && !mostrarRechazo && (
             <div className="detalle-moderar">
               <div className="moderar-botones">
-                <button
+                <button aria-busy={moderando}
                   type="button"
                   className="boton-primario"
                   onClick={manejarAprobar}
                   disabled={moderando}
                 >
-                  {moderando ? 'Aprobando...' : '✓ Aprobar'}
+                  {moderando ? 'Aprobando' : '✓ Aprobar'}
                 </button>
                 <button
                   type="button"
@@ -131,13 +131,13 @@ export default function DetalleContenidoView({ id, alVolver, onActualizado }) {
                 </label>
               </div>
               <div className="moderar-botones">
-                <button
+                <button aria-busy={moderando}
                   type="button"
                   className="boton-peligro"
                   onClick={manejarRechazarConfirmado}
                   disabled={moderando || !motivoRechazo.trim()}
                 >
-                  {moderando ? 'Rechazando...' : 'Confirmar rechazo'}
+                  {moderando ? 'Rechazando' : 'Confirmar rechazo'}
                 </button>
                 <button
                   type="button"

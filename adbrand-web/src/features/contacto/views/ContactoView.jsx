@@ -109,8 +109,8 @@ export default function ContactoView({ alVolver, nombre, correo, irAAyuda }) {
           {error && <p className="aviso aviso-error">{error}</p>}
 
           <div className="contacto-acciones">
-            <button type="submit" className="boton-primario" disabled={enviando}>
-              {enviando ? 'Enviando…' : 'Enviar'}
+            <button aria-busy={enviando} type="submit" className="boton-primario" disabled={enviando}>
+              {enviando ? 'Enviando' : 'Enviar'}
             </button>
             <small>
               O escríbenos a <a href={`mailto:${CORREO_CONTACTO}`}>{CORREO_CONTACTO}</a>

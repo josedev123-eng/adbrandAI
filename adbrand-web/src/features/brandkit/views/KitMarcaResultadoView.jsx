@@ -139,8 +139,8 @@ export default function KitMarcaResultadoView({
             {kit.logoDiseno ? '🖌️ Editar logo' : '🖌️ Diseñar logo'}
           </button>
         )}
-        <button type="button" className="boton-secundario" onClick={alPedirOtra} disabled={generando}>
-          {generando ? '✦ Generando otra versión...' : '🔁 Pedir otra versión'}
+        <button aria-busy={generando} type="button" className="boton-secundario" onClick={alPedirOtra} disabled={generando}>
+          {generando ? '✦ Generando otra versión' : '🔁 Pedir otra versión'}
         </button>
       </div>
     </main>

@@ -3,6 +3,8 @@
 import Cargando from '../../../shared/components/Cargando'
 import MarcaAdbrand from '../../../shared/components/MarcaAdbrand'
 import PiePagina from '../../../shared/components/PiePagina'
+import Aparecer from '../../../shared/components/Aparecer'
+import CarruselAnuncios from './CarruselAnuncios'
 import { formatearPrecio, formatearTokens, LIMITE_GRATUITO, usePlanesPublicos } from '../viewmodels/usePlanesPublicos'
 import './LandingView.css'
 
@@ -60,27 +62,11 @@ export default function LandingView({ irARegistro, irALogin, abrir }) {
             <small>Plan gratuito para empezar. No pedimos tarjeta.</small>
           </div>
 
-          {/* Ejemplo de anuncio, hecho solo con CSS (no descarga imágenes). */}
-          <div className="landing-ejemplo" aria-hidden="true">
-            <div className="landing-ejemplo-cabecera">
-              <span className="landing-ejemplo-avatar">DR</span>
-              <span>
-                <strong>Panadería Doña Rosa</strong>
-                <small>Instagram · Programado vie 10:00</small>
-              </span>
-            </div>
-            <div className="landing-ejemplo-imagen">
-              <span>2x1</span>
-              <small>en pan de yema</small>
-            </div>
-            <p>
-              ¡Este viernes el pan de yema viene doble! 🥐 Trae a quien quieras y llévate 2x1 recién salido del horno.
-            </p>
-            <span className="landing-ejemplo-estado">✓ Aprobado</span>
-          </div>
+          {/* Carrusel de ejemplos de anuncios (avanza cada 5 s, se pausa al pasar el mouse o tocar). */}
+          <CarruselAnuncios />
         </section>
 
-        <section className="landing-seccion" aria-labelledby="landing-pasos">
+        <Aparecer as="section" className="landing-seccion" aria-labelledby="landing-pasos">
           <h2 id="landing-pasos">Cómo funciona</h2>
           <ol className="landing-pasos">
             {PASOS.map((paso, indice) => (
@@ -91,9 +77,9 @@ export default function LandingView({ irARegistro, irALogin, abrir }) {
               </li>
             ))}
           </ol>
-        </section>
+        </Aparecer>
 
-        <section className="landing-seccion" aria-labelledby="landing-funciones">
+        <Aparecer as="section" className="landing-seccion" aria-labelledby="landing-funciones">
           <h2 id="landing-funciones">Todo lo que tu negocio necesita para publicar</h2>
           <ul className="landing-funciones">
             {FUNCIONES.map((funcion) => (
@@ -106,9 +92,9 @@ export default function LandingView({ irARegistro, irALogin, abrir }) {
               </li>
             ))}
           </ul>
-        </section>
+        </Aparecer>
 
-        <section className="landing-seccion" aria-labelledby="landing-planes">
+        <Aparecer as="section" className="landing-seccion" aria-labelledby="landing-planes">
           <h2 id="landing-planes">Planes</h2>
           <p className="landing-subtitulo">Empieza gratis y cambia de plan cuando tu negocio crezca. Precios en soles.</p>
           <ul className="landing-planes">
@@ -130,14 +116,14 @@ export default function LandingView({ irARegistro, irALogin, abrir }) {
           </ul>
           {cargando && <Cargando texto="Cargando planes…" filas={3} />}
           {error && <p className="landing-nota">Los planes de pago se ven al crear tu cuenta.</p>}
-        </section>
+        </Aparecer>
 
-        <section className="landing-cierre" aria-labelledby="landing-cierre">
+        <Aparecer as="section" className="landing-cierre" aria-labelledby="landing-cierre">
           <h2 id="landing-cierre">Tu próximo anuncio está a unos minutos</h2>
           <button type="button" className="boton-primario landing-boton-grande" onClick={irARegistro}>
             Crear cuenta gratis
           </button>
-        </section>
+        </Aparecer>
       </main>
 
       <PiePagina abrir={abrir} />

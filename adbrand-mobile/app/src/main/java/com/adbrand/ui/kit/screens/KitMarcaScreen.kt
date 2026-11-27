@@ -1,5 +1,6 @@
 package com.adbrand.ui.kit.screens
 
+import com.adbrand.ui.components.EsqueletoTarjetas
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -91,9 +92,7 @@ fun KitMarcaScreen(viewModel: KitMarcaViewModel = viewModel()) {
         if (!estado.mostrarFormulario) estado.error?.let { AvisoEstado(it, tipo = TipoAviso.ERROR) }
 
         when {
-            estado.cargando -> Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = IndigoAdbrand)
-            }
+            estado.cargando -> EsqueletoTarjetas(cantidad = 2)
             !estado.mostrarFormulario && estado.kit != null -> {
                 TuIdentidad(estado, viewModel)
                 TarjetaKit(estado.kit!!)

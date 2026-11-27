@@ -1,5 +1,6 @@
 package com.adbrand.ui.anuncio.screens
 
+import com.adbrand.ui.components.PuntosTrabajando
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -870,9 +871,9 @@ private fun EstadoEscribiendo() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        CircularProgressIndicator(color = IndigoAdbrand)
+        PuntosTrabajando(color = VioletaAdbrand)
         Text(
-            text = "La IA está preparando tus propuestas...",
+            text = "La IA está preparando tus propuestas",
             style = MaterialTheme.typography.bodyMedium,
             color = TextoSecundario
         )

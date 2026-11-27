@@ -136,7 +136,7 @@ describe('ListoParaPublicar', () => {
     render(<ListoParaPublicar anuncioId={5} irAPlanes={irAPlanes} />)
     await userEvent.click(screen.getByRole('button', { name: '📣 Listo para publicar' }))
 
-    await userEvent.click(await screen.findByRole('button', { name: /🔒 Video con plantilla/ }))
+    await userEvent.click(await screen.findByRole('button', { name: /Video con plantilla · Disponible en planes de pago/ }))
 
     expect(irAPlanes).toHaveBeenCalled()
     expect(descargarVideoAnuncio).not.toHaveBeenCalled()

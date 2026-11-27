@@ -1,5 +1,18 @@
 package com.adbrand.ui.revision.screens
 
+import com.adbrand.ui.components.EstadoVacio
+import androidx.compose.material.icons.filled.SearchOff
+import androidx.compose.material.icons.filled.Inbox
+import androidx.compose.material.icons.filled.Collections
+import androidx.compose.material.icons.Icons
+import com.adbrand.core.theme.ExitoSuave
+import com.adbrand.core.theme.ExitoVerde
+import com.adbrand.core.theme.PapelHueso
+import com.adbrand.core.theme.TextoSecundario
+import com.adbrand.core.theme.ErrorSuave
+import com.adbrand.core.theme.ErrorRojo
+import com.adbrand.core.theme.AmbarSuave
+import com.adbrand.core.theme.AmbarOscuro
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -89,13 +102,24 @@ fun LazyListScope.seccionEstados(
 
     if (estado.cargado && estado.visibles.isEmpty() && estado.error == null) {
         item {
-            AvisoEstado(
-                when {
-                    estado.busqueda.isNotBlank() -> "No encontramos anuncios con esa búsqueda."
-                    estado.soloCancelados -> "No tienes anuncios cancelados."
-                    else -> "Todavía no tienes contenidos. Crea tu primer anuncio."
-                }
-            )
+            // Estado vacío con ícono: dice por qué no hay nada y qué hacer.
+            when {
+                estado.busqueda.isNotBlank() -> EstadoVacio(
+                    icono = Icons.Filled.SearchOff,
+                    titulo = "Sin resultados",
+                    descripcion = "No encontramos anuncios con esa búsqueda. Prueba con otra palabra o una fecha (AAAA-MM-DD)."
+                )
+                estado.soloCancelados -> EstadoVacio(
+                    icono = Icons.Filled.Inbox,
+                    titulo = "No hay cancelados",
+                    descripcion = "Los anuncios que canceles en AdBrand aparecerán aquí."
+                )
+                else -> EstadoVacio(
+                    icono = Icons.Filled.Collections,
+                    titulo = "Todavía no tienes anuncios",
+                    descripcion = "Crea tu primer anuncio con \"+ Crear\" y aquí verás en qué estado está."
+                )
+            }
         }
     }
 
@@ -193,11 +217,11 @@ private fun TarjetaEstado(contenido: ContenidoConEstado, ocupado: Boolean, accio
 @Composable
 private fun EtiquetaEstado(contenido: ContenidoConEstado) {
     val (fondo, letra) = when (contenido.estadoActual) {
-        "APROBADO" -> Color(0xFFDCFCE7) to Color(0xFF15803D)
-        "RECHAZADO" -> Color(0xFFF1F5F9) to Color(0xFF475569)
-        "RECHAZADO_MODERADOR" -> Color(0xFFFEE2E2) to Color(0xFFB91C1C)
-        "EN_REVISION" -> Color(0xFFFEF3C7) to Color(0xFFB45309)
-        else -> Color(0xFFF1F5F9) to Color(0xFF475569)
+        "APROBADO" -> ExitoSuave to ExitoVerde
+        "RECHAZADO" -> PapelHueso to TextoSecundario
+        "RECHAZADO_MODERADOR" -> ErrorSuave to ErrorRojo
+        "EN_REVISION" -> AmbarSuave to AmbarOscuro
+        else -> PapelHueso to TextoSecundario
     }
     Surface(color = fondo, shape = RoundedCornerShape(50)) {
         Text(

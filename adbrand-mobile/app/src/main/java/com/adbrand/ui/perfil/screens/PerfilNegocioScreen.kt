@@ -1,5 +1,6 @@
 package com.adbrand.ui.perfil.screens
 
+import com.adbrand.ui.components.PuntosTrabajando
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -113,11 +114,7 @@ fun PerfilNegocioScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(14.dp),
-                            strokeWidth = 2.dp,
-                            color = Blanco
-                        )
+                        PuntosTrabajando(color = Blanco)
                         Text(
                             text = "Cargando tu perfil…",
                             style = MaterialTheme.typography.labelSmall,
@@ -222,6 +219,7 @@ fun PerfilNegocioScreen(
 
                 BotonPrincipal(
                     texto = "Guardar perfil",
+                    textoCargando = "Guardando",
                     onClick = viewModel::guardar,
                     cargando = estado.guardando,
                     icono = Icons.Filled.CheckCircle

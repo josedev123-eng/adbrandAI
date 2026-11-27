@@ -2,6 +2,7 @@
 import InputContrasena from '../../../shared/components/InputContrasena'
 import { useRecuperarContrasena } from '../viewmodels/useRecuperarContrasena'
 import './LoginView.css'
+import MarcoLogin from './MarcoLogin'
 
 function Campo({ etiqueta, error, ayuda, children }) {
   return (
@@ -18,11 +19,8 @@ export default function RecuperarContrasenaView({ irALogin, alTerminar }) {
     useRecuperarContrasena(alTerminar)
 
   return (
-    <main className="login">
+    <MarcoLogin>
       <section className="login-tarjeta">
-        <p className="login-marca">
-          AdBrand<b>.AI</b> <small>Admin</small>
-        </p>
         <h1>Recupera tu contraseña</h1>
         <p className="login-ayuda">
           {paso === 'correo'
@@ -48,8 +46,8 @@ export default function RecuperarContrasenaView({ irALogin, alTerminar }) {
                 onChange={(e) => cambiar('correo', e.target.value)}
               />
             </Campo>
-            <button type="submit" className="login-boton" disabled={enviando}>
-              {enviando ? 'Enviando…' : 'Enviarme el código'}
+            <button aria-busy={enviando} type="submit" className="login-boton" disabled={enviando}>
+              {enviando ? 'Enviando' : 'Enviarme el código'}
             </button>
           </form>
         ) : (
@@ -83,8 +81,8 @@ export default function RecuperarContrasenaView({ irALogin, alTerminar }) {
                 onChange={(e) => cambiar('confirmar', e.target.value)}
               />
             </Campo>
-            <button type="submit" className="login-boton" disabled={enviando}>
-              {enviando ? 'Guardando…' : 'Cambiar contraseña'}
+            <button aria-busy={enviando} type="submit" className="login-boton" disabled={enviando}>
+              {enviando ? 'Guardando' : 'Cambiar contraseña'}
             </button>
             <button type="button" className="login-enlace" onClick={volverAPedir}>
               ¿No te llegó? Pedir otro código
@@ -96,6 +94,6 @@ export default function RecuperarContrasenaView({ irALogin, alTerminar }) {
           ← Volver a iniciar sesión
         </button>
       </section>
-    </main>
+    </MarcoLogin>
   )
 }

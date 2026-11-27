@@ -5,6 +5,7 @@ import { useRegistro } from '../viewmodels/useRegistro'
 import { reglasDeContrasena } from '../viewmodels/validaciones'
 import CampoAuth from './CampoAuth'
 import './Auth.css'
+import MarcoAuth from './MarcoAuth'
 
 export default function RegistroView({ irALogin, abrir, irAInicio, irAVerificar }) {
   const { formulario, errores, validos, mensaje, enviando, creada, cambiarCampo, tocar, enviar } = useRegistro(irAVerificar)
@@ -15,15 +16,12 @@ export default function RegistroView({ irALogin, abrir, irAInicio, irAVerificar 
   }
 
   return (
-    <main className="pagina pagina-auth">
+    <MarcoAuth>
       {irAInicio && (
         <button type="button" className="boton-enlace auth-volver" onClick={irAInicio}>
           ← Volver al inicio
         </button>
       )}
-      <p className="auth-marca">
-        AdBrand<b>.AI</b>
-      </p>
       <header className="pagina-cabecera">
         <h1>Crea la cuenta de tu empresa</h1>
         <p>Con tu cuenta, la IA guarda el perfil, los anuncios y el kit de marca solo para tu negocio.</p>
@@ -133,8 +131,8 @@ export default function RegistroView({ irALogin, abrir, irAInicio, irAVerificar 
           )}
         </div>
 
-        <button className="boton-primario" type="submit" disabled={enviando}>
-          {enviando ? 'Creando cuenta...' : 'Crear cuenta'}
+        <button aria-busy={enviando} className="boton-primario" type="submit" disabled={enviando}>
+          {enviando ? 'Creando cuenta' : 'Crear cuenta'}
         </button>
       </form>
 
@@ -146,6 +144,6 @@ export default function RegistroView({ irALogin, abrir, irAInicio, irAVerificar 
           </button>
         </div>
       )}
-    </main>
+    </MarcoAuth>
   )
 }

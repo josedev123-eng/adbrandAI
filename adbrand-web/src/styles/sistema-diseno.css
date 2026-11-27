@@ -68,8 +68,48 @@
 :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; border-radius: 6px; }
 .campo input:focus-visible, .campo select:focus-visible, .campo textarea:focus-visible { outline: 2px solid var(--primary-soft); outline-offset: 0; }
 
+/* ---------- Aparecer al hacer scroll (shared/components/Aparecer.jsx) ---------- */
+.aparecer { opacity: 0; transform: translateY(18px); transition: opacity .55s ease, transform .55s ease; }
+.aparecer.aparecer-visible { opacity: 1; transform: none; }
+
+/* ---------- Botón trabajando (aria-busy="true") ----------
+   Dice qué pasa ("Guardando", "Creando") y muestra tres puntos que se mueven dentro del botón.
+   No se pone gris ni cambia el cursor: se ve que la app está trabajando, no que el botón está roto. */
+button[aria-busy="true"], button[aria-busy="true"]:disabled { opacity: 1; filter: none; cursor: default; }
+button[aria-busy="true"]::after {
+  content: "";
+  display: inline-block;
+  width: 20px;
+  height: 10px;
+  margin-left: 8px;
+  vertical-align: middle;
+  background:
+    radial-gradient(circle closest-side, currentColor 90%, transparent) 0 50% / 5px 5px no-repeat,
+    radial-gradient(circle closest-side, currentColor 90%, transparent) 50% 50% / 5px 5px no-repeat,
+    radial-gradient(circle closest-side, currentColor 90%, transparent) 100% 50% / 5px 5px no-repeat;
+  animation: puntos-trabajando 1s linear infinite;
+}
+@keyframes puntos-trabajando {
+  0% { background-position: 0 50%, 50% 50%, 100% 50%; }
+  16% { background-position: 0 0, 50% 50%, 100% 50%; }
+  33% { background-position: 0 100%, 50% 0, 100% 50%; }
+  50% { background-position: 0 50%, 50% 100%, 100% 0; }
+  66% { background-position: 0 50%, 50% 50%, 100% 100%; }
+  83%, 100% { background-position: 0 50%, 50% 50%, 100% 50%; }
+}
+
+/* ---------- Candado según el plan (shared/components/IconoCandado.jsx) ----------
+   Cerrado: tu plan no incluye la función. Abierto (verde): sí la incluye; al aparecer el arco se levanta. */
+.icono-candado { flex-shrink: 0; vertical-align: -3px; }
+.icono-candado .candado-arco { transform-origin: 16px 11px; }
+.icono-candado-abierto .candado-arco { transform: rotate(-28deg) translate(-1px, -1px); animation: candado-abrir .5s cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes candado-abrir { from { transform: none; } to { transform: rotate(-28deg) translate(-1px, -1px); } }
+.etiqueta-incluido { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; padding: 4px 10px; border-radius: 999px; background: var(--ok-soft); color: var(--ok); font-size: 0.78rem; font-weight: 700; }
+.boton-bloqueado { display: inline-flex; align-items: center; gap: 6px; }
+
 /* Quien pidió menos movimiento en su sistema no ve animaciones. */
 @media (prefers-reduced-motion: reduce) {
+  .aparecer { opacity: 1; transform: none; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 

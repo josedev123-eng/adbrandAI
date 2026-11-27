@@ -78,14 +78,43 @@ export default function InicioView({ empresa, alAbrir }) {
           <p>Así va tu marca hoy. Crea un anuncio nuevo o revisa lo que tienes programado.</p>
         </div>
         <div className="inicio-bienvenida-acciones">
-          <button type="button" className="boton-ia" onClick={() => alAbrir('anuncio')}>
-            ✦ Crear anuncio
-          </button>
           <button type="button" className="boton-secundario" onClick={recargar}>
             Actualizar
           </button>
         </div>
       </header>
+
+      {/* Accesos rápidos grandes a lo que más se usa. Crear anuncio va en el color de la IA. */}
+      <nav className="inicio-accesos" aria-label="Accesos rápidos">
+        <button type="button" className="inicio-acceso inicio-acceso-ia" onClick={() => alAbrir('anuncio')}>
+          <span className="inicio-acceso-icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 3l1.8 4.9L19 9.7l-4.9 1.8L12 16.5l-1.8-5L5 9.7l5.2-1.8L12 3z" />
+              <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z" />
+            </svg>
+          </span>
+          <span className="inicio-acceso-texto">
+            <strong>Crear anuncio</strong>
+            <small>La IA te propone 4 opciones con imagen.</small>
+          </span>
+          <span className="inicio-acceso-flecha" aria-hidden="true">→</span>
+        </button>
+        <button type="button" className="inicio-acceso" onClick={() => alAbrir('kit')}>
+          <span className="inicio-acceso-icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5C21 6.6 17 3 12 3z" />
+              <circle cx="7.5" cy="11" r="1" />
+              <circle cx="10.5" cy="7.5" r="1" />
+              <circle cx="15" cy="7.5" r="1" />
+            </svg>
+          </span>
+          <span className="inicio-acceso-texto">
+            <strong>Kit de marca</strong>
+            <small>Tu logo, tus colores y tu eslogan en un solo lugar.</small>
+          </span>
+          <span className="inicio-acceso-flecha" aria-hidden="true">→</span>
+        </button>
+      </nav>
 
       {faltaPerfil && (
         <div className="aviso aviso-con-accion inicio-aviso">

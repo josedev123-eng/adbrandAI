@@ -3,6 +3,7 @@ import Aviso from '../../../shared/components/Aviso'
 import { useVerificarCorreo } from '../viewmodels/useVerificarCorreo'
 import CampoAuth from './CampoAuth'
 import './Auth.css'
+import MarcoAuth from './MarcoAuth'
 
 export default function VerificarCorreoView({ correo, desdeLogin = false, irALogin }) {
   const { codigo, error, mensaje, enviando, espera, cambiarCodigo, confirmar, reenviar } = useVerificarCorreo(correo, {
@@ -15,10 +16,7 @@ export default function VerificarCorreoView({ correo, desdeLogin = false, irALog
   }
 
   return (
-    <main className="pagina pagina-auth">
-      <p className="auth-marca">
-        AdBrand<b>.AI</b>
-      </p>
+    <MarcoAuth>
       <header className="pagina-cabecera">
         <h1>Confirma tu correo</h1>
         <p>
@@ -43,8 +41,8 @@ export default function VerificarCorreoView({ correo, desdeLogin = false, irALog
           />
         </CampoAuth>
 
-        <button className="boton-primario" type="submit" disabled={enviando}>
-          {enviando ? 'Confirmando...' : 'Confirmar y entrar'}
+        <button aria-busy={enviando} className="boton-primario" type="submit" disabled={enviando}>
+          {enviando ? 'Confirmando' : 'Confirmar y entrar'}
         </button>
       </form>
 
@@ -56,6 +54,6 @@ export default function VerificarCorreoView({ correo, desdeLogin = false, irALog
           Volver a iniciar sesión
         </button>
       </div>
-    </main>
+    </MarcoAuth>
   )
 }

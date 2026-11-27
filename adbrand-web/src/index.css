@@ -22,6 +22,13 @@
   --bad: #c0392b;
   --bad-soft: #fbe6e3;
   --shadow: 0 1px 2px rgba(27, 29, 46, 0.06), 0 6px 20px rgba(27, 29, 46, 0.06);
+  /* Mitad de la marca en las pantallas de cuenta: degradado índigo con un toque fucsia al final.
+     Solo ahí; el resto de la interfaz sigue en colores planos. Texto blanco encima (contraste AA en todo el degradado). */
+  --degradado-marca: linear-gradient(150deg, #312e81 0%, var(--primary) 48%, #6d28d9 80%, var(--ia) 115%);
+  --sobre-marca: #ffffff;
+  --sobre-marca-suave: rgba(255, 255, 255, 0.86);
+  /* El coral del ".AI" sobre el índigo: más claro para que se lea (contraste AA en texto grande). */
+  --acento-sobre-marca: #fdba74;
   --f-display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
   --f-body: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
   --f-mono: 'JetBrains Mono', Consolas, monospace;
@@ -44,8 +51,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* Menú lateral a la izquierda y la pantalla elegida a la derecha (igual que la web de administración) */
 .layout-usuario { display: flex; min-height: 100vh; }
-.layout-contenido { flex: 1; min-width: 0; }
-@media (max-width: 860px) { .layout-usuario { flex-direction: column; } }
+/* Pie de página siempre abajo ("sticky footer"): el área de la derecha ocupa al menos todo el alto
+   y el pie se empuja al fondo con margin-top: auto. Si el contenido es largo, el pie va al final como siempre. */
+.layout-contenido { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 100vh; }
+.layout-contenido > .pie-pagina { margin-top: auto; }
+@media (max-width: 860px) { .layout-usuario { flex-direction: column; } .layout-contenido { min-height: 0; } }
 
 /* Barra superior: empresa, sección actual y fecha de hoy */
 .barra-superior { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 24px; border-bottom: 1px solid var(--line); background: var(--surface); font-size: 0.85rem; color: var(--muted); }

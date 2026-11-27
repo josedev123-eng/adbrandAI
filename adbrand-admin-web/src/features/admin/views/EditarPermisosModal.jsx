@@ -37,8 +37,8 @@ export default function EditarPermisosModal({ admin, roles, rolId, error, guarda
           <button type="button" className="boton-secundario" onClick={alCerrar} disabled={guardando}>
             Cancelar
           </button>
-          <button type="submit" className="boton-primario" disabled={guardando}>
-            {guardando ? 'Guardando...' : 'Guardar permisos'}
+          <button aria-busy={guardando} type="submit" className="boton-primario" disabled={guardando}>
+            {guardando ? 'Guardando' : 'Guardar permisos'}
           </button>
         </div>
       </form>

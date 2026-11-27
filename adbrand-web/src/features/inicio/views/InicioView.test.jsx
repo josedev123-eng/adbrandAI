@@ -54,7 +54,7 @@ describe('InicioView', () => {
     const alAbrir = vi.fn()
     render(<InicioView empresa="Bodega" alAbrir={alAbrir} />)
 
-    await userEvent.click(screen.getByRole('button', { name: '✦ Crear anuncio' }))
+    await userEvent.click(screen.getByRole('button', { name: /Crear anuncio/ }))
     await userEvent.click(await within(tarjeta('Próximas publicaciones')).findByRole('button', { name: 'Ir al calendario →' }))
 
     expect(alAbrir).toHaveBeenCalledWith('anuncio')
