@@ -1,5 +1,6 @@
 package com.adbrand.ui.auth.screens
 
+import com.adbrand.core.theme.VioletaAdbrand
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -124,7 +125,7 @@ private fun BoxScope.FormasDeFondo() {
             .align(Alignment.BottomStart)
             .offset(x = (-50).dp, y = 60.dp)
             .size(170.dp)
-            .background(Color(0x4DB5179E), CircleShape)
+            .background(VioletaAdbrand.copy(alpha = 0.30f), CircleShape)
     )
 }
 

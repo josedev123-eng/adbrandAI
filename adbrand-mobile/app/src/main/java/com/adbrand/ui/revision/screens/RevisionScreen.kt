@@ -1,5 +1,10 @@
 package com.adbrand.ui.revision.screens
 
+import com.adbrand.ui.components.EstadoVacio
+import androidx.compose.material.icons.filled.FactCheck
+import com.adbrand.ui.components.EsqueletoTarjetas
+import com.adbrand.core.theme.IndigoClaro
+import com.adbrand.core.theme.IndigoAdbrand
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -127,15 +132,17 @@ fun RevisionScreen(
 
             if (estado.cargando) {
                 item {
-                    Box(modifier = Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
-                    }
+                    EsqueletoTarjetas(cantidad = 3)
                 }
             }
 
             if (!estado.cargando && estado.cargado && estado.contenidos.isEmpty() && estado.error == null) {
                 item {
-                    AvisoEstado("No tienes anuncios por revisar. Cuando crees uno con \"+ Crear\", aparecerá aquí.")
+                    EstadoVacio(
+                        icono = Icons.Filled.FactCheck,
+                        titulo = "Nada por revisar",
+                        descripcion = "Cuando crees un anuncio con \"+ Crear\", aparecerá aquí para que lo apruebes."
+                    )
                 }
             }
 
@@ -268,11 +275,11 @@ private fun EtiquetaRed(redSocial: String) {
         "TIKTOK" -> "TikTok"
         else -> redSocial.lowercase().replaceFirstChar { it.uppercase() }
     }
-    Surface(color = Color(0xFFEEF0FF), shape = RoundedCornerShape(50)) {
+    Surface(color = IndigoClaro, shape = RoundedCornerShape(50)) {
         Text(
             nombre,
             style = MaterialTheme.typography.labelSmall,
-            color = Color(0xFF4F46E5),
+            color = IndigoAdbrand,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
         )
     }

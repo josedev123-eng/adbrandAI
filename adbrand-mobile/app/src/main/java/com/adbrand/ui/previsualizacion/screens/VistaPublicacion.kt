@@ -1,5 +1,9 @@
 package com.adbrand.ui.previsualizacion.screens
 
+import com.adbrand.core.theme.CoralAdbrand
+import com.adbrand.core.theme.IndigoAdbrand
+import com.adbrand.core.theme.FondoClaro
+import com.adbrand.core.theme.VerdeWhatsapp
 import com.adbrand.ui.components.BotonBloqueadoPorPlan
 import com.adbrand.ui.components.IncluidoEnPlan
 import android.graphics.Bitmap
@@ -146,7 +150,7 @@ fun VistaPublicacion(
     val bitmap = remember(imagen) { imagen?.let(::decodificarBitmap) }
     val bitmapDiseno = remember(diseno) { diseno?.let { BitmapFactory.decodeByteArray(it, 0, it.size) } }
     val contexto = LocalContext.current
-    val acento = coloresDe(kit?.paletaColores.orEmpty()).getOrNull(1) ?: Color(0xFFF97316)
+    val acento = coloresDe(kit?.paletaColores.orEmpty()).getOrNull(1) ?: CoralAdbrand
     val principal = colorPrincipal(kit)
     val nombreArchivo = "adbrand_${anuncio.id ?: 0}_${formato.codigo.lowercase()}"
     val logoKit = remember(kit?.logoImagen) { kit?.logoImagen?.let(::decodificarBitmap) }
@@ -172,7 +176,7 @@ fun VistaPublicacion(
         return ExportadorAnuncio.crearImagen(bitmap, recorte, formato.ancho, formato.alto, anuncio.textoAjustado, marca)
     }
     Dialog(onDismissRequest = alCerrar, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFFF2F3F7)) {
+        Surface(modifier = Modifier.fillMaxSize(), color = FondoClaro) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -254,7 +258,7 @@ fun VistaPublicacion(
                         }
                     },
                     enabled = !subiendoEstado,
-                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Color(0xFF1F9D55)),
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = VerdeWhatsapp),
                     modifier = Modifier.fillMaxWidth()
                 ) { Text(if (subiendoEstado) "Preparando tu estado…" else "Subir a mi estado de WhatsApp") }
                 // HU 64: lo que falta según las reglas de publicidad de INDECOPI (fecha de vigencia, stock…).
@@ -391,7 +395,7 @@ private fun AnuncioEnFormato(
     alAjustar: (Float, Float, Float, Float, Int, Int) -> Unit
 ) {
     val principal = colorPrincipal(kit)
-    val acento = coloresDe(kit?.paletaColores.orEmpty()).getOrNull(1) ?: Color(0xFFF97316)
+    val acento = coloresDe(kit?.paletaColores.orEmpty()).getOrNull(1) ?: CoralAdbrand
     val nombre = nombreDe(kit)
     val vertical = formato.codigo == "VERTICAL"
     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -431,7 +435,7 @@ private fun AnuncioEnFormato(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
-                        .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xB3000000))))
+                        .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.7f))))
                         .padding(16.dp),
                     horizontalAlignment = if (vertical) Alignment.CenterHorizontally else Alignment.Start,
                     verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -467,8 +471,8 @@ private fun ImagenAnuncio(
     val imagenDibujable = remember(bitmap) { bitmap?.asImageBitmap() }
     var anchoMarco by remember { mutableFloatStateOf(0f) }
     val colores = coloresDe(kit?.paletaColores.orEmpty())
-    val fondo = colores.firstOrNull() ?: Color(0xFF4F46E5)
-    val acento = colores.getOrNull(1) ?: Color(0xFFF97316)
+    val fondo = colores.firstOrNull() ?: IndigoAdbrand
+    val acento = colores.getOrNull(1) ?: CoralAdbrand
     Box(
         modifier = Modifier
             .fillMaxWidth()

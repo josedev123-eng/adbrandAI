@@ -1,5 +1,6 @@
 package com.adbrand.ui.perfil.screens
 
+import com.adbrand.ui.components.PuntosTrabajando
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -114,11 +115,7 @@ fun DatosEmpresaScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(14.dp),
-                                strokeWidth = 2.dp,
-                                color = Blanco
-                            )
+                            PuntosTrabajando(color = Blanco)
                             Text(
                                 text = "Actualizando…",
                                 style = MaterialTheme.typography.labelSmall,

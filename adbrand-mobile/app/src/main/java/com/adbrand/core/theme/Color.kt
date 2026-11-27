@@ -49,3 +49,6 @@ val DegradadoAcceso = Brush.linearGradient(
 val BlancoSuave = Color(0xDBFFFFFF)
 // El coral del ".AI" sobre el índigo, más claro para que se lea.
 val CoralSobreMarca = Color(0xFFFDBA74)
+
+// Botón de WhatsApp: el verde de la marca WhatsApp (solo en ese botón).
+val VerdeWhatsapp = Color(0xFF1F9D55)

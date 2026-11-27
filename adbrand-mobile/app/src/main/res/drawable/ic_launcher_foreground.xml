@@ -1,28 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Monograma AB dibujado a trazos: papel sobre tinta, con regla terracota. -->
+<!-- Ícono de la app = el logo de AdBrand.AI (LogoApp y la web): "AB" en blanco y el punto coral del ".AI"
+     sobre el índigo de ic_launcher_background. Todo dentro de la zona segura de 66 dp (de 21 a 87),
+     así se ve completo en círculo, en cuadrado redondeado y en cualquier forma del launcher. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
 
+    <!-- A -->
     <path
-        android:pathData="M40,36 L28,72 M40,36 L52,72 M33,60 L47,60"
-        android:strokeColor="#FAF6EC"
+        android:pathData="M40,40 L31,67 M40,40 L49,67 M34.5,58 L45.5,58"
+        android:strokeColor="#FFFFFF"
         android:strokeWidth="6"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
 
+    <!-- B -->
     <path
-        android:pathData="M60,72 L60,36 L71,36 A8.5,8.5 0 0 1 71,53 L60,53 M60,53 L73,53 A9.5,9.5 0 0 1 73,72 L60,72"
-        android:strokeColor="#FAF6EC"
+        android:pathData="M54,67 L54,40 L61,40 A6.25,6.25 0 0 1 61,52.5 L54,52.5 M54,52.5 L62,52.5 A7.25,7.25 0 0 1 62,67 L54,67"
+        android:strokeColor="#FFFFFF"
         android:strokeWidth="6"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
 
+    <!-- Punto coral del ".AI" -->
     <path
-        android:pathData="M28,84 L46,84"
-        android:strokeColor="#C2744E"
-        android:strokeWidth="3"
-        android:strokeLineCap="round" />
+        android:pathData="M70.5,63 a4.75,4.75 0 1,0 9.5,0 a4.75,4.75 0 1,0 -9.5,0"
+        android:fillColor="#F97316" />
 </vector>

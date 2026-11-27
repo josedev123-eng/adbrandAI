@@ -1,5 +1,7 @@
 package com.adbrand.ui.components
 
+import com.adbrand.core.theme.CoralTexto
+import androidx.compose.ui.text.withStyle
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -139,25 +141,16 @@ fun AperturaMarca(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(58.dp)
-                    .graphicsLayer {
-                        alpha = marca.value
-                        scaleX = escalaMarca.value
-                        scaleY = escalaMarca.value
-                    }
-                    .background(IndigoAdbrand),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "AB",
-                    color = IndigoClaro,
-                    fontFamily = FontFamily.Serif,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 21.sp
-                )
-            }
+            // El mismo logo de la web y del ícono de la app.
+            LogoApp(
+                tamano = 58.dp,
+                sombra = false,
+                modifier = Modifier.graphicsLayer {
+                    alpha = marca.value
+                    scaleX = escalaMarca.value
+                    scaleY = escalaMarca.value
+                }
+            )
 
             Column(
                 modifier = Modifier.graphicsLayer {
@@ -166,7 +159,10 @@ fun AperturaMarca(
                 }
             ) {
                 Text(
-                    text = "AdBrand",
+                    text = androidx.compose.ui.text.buildAnnotatedString {
+                        append("AdBrand")
+                        withStyle(androidx.compose.ui.text.SpanStyle(color = CoralTexto)) { append(".AI") }
+                    },
                     style = MaterialTheme.typography.displaySmall,
                     color = TextoPrincipal
                 )

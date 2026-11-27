@@ -166,7 +166,8 @@ fun LoginScreen(
                                     modifier = Modifier
                                         .clip(CircleShape)
                                         .clickable { mostrarClave = !mostrarClave }
-                                        .padding(2.dp)
+                                        // Zona de toque de 48 dp con el ícono de 22 dp al centro.
+                                        .padding(13.dp)
                                         .size(22.dp)
                                 )
                             }

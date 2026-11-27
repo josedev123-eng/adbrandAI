@@ -70,6 +70,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.adbrand.core.theme.CoralAdbrand
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
@@ -114,16 +118,21 @@ const val SLOGAN_ADBRAND = "Tu marca, lista para publicar"
 // ---------------------------------------------------------------------------
 
 /** Isotipo de la app: cuadrado tinta con las iniciales en serif. */
+/**
+ * Logo de AdBrand.AI, el mismo de la web, el favicon y el ícono de la app: cuadrado índigo plano con "AB" en blanco
+ * y el punto coral del ".AI". Con [texto] se usa para las iniciales de una empresa (sin punto coral).
+ */
 @Composable
 fun LogoApp(
     modifier: Modifier = Modifier,
     tamano: Dp = 56.dp,
     sombra: Boolean = true,
     texto: String = "AB",
-    brush: Brush = DegradadoMarca,
+    brush: Brush = SolidColor(IndigoAdbrand),
     colorTexto: Color = Blanco
 ) {
-    val forma = RoundedCornerShape(tamano * 0.24f)
+    val forma = RoundedCornerShape(tamano * 0.25f)
+    val esMarca = texto == "AB"
     Box(
         modifier = modifier
             .size(tamano)
@@ -140,17 +149,28 @@ fun LogoApp(
                 }
             )
             .clip(forma)
-            .background(brush),
-        contentAlignment = Alignment.Center
+            .background(brush)
     ) {
         Text(
             text = texto,
             color = colorTexto,
-            fontSize = (tamano.value * 0.36f).sp,
-            fontFamily = FontFamily.Serif,
-            fontWeight = FontWeight.Medium,
-            letterSpacing = 0.5.sp
+            fontSize = (tamano.value * 0.40f).sp,
+            fontFamily = MaterialTheme.typography.titleLarge.fontFamily,
+            fontWeight = FontWeight.ExtraBold,
+            letterSpacing = (-0.5).sp,
+            modifier = Modifier
+                .align(Alignment.Center)
+                .offset(x = if (esMarca) -(tamano * 0.05f) else 0.dp)
         )
+        if (esMarca) {
+            // El punto coral del ".AI", en el mismo lugar que en el logo de la web.
+            Box(
+                modifier = Modifier
+                    .offset(x = tamano * 0.70f, y = tamano * 0.55f)
+                    .size(tamano * 0.16f)
+                    .background(CoralAdbrand, CircleShape)
+            )
+        }
     }
 }
 
@@ -1151,6 +1171,59 @@ fun PuntosTrabajando(color: Color, modifier: Modifier = Modifier) {
                     .size(5.dp)
                     .background(color, CircleShape)
             )
+        }
+    }
+}
+
+/**
+ * Mientras carga: bloques grises que brillan con la forma de las tarjetas que van a aparecer (skeleton),
+ * en lugar de una ruedita. Con las animaciones del sistema apagadas, los bloques quedan quietos.
+ */
+@Composable
+fun EsqueletoTarjetas(cantidad: Int = 3, modifier: Modifier = Modifier) {
+    val contexto = androidx.compose.ui.platform.LocalContext.current
+    val sinAnimaciones = remember {
+        android.provider.Settings.Global.getFloat(
+            contexto.contentResolver,
+            android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
+            1f
+        ) == 0f
+    }
+    val transicion = rememberInfiniteTransition(label = "esqueleto")
+    val avance by transicion.animateFloat(
+        initialValue = -1f,
+        targetValue = 2f,
+        animationSpec = infiniteRepeatable(tween(1200, easing = LinearEasing), RepeatMode.Restart),
+        label = "brillo"
+    )
+    val brillo = if (sinAnimaciones) {
+        SolidColor(PapelHueso)
+    } else {
+        Brush.linearGradient(
+            colors = listOf(PapelHueso, BordeSuave, PapelHueso),
+            start = androidx.compose.ui.geometry.Offset(avance * 600f, 0f),
+            end = androidx.compose.ui.geometry.Offset(avance * 600f + 600f, 0f)
+        )
+    }
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .semantics { contentDescription = "Cargando" },
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        repeat(cantidad) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                color = SuperficieBlanca,
+                border = BorderStroke(1.dp, BordeSuave)
+            ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Box(Modifier.fillMaxWidth(0.55f).height(14.dp).clip(RoundedCornerShape(6.dp)).background(brillo))
+                    Box(Modifier.fillMaxWidth().height(12.dp).clip(RoundedCornerShape(6.dp)).background(brillo))
+                    Box(Modifier.fillMaxWidth(0.8f).height(12.dp).clip(RoundedCornerShape(6.dp)).background(brillo))
+                }
+            }
         }
     }
 }
