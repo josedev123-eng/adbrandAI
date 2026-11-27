@@ -163,17 +163,19 @@ class OpcionesAnuncioServiceTest {
 
     private static final String FOTO_ROJA = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEklEQVR4nGM4ISd3Qk6OAUIBAB8mBBG4glMAAAAAAElFTkSuQmCC";
 
-    // HU 35: con 2 fotos del producto, las opciones las van alternando (1.ª, 2.ª, 1.ª, 2.ª).
+    // Con varias fotos del producto, todas salen juntas (una sola imagen) en cada una de las 4 opciones.
     @Test
-    void conVariasFotosCadaOpcionUsaUnaDistinta() {
+    void conVariasFotosTodasSalenEnCadaOpcion() {
         when(ia.generarTexto(anyString(), anyString(), any(), any()))
                 .thenReturn("{\"opciones\": [\"Uno\", \"Dos\", \"Tres\", \"Cuatro\"]}");
 
         OpcionesAnuncioResponse respuesta = servicio.generar(1L,
                 new GenerarAnuncioRequest("2x1 en pan de yema", RedSocial.INSTAGRAM, null, FOTO, List.of(FOTO_ROJA)));
 
-        assertThat(respuesta.opciones()).extracting(com.adbrand.core.contenido.dto.OpcionAnuncioResponse::imagen)
-                .containsExactly(FOTO, FOTO_ROJA, FOTO, FOTO_ROJA);
+        List<String> imagenes = respuesta.opciones().stream()
+                .map(com.adbrand.core.contenido.dto.OpcionAnuncioResponse::imagen).toList();
+        assertThat(imagenes).hasSize(4).allMatch(imagenes.get(0)::equals);
+        assertThat(imagenes.get(0)).startsWith("data:image/jpeg;base64,").isNotEqualTo(FOTO).isNotEqualTo(FOTO_ROJA);
     }
 
     // HU 67: si el dueño pide su producto en otro ambiente, las opciones 3 y 4 lo ponen en una escena con la IA de

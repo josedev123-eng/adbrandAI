@@ -255,6 +255,24 @@ class AnunciosAutomaticosTest {
                 .singleElement().matches(e -> !e.activo());
     }
 
+    // Con el interruptor encendido, al marcar un evento aparece al instante el aviso en la campanita; apagado, no.
+    @Test
+    void alMarcarUnEventoConElInterruptorEncendidoSeAvisaAlInstante() {
+        var avisos = mock(com.adbrand.core.notificacion.service.AvisosUsuario.class);
+        servicio.setAvisos(avisos);
+        Campana feria = campanas.saveAndFlush(evento("Feria del barrio", false));
+
+        servicio.marcarEvento(cuenta, feria.getId(), true, HOY);
+        verify(avisos, never()).campanitaYPush(anyLong(), anyString(), any(), anyString(), anyString(), anyString());
+
+        servicio.marcarEvento(cuenta, feria.getId(), false, HOY);
+        servicio.guardar(cuenta, true, List.of(), HOY);
+        servicio.marcarEvento(cuenta, feria.getId(), true, HOY);
+        verify(avisos).campanitaYPush(eq(cuenta), eq("ANUNCIO_SUGERIDO"), any(),
+                argThat(titulo -> titulo.startsWith("Prepararemos un anuncio para tu Feria del barrio el ")),
+                anyString(), eq("calendario"));
+    }
+
     private Campana evento(String nombre, boolean anuncioAuto) {
         Campana campana = new Campana();
         campana.setUsuarioId(cuenta);

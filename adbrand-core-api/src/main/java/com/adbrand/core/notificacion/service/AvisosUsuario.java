@@ -59,6 +59,19 @@ public class AvisosUsuario {
         despuesDelPush(usuarioId, tipoAviso, tipoPush, titulo, cuerpo, pantalla, importante, enviados);
     }
 
+    // Confirmaciones (por ejemplo, "prepararemos tu anuncio"): campanita y celular, sin correo.
+    public void campanitaYPush(Long usuarioId, String tipoAviso, TipoNotificacion tipoPush, String titulo, String cuerpo,
+                               String pantalla) {
+        try {
+            Map<String, String> datos = new java.util.LinkedHashMap<>();
+            datos.put("type", tipoPush.valor());
+            push.enviarAUsuario(usuarioId, titulo, cuerpo, datos);
+        } catch (RuntimeException ex) {
+            log.warn("No se pudo mandar el push a la empresa {}: {}", usuarioId, ex.getMessage());
+        }
+        despuesDelPush(usuarioId, tipoAviso, tipoPush, titulo, cuerpo, pantalla, false, 1);
+    }
+
     // Para quien ya mandó el push por su cuenta: guarda el aviso en la campanita y manda el correo si hace falta.
     public void despuesDelPush(Long usuarioId, String tipoAviso, TipoNotificacion tipoPush, String titulo, String cuerpo,
                                String pantalla, boolean importante, int pushEnviados) {

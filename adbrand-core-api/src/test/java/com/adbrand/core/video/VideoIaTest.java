@@ -122,7 +122,7 @@ class VideoIaTest {
     void conPremiumPideElVideoConLaFotoDelAnuncioYAlTerminarAnotaElCosto() {
         conPlan(LimiteConsumoIa.PLAN, "Premium");
         when(openRouter.precioPorSegundo()).thenReturn(new BigDecimal("0.03"));
-        when(openRouter.crear(anyString(), eq("data:image/jpeg;base64,AAA"))).thenReturn("trabajo-1");
+        when(openRouter.crear(anyString(), anyString())).thenReturn("trabajo-1");
 
         var creado = servicio(false).iniciar(7L, 9L);
         assertThat(creado.estado()).isEqualTo("CREANDO");
@@ -215,5 +215,32 @@ class VideoIaTest {
         // 8 s de la IA + 3 s de marca: el archivo final es más largo que el de la IA.
         assertThat(final_.length).isGreaterThan(deLaIa.length / 2);
         assertThat(final_).isNotEqualTo(deLaIa);
+    }
+
+    // La foto del video sale en vertical (720 x 1280), sin franjas negras.
+    @Test
+    void laPrimeraImagenDelVideoVaEnVertical() throws Exception {
+        BufferedImage cuadrada = new BufferedImage(400, 400, BufferedImage.TYPE_INT_RGB);
+        java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(cuadrada, "png", bytes);
+        String dataUrl = "data:image/png;base64," + java.util.Base64.getEncoder().encodeToString(bytes.toByteArray());
+
+        String vertical = ComposicionVideoIa.fotoVertical(dataUrl);
+
+        BufferedImage leida = javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(
+                java.util.Base64.getDecoder().decode(vertical.substring(vertical.indexOf("base64,") + 7))));
+        assertThat(leida.getWidth()).isEqualTo(720);
+        assertThat(leida.getHeight()).isEqualTo(1280);
+    }
+
+    // El pedido a la IA de video: parte de la imagen del anuncio, cámara lenta, luz cálida y sin texto generado.
+    @Test
+    void elPedidoDelVideoEsCamaraLentaLuzCalidaYSinTexto() throws Exception {
+        java.lang.reflect.Field campo = VideoIaService.class.getDeclaredField("INSTRUCCION");
+        campo.setAccessible(true);
+        String instruccion = (String) campo.get(null);
+
+        assertThat(instruccion).contains("Start exactly from this image").contains("slow").contains("warm")
+                .contains("Do not generate any text");
     }
 }

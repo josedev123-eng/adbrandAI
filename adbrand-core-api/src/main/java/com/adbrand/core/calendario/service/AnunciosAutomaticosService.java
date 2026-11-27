@@ -215,12 +215,30 @@ public class AnunciosAutomaticosService {
         return preferencia(usuarioId, hoy);
     }
 
+    // Con "Prepárame los anuncios" encendido, al marcar un evento (al crearlo o después) aparece al instante en la
+    // campanita: "Prepararemos un anuncio para tu {evento} el {fecha}". Apagado no se avisa (no se creará nada).
+    public void avisarEventoMarcado(Long usuarioId, String nombre, LocalDate fecha, LocalDate hoy) {
+        if (avisos == null || fecha == null || fecha.isBefore(hoy) || !activo(usuarioId)) {
+            return;
+        }
+        LocalDate dia = fecha.minusDays(DIAS_ANTES);
+        String titulo = "Prepararemos un anuncio para tu " + nombre + " el " + DIA.format(fecha);
+        String cuerpo = !dia.isAfter(hoy)
+                ? "Mañana a primera hora la IA lo creará y te avisaremos para que lo revises."
+                : "El " + DIA.format(dia) + " (5 días antes) la IA lo creará y te avisaremos para que lo revises.";
+        avisos.campanitaYPush(usuarioId, "ANUNCIO_SUGERIDO", TipoNotificacion.ANUNCIO_SUGERIDO, titulo, cuerpo, "calendario");
+    }
+
     // La casilla de anuncio sugerido de un evento propio: se marca o desmarca cuando el dueño quiera.
     // Solo los eventos de esta empresa.
     public Preferencia marcarEvento(Long usuarioId, Long campanaId, boolean activo, LocalDate hoy) {
         campanas.findById(campanaId).filter(c -> c.getUsuarioId().equals(usuarioId)).ifPresent(c -> {
+            boolean antes = c.isAnuncioAuto();
             c.setAnuncioAuto(activo);
             campanas.save(c);
+            if (activo && !antes) {
+                avisarEventoMarcado(usuarioId, c.getNombre(), c.getFechaInicio(), hoy);
+            }
         });
         return preferencia(usuarioId, hoy);
     }

@@ -15,6 +15,14 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class CampanaService {
 
+    // Para avisar enseguida al crear un evento con anuncio sugerido. Opcional para las pruebas armadas a mano.
+    private AnunciosAutomaticosService automaticos;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setAutomaticos(AnunciosAutomaticosService automaticos) {
+        this.automaticos = automaticos;
+    }
+
     private final CampanaRepository repositorio;
 
     public CampanaService(CampanaRepository repositorio) {
@@ -56,6 +64,10 @@ public class CampanaService {
         campana.setFechaFin(datos.fechaFin());
         campana.setAnuncioAuto(Boolean.TRUE.equals(datos.anuncioAuto()));
         repositorio.saveAndFlush(campana);
+        if (campana.isAnuncioAuto() && automaticos != null) {
+            automaticos.avisarEventoMarcado(usuarioId, campana.getNombre(), campana.getFechaInicio(),
+                    java.time.LocalDate.now(java.time.ZoneId.of("America/Lima")));
+        }
         return CampanaResponse.desde(campana);
     }
 }

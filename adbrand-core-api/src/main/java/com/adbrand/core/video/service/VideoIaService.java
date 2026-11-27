@@ -35,10 +35,16 @@ public class VideoIaService {
 
     private static final Logger log = LoggerFactory.getLogger(VideoIaService.class);
     private static final ZoneId LIMA = ZoneId.of("America/Lima");
-    static final String INSTRUCCION = "Animate this advertising photo into a short vertical video: a slow, smooth camera "
-            + "push-in and gentle natural motion (steam, light, reflections, soft movement of the background). Keep the "
-            + "product, its colors and the composition exactly as in the photo. Do not add any text, letters, numbers, "
-            + "logos or watermarks. No people unless they are already in the photo.";
+    // El video parte de la imagen del anuncio elegido (la primera imagen). Cámara lenta y suave, luz cálida y nada de
+    // texto: el logo y el titular se ponen después, encima, con nuestra composición (así nunca salen mal escritos).
+    static final String INSTRUCCION = "Bring this advertising photo to life as a short, premium vertical video. "
+            + "Start exactly from this image and keep the product, its shape, colors and the composition unchanged. "
+            + "Camera: very slow, smooth cinematic push-in (slow motion, no cuts, no shaking). "
+            + "Lighting: warm, soft golden light with gentle highlights and a subtle shallow depth of field. "
+            + "Motion: only small natural movements that suit the scene (steam, light reflections, a soft breeze, "
+            + "slight background movement). "
+            + "Do not generate any text, letters, numbers, logos, watermarks or subtitles. "
+            + "No people unless they are already in the photo. Clean, high quality, realistic look.";
 
     public record Disponibilidad(boolean disponible, String motivo, long usados, int limite, String modelo,
                                  BigDecimal costoEstimado) {
@@ -127,7 +133,8 @@ public class VideoIaService {
                     "El video costaría US$" + estimado + " y el tope es US$" + config.costoMaximo()
                             + ". Elige un modelo más barato en AI_VIDEO_MODEL.");
         }
-        String foto = previsualizacion.imagen(usuarioId, contenidoId).imagen();
+        // En vertical, para que la IA no rellene con franjas negras arriba y abajo.
+        String foto = ComposicionVideoIa.fotoVertical(previsualizacion.imagen(usuarioId, contenidoId).imagen());
         try {
             video.setTrabajoId(openRouter.crear(INSTRUCCION, foto));
         } catch (RuntimeException ex) {

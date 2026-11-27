@@ -90,6 +90,44 @@ public final class ComposicionVideoIa {
         }
     }
 
+    // La imagen con la que arranca el video, ya en vertical (720 x 1280): la foto entera al centro y, detrás, la misma
+    // foto ampliada y desenfocada. Antes se mandaba cuadrada y la IA rellenaba arriba y abajo con negro.
+    public static String fotoVertical(String dataUrl) {
+        try {
+            String base64 = dataUrl.substring(dataUrl.indexOf("base64,") + 7);
+            BufferedImage foto = javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(
+                    java.util.Base64.getDecoder().decode(base64)));
+            if (foto == null) {
+                return dataUrl;
+            }
+            BufferedImage lienzo = new BufferedImage(ANCHO, ALTO, BufferedImage.TYPE_INT_RGB);
+            Graphics2D g = lienzo.createGraphics();
+            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            // Fondo: la foto en miniatura y ampliada (queda desenfocada) y un poco más oscura.
+            BufferedImage chica = new BufferedImage(18, 32, BufferedImage.TYPE_INT_RGB);
+            Graphics2D gc = chica.createGraphics();
+            gc.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            double cubre = Math.max(18.0 / foto.getWidth(), 32.0 / foto.getHeight());
+            int cw = (int) Math.ceil(foto.getWidth() * cubre);
+            int ch = (int) Math.ceil(foto.getHeight() * cubre);
+            gc.drawImage(foto, (18 - cw) / 2, (32 - ch) / 2, cw, ch, null);
+            gc.dispose();
+            g.drawImage(chica, 0, 0, ANCHO, ALTO, null);
+            g.setColor(new Color(0, 0, 0, 70));
+            g.fillRect(0, 0, ANCHO, ALTO);
+            // Encima, la foto entera al ancho del video.
+            double escala = ANCHO / (double) foto.getWidth();
+            int h = (int) Math.round(foto.getHeight() * escala);
+            g.drawImage(foto, 0, (ALTO - h) / 2, ANCHO, h, null);
+            g.dispose();
+            java.io.ByteArrayOutputStream salida = new java.io.ByteArrayOutputStream();
+            javax.imageio.ImageIO.write(lienzo, "jpg", salida);
+            return "data:image/jpeg;base64," + java.util.Base64.getEncoder().encodeToString(salida.toByteArray());
+        } catch (IOException | RuntimeException ex) {
+            return dataUrl;
+        }
+    }
+
     // Un cuadro de la IA, llevado a 720 x 1280 (recortado al centro si no es 9:16), con el titular y el texto que
     // aparecen suave (abajo o arriba) y el logo chico en la esquina contraria.
     static BufferedImage conTitular(BufferedImage original, Guion guion, Diseno diseno, double t) {
