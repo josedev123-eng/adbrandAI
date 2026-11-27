@@ -89,8 +89,8 @@ export default function CrearAdministradorView() {
             </select>
           </Campo>
 
-          <button className="boton-primario" type="submit" disabled={enviando}>
-            {enviando ? 'Guardando...' : 'Crear cuenta'}
+          <button aria-busy={enviando} className="boton-primario" type="submit" disabled={enviando}>
+            {enviando ? 'Guardando' : 'Crear cuenta'}
           </button>
         </form>
       </section>

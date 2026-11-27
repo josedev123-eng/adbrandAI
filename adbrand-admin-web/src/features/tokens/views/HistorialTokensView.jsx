@@ -24,8 +24,8 @@ export default function HistorialTokensView() {
             <span>Hasta</span>
             <input type="month" value={periodo.hasta} onChange={(e) => cambiarPeriodo('hasta', e.target.value)} />
           </label>
-          <button type="submit" className="boton-primario" disabled={cargando}>
-            {cargando ? 'Consultando…' : 'Consultar'}
+          <button aria-busy={cargando} type="submit" className="boton-primario" disabled={cargando}>
+            {cargando ? 'Consultando' : 'Consultar'}
           </button>
         </form>
 

@@ -167,8 +167,8 @@ export default function PerfilNegocioView() {
                 Cancelar
               </button>
             )}
-            <button className="boton-primario" type="submit" disabled={guardando}>
-              {guardando ? 'Guardando...' : existe ? 'Guardar cambios' : 'Guardar perfil'}
+            <button aria-busy={guardando} className="boton-primario" type="submit" disabled={guardando}>
+              {guardando ? 'Guardando' : existe ? 'Guardar cambios' : 'Guardar perfil'}
             </button>
           </div>
         </form>

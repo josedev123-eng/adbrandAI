@@ -230,6 +230,7 @@ private fun TarjetaRevision(
             when {
                 contenido.puedeAprobar -> BotonPrincipal(
                     texto = "Me gusta, usar",
+                    textoCargando = "Guardando",
                     onClick = alAprobar,
                     cargando = aprobando,
                     habilitado = !ocupado,

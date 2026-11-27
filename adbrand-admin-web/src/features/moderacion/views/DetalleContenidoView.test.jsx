@@ -104,7 +104,7 @@ describe('DetalleContenidoView (HU-15)', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: '✓ Aprobar' }))
 
-    expect(screen.getByRole('button', { name: 'Aprobando...' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Aprobando' })).toBeDisabled()
     expect(screen.getByRole('button', { name: '✗ Rechazar' })).toBeDisabled()
 
     resolveModerar({ ...MOCK_CONTENIDO, estado: 'APROBADO', moderador_id: 42 })

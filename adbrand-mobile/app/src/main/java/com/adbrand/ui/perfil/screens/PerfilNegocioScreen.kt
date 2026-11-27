@@ -222,6 +222,7 @@ fun PerfilNegocioScreen(
 
                 BotonPrincipal(
                     texto = "Guardar perfil",
+                    textoCargando = "Guardando",
                     onClick = viewModel::guardar,
                     cargando = estado.guardando,
                     icono = Icons.Filled.CheckCircle

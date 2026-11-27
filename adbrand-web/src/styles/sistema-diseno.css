@@ -72,6 +72,32 @@
 .aparecer { opacity: 0; transform: translateY(18px); transition: opacity .55s ease, transform .55s ease; }
 .aparecer.aparecer-visible { opacity: 1; transform: none; }
 
+/* ---------- Botón trabajando (aria-busy="true") ----------
+   Dice qué pasa ("Guardando", "Creando") y muestra tres puntos que se mueven dentro del botón.
+   No se pone gris ni cambia el cursor: se ve que la app está trabajando, no que el botón está roto. */
+button[aria-busy="true"], button[aria-busy="true"]:disabled { opacity: 1; filter: none; cursor: default; }
+button[aria-busy="true"]::after {
+  content: "";
+  display: inline-block;
+  width: 20px;
+  height: 10px;
+  margin-left: 8px;
+  vertical-align: middle;
+  background:
+    radial-gradient(circle closest-side, currentColor 90%, transparent) 0 50% / 5px 5px no-repeat,
+    radial-gradient(circle closest-side, currentColor 90%, transparent) 50% 50% / 5px 5px no-repeat,
+    radial-gradient(circle closest-side, currentColor 90%, transparent) 100% 50% / 5px 5px no-repeat;
+  animation: puntos-trabajando 1s linear infinite;
+}
+@keyframes puntos-trabajando {
+  0% { background-position: 0 50%, 50% 50%, 100% 50%; }
+  16% { background-position: 0 0, 50% 50%, 100% 50%; }
+  33% { background-position: 0 100%, 50% 0, 100% 50%; }
+  50% { background-position: 0 50%, 50% 100%, 100% 0; }
+  66% { background-position: 0 50%, 50% 50%, 100% 100%; }
+  83%, 100% { background-position: 0 50%, 50% 50%, 100% 50%; }
+}
+
 /* Quien pidió menos movimiento en su sistema no ve animaciones. */
 @media (prefers-reduced-motion: reduce) {
   .aparecer { opacity: 1; transform: none; }

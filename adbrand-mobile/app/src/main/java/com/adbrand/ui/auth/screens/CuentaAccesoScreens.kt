@@ -179,6 +179,7 @@ fun RegistroScreen(alVolver: () -> Unit, viewModel: AccesoCuentaViewModel = view
         } else {
             BotonPrincipal(
                 texto = "Crear cuenta",
+                textoCargando = "Creando tu cuenta",
                 onClick = viewModel::registrar,
                 cargando = s.cargando,
                 icono = Icons.Filled.ArrowForward
@@ -260,6 +261,7 @@ fun RecuperarContrasenaScreen(alVolver: () -> Unit, viewModel: AccesoCuentaViewM
 
             s.paso == 1 -> BotonPrincipal(
                 texto = "Enviar código",
+                textoCargando = "Enviando el código",
                 onClick = viewModel::pedirCodigo,
                 cargando = s.cargando,
                 icono = Icons.Filled.ArrowForward
@@ -268,6 +270,7 @@ fun RecuperarContrasenaScreen(alVolver: () -> Unit, viewModel: AccesoCuentaViewM
             else -> {
                 BotonPrincipal(
                     texto = "Guardar contraseña nueva",
+                    textoCargando = "Guardando",
                     onClick = viewModel::cambiarContrasena,
                     cargando = s.cargando,
                     icono = Icons.Filled.ArrowForward

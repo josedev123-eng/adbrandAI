@@ -196,8 +196,8 @@ export default function MiCuentaView({ alGuardar, alVerTutorial, avatarImagen, a
                 Cancelar
               </button>
             )}
-            <button className="boton-primario" type="submit" disabled={guardando}>
-              {guardando ? 'Guardando...' : 'Guardar cambios'}
+            <button aria-busy={guardando} className="boton-primario" type="submit" disabled={guardando}>
+              {guardando ? 'Guardando' : 'Guardar cambios'}
             </button>
           </div>
         </form>

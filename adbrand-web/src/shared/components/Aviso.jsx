@@ -25,7 +25,8 @@ export default function Aviso({ mensaje, segundos = SEGUNDOS_AVISO_EXITO, como: 
 
   if (!mensaje || oculto === mensaje) return null
 
-  const clases = ['aviso', `aviso-${mensaje.tipo}`, saliendo === mensaje ? 'aviso-saliendo' : '', className]
+  // Los de éxito se ven como un toast (abajo a la derecha, con ✓) que aparece y se va solo.
+  const clases = ['aviso', `aviso-${mensaje.tipo}`, temporal ? 'aviso-toast' : '', saliendo === mensaje ? 'aviso-saliendo' : '', className]
     .filter(Boolean)
     .join(' ')
   return (

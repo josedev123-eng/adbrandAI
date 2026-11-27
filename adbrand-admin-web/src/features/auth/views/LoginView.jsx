@@ -49,8 +49,8 @@ export default function LoginView({ irARecuperar, aviso: avisoExterno }) {
             {errores.contrasena && <small>{errores.contrasena}</small>}
           </label>
 
-          <button type="submit" className="login-boton" disabled={enviando}>
-            {enviando ? 'Ingresando…' : 'Ingresar'}
+          <button aria-busy={enviando} type="submit" className="login-boton" disabled={enviando}>
+            {enviando ? 'Ingresando' : 'Ingresar'}
           </button>
         </form>
         {irARecuperar && (

@@ -66,3 +66,11 @@
 @keyframes aviso-aparecer { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .aviso { animation: none; transition: none; } }
 
+
+/* Toast de éxito: abajo a la derecha, encima de todo, con un ✓. En el celular ocupa el ancho de abajo. */
+.aviso.aviso-toast { position: fixed; right: 24px; bottom: 24px; z-index: 1000; display: flex; align-items: center; gap: 10px; max-width: min(420px, calc(100vw - 32px)); padding: 14px 18px; border: 1px solid color-mix(in srgb, var(--ok) 35%, transparent); border-radius: 14px; background: var(--surface); color: var(--fg); box-shadow: 0 18px 44px rgba(27, 29, 46, .18); animation: toast-entrar .3s cubic-bezier(.22, .8, .3, 1); }
+.aviso.aviso-toast::before { content: "✓"; display: grid; flex-shrink: 0; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--ok); color: #ffffff; font-weight: 800; }
+.aviso.aviso-toast.aviso-saliendo { opacity: 0; transform: translateY(12px); }
+@keyframes toast-entrar { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@media (max-width: 560px) { .aviso.aviso-toast { right: 16px; bottom: 16px; left: 16px; max-width: none; } }
+@media (prefers-reduced-motion: reduce) { .aviso.aviso-toast { animation: none; } }

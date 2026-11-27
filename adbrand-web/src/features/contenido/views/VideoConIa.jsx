@@ -25,8 +25,8 @@ export default function VideoConIa({ anuncioId, irAPlanes }) {
 
   return (
     <div className="video-ia">
-      <button type="button" className="boton-ia" onClick={crear} disabled={creando || quedan === 0}>
-        {creando ? '✨ La IA está creando tu video…' : '✨ Video con IA'}
+      <button aria-busy={creando} type="button" className="boton-ia" onClick={crear} disabled={creando || quedan === 0}>
+        {creando ? '✨ La IA está creando tu video' : '✨ Video con IA'}
       </button>
       <p className="publicar-ayuda">
         {quedan === 0

@@ -28,13 +28,13 @@ function TarjetaOpcion({ opcion, eligiendoId, alElegir }) {
       <p className="opcion-texto">{opcion.texto}</p>
       <div className="opcion-pie">
         {(opcion.imagenSimulada || opcion.textoSimulado) && <span className="etiqueta-simulado">De prueba</span>}
-        <button
+        <button aria-busy={eligiendo}
           type="button"
           className={opcion.elegida ? 'boton-secundario' : 'boton-primario'}
           onClick={() => alElegir(opcion.id)}
           disabled={eligiendoId !== null}
         >
-          {eligiendo ? 'Guardando...' : opcion.elegida ? 'Elegida' : 'Elegir esta'}
+          {eligiendo ? 'Guardando' : opcion.elegida ? 'Elegida' : 'Elegir esta'}
         </button>
       </div>
     </article>
@@ -205,8 +205,8 @@ export default function GenerarAnuncioView({ irAPerfil, irAPlanes, irAMiCuenta }
             )}
           </fieldset>
 
-          <button className="boton-ia" type="submit" disabled={cargando || eligiendoId !== null || faltaPerfil}>
-            {generando ? 'Creando 4 opciones...' : '✦ Generar 4 opciones'}
+          <button aria-busy={generando} className="boton-ia" type="submit" disabled={cargando || eligiendoId !== null || faltaPerfil}>
+            {generando ? 'Creando 4 opciones' : '✦ Generar 4 opciones'}
           </button>
         </form>
 
@@ -258,8 +258,8 @@ export default function GenerarAnuncioView({ irAPerfil, irAPlanes, irAMiCuenta }
                         onChange={(e) => cambiarInstruccion(e.target.value)}
                         disabled={retocando}
                       />
-                      <button type="submit" className="boton-ia" disabled={retocando}>
-                        {retocando ? 'Retocando...' : '✦ Retocar'}
+                      <button aria-busy={retocando} type="submit" className="boton-ia" disabled={retocando}>
+                        {retocando ? 'Retocando' : '✦ Retocar'}
                       </button>
                     </div>
                     {errorInstruccion && <small className="campo-error">{errorInstruccion}</small>}
@@ -315,14 +315,14 @@ export default function GenerarAnuncioView({ irAPerfil, irAPlanes, irAMiCuenta }
                   </button>
                 )}
                 {/* HU 12: regenerar el texto con los mismos parámetros */}
-                <button
+                <button aria-busy={regenerando}
                   type="button"
                   className="boton-secundario"
                   onClick={regenerar}
                   disabled={cargando}
                   title="Regenerar el texto con los mismos parámetros"
                 >
-                  {regenerando ? '🔄 Regenerando...' : '🔄 Regenerar texto'}
+                  {regenerando ? '🔄 Regenerando' : '🔄 Regenerar texto'}
                 </button>
               </div>
               {!enRevision && anuncio.id && (

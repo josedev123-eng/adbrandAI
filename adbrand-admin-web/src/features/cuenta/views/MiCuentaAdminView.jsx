@@ -91,8 +91,8 @@ export default function MiCuentaAdminView({ obligatorio = false, alSalir }) {
             onChange={(e) => cambiar('confirmar', e.target.value)}
           />
         </Campo>
-        <button type="submit" className="boton-primario" disabled={guardando}>
-          {guardando ? 'Guardando…' : obligatorio ? 'Guardar y entrar al panel' : 'Cambiar contraseña'}
+        <button aria-busy={guardando} type="submit" className="boton-primario" disabled={guardando}>
+          {guardando ? 'Guardando' : obligatorio ? 'Guardar y entrar al panel' : 'Cambiar contraseña'}
         </button>
         {obligatorio && alSalir && (
           <button type="button" className="boton-secundario" onClick={alSalir}>

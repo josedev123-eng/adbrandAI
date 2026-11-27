@@ -25,8 +25,8 @@ export default function RetocarLogo({ kit, alUsar, guardando }) {
               onChange={(e) => cambiarInstruccion(e.target.value)}
               disabled={retocando}
             />
-            <button type="submit" className="boton-ia" disabled={retocando || guardando}>
-              {retocando ? 'Editando…' : '✦ Editar con IA'}
+            <button aria-busy={retocando} type="submit" className="boton-ia" disabled={retocando || guardando}>
+              {retocando ? 'Editando' : '✦ Editar con IA'}
             </button>
           </div>
           {error && <small className="campo-error">{error}</small>}

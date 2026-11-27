@@ -236,8 +236,8 @@ export default function SolicitarKitMarcaView() {
             <button type="button" className="boton-secundario" onClick={reiniciar} disabled={generando}>
               Limpiar
             </button>
-            <button type="submit" className="boton-ia" disabled={generando}>
-              {generando ? '✦ Generando Kit de Marca...' : '✦ Generar Kit de Marca'}
+            <button aria-busy={generando} type="submit" className="boton-ia" disabled={generando}>
+              {generando ? '✦ Generando Kit de Marca' : '✦ Generar Kit de Marca'}
             </button>
           </div>
         </form>

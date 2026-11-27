@@ -146,8 +146,8 @@ export default function EditarKitMarcaView({ kit, alGuardar, alCancelar }) {
           <button type="button" className="boton-secundario" onClick={alCancelar} disabled={guardando}>
             Cancelar
           </button>
-          <button type="submit" className="boton-primario" disabled={guardando}>
-            {guardando ? 'Guardando...' : 'Guardar cambios'}
+          <button aria-busy={guardando} type="submit" className="boton-primario" disabled={guardando}>
+            {guardando ? 'Guardando' : 'Guardar cambios'}
           </button>
         </div>
       </form>

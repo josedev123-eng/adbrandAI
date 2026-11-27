@@ -98,8 +98,8 @@ export default function EditarColoresView({ kit, alGuardar, alCancelar }) {
           </fieldset>
 
           <div className="formulario-acciones">
-            <button type="submit" className="boton-primario" disabled={guardando}>
-              {guardando ? 'Guardando...' : 'Guardar colores'}
+            <button aria-busy={guardando} type="submit" className="boton-primario" disabled={guardando}>
+              {guardando ? 'Guardando' : 'Guardar colores'}
             </button>
             <button type="button" className="boton-secundario" onClick={alCancelar} disabled={guardando}>
               Cancelar

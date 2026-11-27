@@ -41,8 +41,8 @@ export default function VerificarCorreoView({ correo, desdeLogin = false, irALog
           />
         </CampoAuth>
 
-        <button className="boton-primario" type="submit" disabled={enviando}>
-          {enviando ? 'Confirmando...' : 'Confirmar y entrar'}
+        <button aria-busy={enviando} className="boton-primario" type="submit" disabled={enviando}>
+          {enviando ? 'Confirmando' : 'Confirmar y entrar'}
         </button>
       </form>
 

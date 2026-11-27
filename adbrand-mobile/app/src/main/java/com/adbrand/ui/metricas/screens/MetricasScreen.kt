@@ -228,7 +228,7 @@ private fun DescargaReporte(
         titulo = "Reporte en PDF",
         subtitulo = "El mismo informe de la web, con el periodo que elegiste."
     ) {
-        BotonPrincipal(texto = "Descargar PDF", onClick = alDescargar, cargando = descargando)
+        BotonPrincipal(texto = "Descargar PDF", onClick = alDescargar, cargando = descargando, textoCargando = "Descargando")
         reporte?.let { descargado ->
             AvisoEstado("PDF guardado: ${descargado.nombre}", tipo = TipoAviso.EXITO)
             // HU 59: con el PDF ya guardado, se puede abrir o enviar a otra app.

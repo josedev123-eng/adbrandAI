@@ -46,8 +46,8 @@ export default function RecuperarContrasenaView({ irALogin, alTerminar }) {
                 onChange={(e) => cambiar('correo', e.target.value)}
               />
             </Campo>
-            <button type="submit" className="login-boton" disabled={enviando}>
-              {enviando ? 'Enviando…' : 'Enviarme el código'}
+            <button aria-busy={enviando} type="submit" className="login-boton" disabled={enviando}>
+              {enviando ? 'Enviando' : 'Enviarme el código'}
             </button>
           </form>
         ) : (
@@ -81,8 +81,8 @@ export default function RecuperarContrasenaView({ irALogin, alTerminar }) {
                 onChange={(e) => cambiar('confirmar', e.target.value)}
               />
             </Campo>
-            <button type="submit" className="login-boton" disabled={enviando}>
-              {enviando ? 'Guardando…' : 'Cambiar contraseña'}
+            <button aria-busy={enviando} type="submit" className="login-boton" disabled={enviando}>
+              {enviando ? 'Guardando' : 'Cambiar contraseña'}
             </button>
             <button type="button" className="login-enlace" onClick={volverAPedir}>
               ¿No te llegó? Pedir otro código

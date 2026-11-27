@@ -10,6 +10,8 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -440,7 +442,11 @@ fun CampoAdbrand(
     )
 }
 
-/** Botón principal: tinta sólida, esquina corta y respuesta táctil discreta. */
+/**
+ * Botón principal: tinta sólida, esquina corta y respuesta táctil discreta.
+ * Mientras trabaja (cargando) no se pone gris ni muestra una ruedita: dice qué pasa
+ * (textoCargando, por ejemplo "Guardando") y tres puntos se mueven al lado.
+ */
 @Composable
 fun BotonPrincipal(
     texto: String,
@@ -448,7 +454,8 @@ fun BotonPrincipal(
     modifier: Modifier = Modifier,
     cargando: Boolean = false,
     habilitado: Boolean = true,
-    icono: ImageVector? = null
+    icono: ImageVector? = null,
+    textoCargando: String? = null
 ) {
     val activo = habilitado && !cargando
     val forma = RoundedCornerShape(12.dp)
@@ -469,7 +476,7 @@ fun BotonPrincipal(
                 scaleY = escala
             }
             .clip(forma)
-            .background(if (activo) IndigoAdbrand else BordeSuave)
+            .background(if (activo || cargando) IndigoAdbrand else BordeSuave)
             .clickable(
                 interactionSource = interaccion,
                 indication = null,
@@ -479,11 +486,19 @@ fun BotonPrincipal(
         contentAlignment = Alignment.Center
     ) {
         if (cargando) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(22.dp),
-                strokeWidth = 2.dp,
-                color = Blanco
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    // Sin "..." escritos: los puntos animados ya dicen que está trabajando.
+                    text = (textoCargando ?: texto).trimEnd('.', '…', ' '),
+                    color = Blanco,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold
+                )
+                PuntosTrabajando(color = Blanco)
+            }
         } else {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -1090,6 +1105,52 @@ fun EstadoVacio(
                 textAlign = TextAlign.Center
             )
             accion?.invoke()
+        }
+    }
+}
+
+/**
+ * Tres puntos que suben y bajan uno tras otro: el botón está trabajando.
+ * Si el usuario quitó las animaciones del sistema (escala de animación 0), los puntos quedan quietos.
+ */
+@Composable
+fun PuntosTrabajando(color: Color, modifier: Modifier = Modifier) {
+    val contexto = androidx.compose.ui.platform.LocalContext.current
+    val sinAnimaciones = remember {
+        android.provider.Settings.Global.getFloat(
+            contexto.contentResolver,
+            android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
+            1f
+        ) == 0f
+    }
+    val transicion = rememberInfiniteTransition(label = "puntos-trabajando")
+    Row(
+        modifier = modifier.height(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        repeat(3) { indice ->
+            val subida by transicion.animateFloat(
+                initialValue = 0f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(
+                    animation = keyframes {
+                        durationMillis = 900
+                        0f at 0
+                        1f at 150 + indice * 150
+                        0f at 300 + indice * 150
+                        0f at 900
+                    },
+                    repeatMode = RepeatMode.Restart
+                ),
+                label = "punto-$indice"
+            )
+            Box(
+                modifier = Modifier
+                    .offset(y = if (sinAnimaciones) 0.dp else (-4 * subida).dp)
+                    .size(5.dp)
+                    .background(color, CircleShape)
+            )
         }
     }
 }

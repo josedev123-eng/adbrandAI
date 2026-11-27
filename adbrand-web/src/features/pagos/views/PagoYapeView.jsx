@@ -43,8 +43,8 @@ export default function PagoYapeView({ plan, alConfirmar, alVolver }) {
           </div>
           <div className="pago-acciones">
             <button type="button" className="boton-secundario" onClick={alVolver} disabled={cargando}>Volver</button>
-            <button type="submit" className="boton-primario yape-boton" disabled={cargando}>
-              {cargando ? 'Preparando tu QR…' : 'Generar QR de pago'}
+            <button aria-busy={cargando} type="submit" className="boton-primario yape-boton" disabled={cargando}>
+              {cargando ? 'Preparando tu QR' : 'Generar QR de pago'}
             </button>
           </div>
         </form>
@@ -59,8 +59,8 @@ export default function PagoYapeView({ plan, alConfirmar, alVolver }) {
           <p className="campo-ayuda">Cuando termines el pago en tu app, pulsa “Ya pagué, confirmar”.</p>
           <div className="pago-acciones">
             <button type="button" className="boton-secundario" onClick={alVolver} disabled={confirmando}>Volver</button>
-            <button type="button" className="boton-primario yape-boton" onClick={confirmar} disabled={confirmando}>
-              {confirmando ? 'Confirmando…' : 'Ya pagué, confirmar'}
+            <button aria-busy={confirmando} type="button" className="boton-primario yape-boton" onClick={confirmar} disabled={confirmando}>
+              {confirmando ? 'Confirmando' : 'Ya pagué, confirmar'}
             </button>
           </div>
         </section>

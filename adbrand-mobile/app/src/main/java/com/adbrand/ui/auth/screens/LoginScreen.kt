@@ -176,6 +176,7 @@ fun LoginScreen(
 
                         BotonPrincipal(
                             texto = "Entrar a mi espacio",
+                            textoCargando = "Entrando",
                             onClick = viewModel::iniciarSesion,
                             cargando = estado.cargando,
                             icono = Icons.Filled.ArrowForward

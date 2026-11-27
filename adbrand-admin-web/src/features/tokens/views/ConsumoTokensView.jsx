@@ -120,8 +120,8 @@ export default function ConsumoTokensView() {
           <h1>Consumo de IA</h1>
           <p>Tokens que gastó cada empresa en el mes. Se actualiza solo cada 30 segundos.</p>
         </div>
-        <button type="button" className="boton-secundario" onClick={actualizar} disabled={actualizando}>
-          {actualizando ? 'Actualizando…' : 'Actualizar'}
+        <button aria-busy={actualizando} type="button" className="boton-secundario" onClick={actualizar} disabled={actualizando}>
+          {actualizando ? 'Actualizando' : 'Actualizar'}
         </button>
       </header>
 

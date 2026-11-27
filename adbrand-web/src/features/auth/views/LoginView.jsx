@@ -49,8 +49,8 @@ export default function LoginView({ aviso, irARegistro, irARecuperar, irAInicio,
           />
         </CampoAuth>
 
-        <button className="boton-primario" type="submit" disabled={enviando}>
-          {enviando ? 'Entrando...' : 'Iniciar sesión'}
+        <button aria-busy={enviando} className="boton-primario" type="submit" disabled={enviando}>
+          {enviando ? 'Entrando' : 'Iniciar sesión'}
         </button>
       </form>
 

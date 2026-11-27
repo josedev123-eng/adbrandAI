@@ -319,7 +319,7 @@ describe('GenerarAnuncioView: límite de tokens del plan', () => {
     unmount()
     render(<GenerarAnuncioView />)
 
-    expect(screen.getByRole('button', { name: 'Creando 4 opciones...' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Creando 4 opciones' })).toBeDisabled()
     terminar({ generacionId: 7, oferta: '2x1 en pan de yema', redSocial: 'INSTAGRAM', opciones: [1, 2, 3, 4].map((n) => opcion(n)) })
     expect(await screen.findAllByRole('article', { name: /Opción \d/ })).toHaveLength(4)
   })

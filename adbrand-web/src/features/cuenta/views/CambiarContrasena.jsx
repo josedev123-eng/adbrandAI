@@ -44,8 +44,8 @@ export default function CambiarContrasena() {
         </CampoAuth>
       </div>
       <div className="formulario-acciones">
-        <button className="boton-primario" type="submit" disabled={guardando}>
-          {guardando ? 'Guardando...' : 'Cambiar contraseña'}
+        <button aria-busy={guardando} className="boton-primario" type="submit" disabled={guardando}>
+          {guardando ? 'Guardando' : 'Cambiar contraseña'}
         </button>
       </div>
     </form>

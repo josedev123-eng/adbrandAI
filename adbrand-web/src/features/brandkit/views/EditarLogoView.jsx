@@ -96,8 +96,8 @@ export default function EditarLogoView({ kit, alGuardar, alCancelar }) {
           </Campo>
 
           <div className="formulario-acciones">
-            <button type="submit" className="boton-primario" disabled={guardando}>
-              {guardando ? 'Guardando...' : 'Guardar logo'}
+            <button aria-busy={guardando} type="submit" className="boton-primario" disabled={guardando}>
+              {guardando ? 'Guardando' : 'Guardar logo'}
             </button>
             <button type="button" className="boton-secundario" onClick={alCancelar} disabled={guardando}>
               Cancelar

@@ -180,6 +180,7 @@ fun DatosEmpresaScreen(
 
                 BotonPrincipal(
                     texto = "Guardar datos",
+                    textoCargando = "Guardando",
                     onClick = viewModel::guardar,
                     cargando = estado.guardando,
                     icono = Icons.Filled.CheckCircle

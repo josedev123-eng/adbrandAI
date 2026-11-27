@@ -174,8 +174,8 @@ export default function EmpresasView() {
             <button type="button" className="boton-secundario" onClick={cerrarVentanas} disabled={procesando}>
               Cancelar
             </button>
-            <button type="button" className="boton-peligro" onClick={confirmarSuspension} disabled={procesando}>
-              {procesando ? 'Suspendiendo...' : 'Suspender cuenta'}
+            <button aria-busy={procesando} type="button" className="boton-peligro" onClick={confirmarSuspension} disabled={procesando}>
+              {procesando ? 'Suspendiendo' : 'Suspender cuenta'}
             </button>
           </div>
         </Ventana>
@@ -188,8 +188,8 @@ export default function EmpresasView() {
             <button type="button" className="boton-secundario" onClick={cerrarVentanas} disabled={procesando}>
               Cancelar
             </button>
-            <button type="button" className="boton-primario" onClick={confirmarReactivacion} disabled={procesando}>
-              {procesando ? 'Reactivando...' : 'Sí, reactivar'}
+            <button aria-busy={procesando} type="button" className="boton-primario" onClick={confirmarReactivacion} disabled={procesando}>
+              {procesando ? 'Reactivando' : 'Sí, reactivar'}
             </button>
           </div>
         </Ventana>

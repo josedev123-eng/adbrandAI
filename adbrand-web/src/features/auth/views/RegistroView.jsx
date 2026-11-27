@@ -131,8 +131,8 @@ export default function RegistroView({ irALogin, abrir, irAInicio, irAVerificar 
           )}
         </div>
 
-        <button className="boton-primario" type="submit" disabled={enviando}>
-          {enviando ? 'Creando cuenta...' : 'Crear cuenta'}
+        <button aria-busy={enviando} className="boton-primario" type="submit" disabled={enviando}>
+          {enviando ? 'Creando cuenta' : 'Crear cuenta'}
         </button>
       </form>
 

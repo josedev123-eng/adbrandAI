@@ -150,8 +150,8 @@ export default function IdentidadMarca({ kit, alActualizar }) {
                     disabled={guardando}
                   />
                 </label>
-                <button type="button" className="boton-ia" onClick={pedirPropuestas} disabled={proponiendo || guardando}>
-                  {proponiendo ? '✦ Creando 3 logos…' : '✦ Proponme 3 logos'}
+                <button aria-busy={proponiendo} type="button" className="boton-ia" onClick={pedirPropuestas} disabled={proponiendo || guardando}>
+                  {proponiendo ? '✦ Creando 3 logos' : '✦ Proponme 3 logos'}
                 </button>
               </div>
               <small className="campo-ayuda">PNG o JPG de hasta 2 MB. Mejor con fondo blanco o transparente.</small>

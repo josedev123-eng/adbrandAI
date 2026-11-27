@@ -101,8 +101,8 @@ export default function PagoYapeMercadoPagoView({ plan, publicKey, alConfirmar, 
           <button type="button" className="boton-secundario" onClick={alVolver} disabled={enviando}>
             Volver
           </button>
-          <button type="submit" className="boton-primario yape-boton" disabled={enviando}>
-            {enviando ? 'Procesando…' : `Pagar ${SOLES.format(plan.precio)} con Yape`}
+          <button aria-busy={enviando} type="submit" className="boton-primario yape-boton" disabled={enviando}>
+            {enviando ? 'Procesando' : `Pagar ${SOLES.format(plan.precio)} con Yape`}
           </button>
         </div>
       </form>

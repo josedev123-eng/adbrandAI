@@ -36,8 +36,8 @@ export default function EstadoServidorView() {
               : 'Se verifica solo cada 15 segundos.'}
           </p>
         </div>
-        <button type="button" className="boton-secundario" onClick={verificarAhora} disabled={verificando}>
-          {verificando ? 'Verificando…' : 'Verificar ahora'}
+        <button aria-busy={verificando} type="button" className="boton-secundario" onClick={verificarAhora} disabled={verificando}>
+          {verificando ? 'Verificando' : 'Verificar ahora'}
         </button>
       </header>
 

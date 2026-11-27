@@ -77,41 +77,56 @@ export default function AdministradoresView() {
             </tr>
           </thead>
           <tbody>
-            {administradores.map((admin) => (
-              <tr key={admin.id}>
+            {administradores.map((admin) => {
+              // Tu propia fila: no se muestran botones apagados, se explica por qué no hay acciones.
+              const esTuCuenta = admin.id === adminConectado.id
+              return (
+              <tr key={admin.id} className={esTuCuenta ? 'fila-tu-cuenta' : undefined}>
                 <td>#{admin.id}</td>
-                <td>{admin.nombres} {admin.apellidos}</td>
+                <td>
+                  {admin.nombres} {admin.apellidos}
+                  {esTuCuenta && <span className="etiqueta-tu">Tú</span>}
+                </td>
                 <td>{admin.correo}</td>
                 <td>{admin.rol?.nombre ?? '—'}</td>
                 <td><BadgeEstado estado={admin.estado} /></td>
                 <td>{new Date(admin.fecha_creacion).toLocaleDateString('es-PE')}</td>
                 <td className="acciones">
+                  {esTuCuenta ? (
+                    <span className="tu-cuenta-nota">
+                      <strong>Es tu cuenta</strong>
+                      <small>No puedes cambiar tus propios permisos ni desactivarte.</small>
+                    </span>
+                  ) : (
+                  <>
                   {/* Editar permisos (HU-02) */}
                   <button
                     type="button"
                     className="boton-secundario boton-pequeno boton-editar-permisos"
                     onClick={() => abrirEdicion(admin)}
                     disabled={!puedeEditar(admin)}
-                    title={puedeEditar(admin) ? undefined : 'No puedes modificar tus propios permisos.'}
                   >
                     Editar permisos
                   </button>
                   {admin.estado === 'ACTIVO' && (
-                    <button
+                    <button aria-busy={desactivandoId === admin.id}
                       type="button"
                       className="boton-peligro boton-pequeno"
                       onClick={() => abrirConfirmacionDesactivar(admin)}
                       disabled={desactivandoId === admin.id}
                     >
-                      {desactivandoId === admin.id ? 'Desactivando...' : 'Desactivar cuenta'}
+                      {desactivandoId === admin.id ? 'Desactivando' : 'Desactivar cuenta'}
                     </button>
                   )}
                   {admin.estado === 'INACTIVO' && (
                     <span className="texto-inactivo">Cuenta desactivada</span>
                   )}
+                  </>
+                  )}
                 </td>
               </tr>
-            ))}
+              )
+            })}
           </tbody>
         </table>
       </section>
@@ -132,8 +147,8 @@ export default function AdministradoresView() {
               <button type="button" className="boton-secundario" onClick={cerrarConfirmacionDesactivar} disabled={desactivandoId === adminADesactivar.id}>
                 Cancelar
               </button>
-              <button type="button" className="boton-peligro" onClick={confirmarDesactivar} disabled={desactivandoId === adminADesactivar.id}>
-                {desactivandoId === adminADesactivar.id ? 'Desactivando...' : 'Sí, desactivar'}
+              <button aria-busy={desactivandoId === adminADesactivar.id} type="button" className="boton-peligro" onClick={confirmarDesactivar} disabled={desactivandoId === adminADesactivar.id}>
+                {desactivandoId === adminADesactivar.id ? 'Desactivando' : 'Sí, desactivar'}
               </button>
             </div>
           </div>

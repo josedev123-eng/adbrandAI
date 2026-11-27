@@ -98,8 +98,8 @@ export default function PagoTarjetaView({ plan, alPagar, alVolver }) {
           <button type="button" className="boton-secundario" onClick={alVolver} disabled={enviando}>
             Volver
           </button>
-          <button type="submit" className="boton-primario" disabled={enviando}>
-            {enviando ? 'Procesando…' : `Pagar ${SOLES.format(plan.precio)}`}
+          <button aria-busy={enviando} type="submit" className="boton-primario" disabled={enviando}>
+            {enviando ? 'Procesando' : `Pagar ${SOLES.format(plan.precio)}`}
           </button>
         </div>
       </form>
