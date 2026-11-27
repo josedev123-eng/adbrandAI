@@ -99,41 +99,26 @@ fun LoginScreen(
     var mostrarClave by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(estado.autenticado) { if (estado.autenticado) alAutenticarse() }
 
-    FondoAcceso {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 22.dp),
-            verticalArrangement = Arrangement.Center
-        ) {
-            EntradaAnimada(indice = 0) { MarcaAcceso() }
-
-            Spacer(modifier = Modifier.height(26.dp))
-
+    MarcoAcceso(
+        encabezado = {
+            EntradaAnimada(indice = 0) { MarcaSobreDegradado() }
             EntradaAnimada(indice = 2) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(
-                        text = "Bienvenido\nde vuelta.",
-                        style = MaterialTheme.typography.displaySmall,
-                        color = TextoPrincipal
-                    )
-                    Text(
-                        text = "Entra al espacio de tu negocio y sigue creando con la voz de tu marca.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = TextoSecundario
+                Column {
+                    TituloSobreDegradado(
+                        titulo = "Bienvenido de vuelta",
+                        subtitulo = "Entra al espacio de tu negocio y sigue creando con la voz de tu marca."
                     )
                 }
             }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
+        },
+        contenido = {
             EntradaAnimada(indice = 3) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
                     color = SuperficieBlanca,
-                    border = BorderStroke(1.dp, BordeSuave)
+                    border = BorderStroke(1.dp, BordeSuave),
+                    shadowElevation = 6.dp
                 ) {
                     Column(
                         modifier = Modifier.padding(20.dp),
@@ -236,67 +221,5 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.height(18.dp))
         }
-    }
-}
-
-// ---------------------------------------------------------------------------
-// Fondo animado
-// ---------------------------------------------------------------------------
-
-@Composable
-private fun FondoAcceso(contenido: @Composable () -> Unit) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    listOf(PapelHueso, FondoClaro, Color(0xFFEFEADD))
-                )
-            )
-    ) {
-        // El inset de las barras vive fuera del scroll: el contenido nunca se
-        // dibuja debajo de la barra de estado ni del teclado.
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .imePadding()
-                .clipToBounds()
-        ) {
-            contenido()
-        }
-    }
-}
-
-// ---------------------------------------------------------------------------
-// Marca
-// ---------------------------------------------------------------------------
-
-@Composable
-private fun MarcaAcceso() {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        LogoApp(tamano = 48.dp)
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = "AdBrand.AI",
-                style = MaterialTheme.typography.titleLarge,
-                color = TextoPrincipal,
-                fontWeight = FontWeight.ExtraBold
-            )
-            Text(
-                text = SLOGAN_ADBRAND,
-                style = MaterialTheme.typography.bodySmall,
-                color = TextoSecundario
-            )
-        }
-        ChipSuave(
-            texto = "PYME",
-            colorTexto = IndigoOscuro,
-            colorFondo = IndigoClaro
-        )
-    }
+    )
 }

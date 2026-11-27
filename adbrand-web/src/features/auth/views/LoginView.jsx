@@ -4,7 +4,7 @@ import Aviso from '../../../shared/components/Aviso'
 import { useLogin } from '../viewmodels/useLogin'
 import CampoAuth from './CampoAuth'
 import './Auth.css'
-import { SLOGAN } from '../../../shared/components/MarcaAdbrand'
+import MarcoAuth from './MarcoAuth'
 
 export default function LoginView({ aviso, irARegistro, irARecuperar, irAInicio, irAVerificar }) {
   const { formulario, errores, mensaje, enviando, cambiarCampo, enviar } = useLogin(aviso, irAVerificar)
@@ -15,16 +15,12 @@ export default function LoginView({ aviso, irARegistro, irARecuperar, irAInicio,
   }
 
   return (
-    <main className="pagina pagina-auth">
+    <MarcoAuth>
       {irAInicio && (
         <button type="button" className="boton-enlace auth-volver" onClick={irAInicio}>
           ← Volver al inicio
         </button>
       )}
-      <p className="auth-marca">
-        AdBrand<b>.AI</b>
-      </p>
-      <p className="auth-slogan">{SLOGAN}</p>
       <header className="pagina-cabecera">
         <h1>Inicia sesión</h1>
         <p>Entra con el correo y la contraseña de tu empresa.</p>
@@ -70,6 +66,6 @@ export default function LoginView({ aviso, irARegistro, irARecuperar, irAInicio,
           </button>
         )}
       </div>
-    </main>
+    </MarcoAuth>
   )
 }

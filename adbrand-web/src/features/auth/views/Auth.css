@@ -1,52 +1,48 @@
 /* Auth.css: pantallas de registro, inicio de sesión y recuperar contraseña (HU-21, 22 y 24) */
-.pagina.pagina-auth {
-  position: relative;
-  isolation: isolate;
-  box-sizing: border-box;
-  width: min(100%, 520px);
-  min-height: 100vh;
-  justify-content: center;
-  padding: 56px 26px;
-}
+/* ---------- Pantalla dividida: la marca a la izquierda y el formulario a la derecha ---------- */
+.auth-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100vh; }
+.pantalla-publica > .auth-split { flex: 1; min-height: 0; }
 
-.pagina.pagina-auth::before {
-  position: fixed;
-  z-index: -1;
-  inset: 0;
-  /* Fondo plano y suave (sin degradados, ver sistema de diseño). */
-  background: var(--bg);
-  content: '';
-}
+/* Mitad de la marca */
+.auth-panel-marca { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 56px 48px; background: var(--degradado-marca); color: var(--sobre-marca); }
+.auth-panel-contenido { position: relative; display: flex; flex-direction: column; gap: 16px; max-width: 440px; }
+.auth-panel-logo { display: inline-flex; align-items: center; gap: 12px; margin: 0; font-family: var(--f-display); font-weight: 700; font-size: 1.5rem; letter-spacing: -.03em; }
+.auth-panel-logo b { color: var(--acento-sobre-marca); }
+.auth-panel-logo .marca-icono { box-shadow: 0 0 0 2px rgba(255, 255, 255, .45); border-radius: 10px; }
+.auth-slogan { margin: -8px 0 0; color: var(--sobre-marca-suave); font-size: .95rem; font-weight: 600; }
+.auth-frase { margin: 16px 0 8px; color: var(--sobre-marca); font-size: clamp(1.9rem, 3.2vw, 2.7rem); line-height: 1.1; letter-spacing: -.035em; }
+.auth-beneficios { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.auth-beneficios li { display: flex; align-items: center; gap: 12px; color: var(--sobre-marca-suave); font-weight: 600; }
+.auth-beneficio-icono { display: inline-grid; flex-shrink: 0; place-items: center; width: 40px; height: 40px; border: 1px solid rgba(255, 255, 255, .24); border-radius: 12px; background: rgba(255, 255, 255, .14); color: var(--sobre-marca); }
+.auth-beneficio-icono svg { width: 20px; height: 20px; }
 
-.pagina-auth > .tarjeta.formulario {
-  border: 1px solid rgba(255, 255, 255, .85);
-  border-radius: 22px;
-  padding: 28px;
-  background: rgba(255, 255, 255, .88);
-  box-shadow: 0 24px 70px rgba(50, 29, 81, .13);
-  backdrop-filter: blur(14px);
-}
+/* Formas suaves de fondo que se mueven despacio (con "reducir movimiento" se quedan quietas, ver sistema-diseno.css). */
+.auth-formas span { position: absolute; border-radius: 50%; filter: blur(2px); animation: auth-flotar 18s ease-in-out infinite alternate; }
+.auth-formas span:nth-child(1) { top: -90px; right: -70px; width: 280px; height: 280px; background: rgba(255, 255, 255, .10); }
+.auth-formas span:nth-child(2) { bottom: -120px; left: -80px; width: 340px; height: 340px; background: rgba(181, 23, 158, .30); animation-duration: 22s; }
+.auth-formas span:nth-child(3) { top: 38%; right: 12%; width: 120px; height: 120px; background: rgba(253, 186, 116, .16); animation-duration: 15s; }
+@keyframes auth-flotar { from { transform: translate(0, 0) scale(1); } to { transform: translate(-24px, 28px) scale(1.08); } }
 
-.pagina-auth .pagina-cabecera h1 { margin: 0; color: #26153e; font-size: clamp(1.8rem, 6vw, 2.35rem); letter-spacing: -.04em; }
-.pagina-auth .pagina-cabecera p { color: #746b82; line-height: 1.55; }
-.pagina-auth .auth-marca { color: #2f1c4a; font-size: 1.55rem; letter-spacing: -.04em; }
-.pagina-auth .auth-marca b { color: var(--acento-texto); }
+/* Mitad del formulario: limpia, centrada y de unos 420 px */
+.auth-split > .pagina.pagina-auth { box-sizing: border-box; width: min(100%, 468px); min-height: auto; margin: 0 auto; justify-content: center; padding: 56px 24px; animation: auth-entrar .35s ease-out both; }
+@keyframes auth-entrar { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
-/* Slogan debajo del logo, en el mismo tono suave de los textos de ayuda. */
-.auth-slogan { margin: -18px 0 0; color: #746b82; font-size: .95rem; font-weight: 600; letter-spacing: -.01em; }
+.pagina-auth > .tarjeta.formulario { border-radius: 16px; padding: 28px; box-shadow: 0 16px 48px rgba(27, 29, 46, .10); }
+.pagina-auth .pagina-cabecera h1 { margin: 0; color: var(--fg); font-size: clamp(1.8rem, 4vw, 2.2rem); letter-spacing: -.04em; }
+.pagina-auth .pagina-cabecera p { color: var(--muted); line-height: 1.55; }
 .pagina-auth .boton-primario { min-height: 48px; border-radius: 12px; box-shadow: 0 6px 16px rgba(79, 70, 229, .22); }
-.pagina-auth .campo input { min-height: 46px; border-radius: 12px; background: #fff; }
+.pagina-auth .campo input { min-height: 46px; border-radius: 12px; background: var(--surface); }
 .pagina-auth .auth-enlaces { justify-content: center; gap: 12px 24px; }
-.pagina-auth .boton-enlace { color: #7133a7; }
 
-.auth-marca {
-  font-family: var(--f-display);
-  font-weight: 700;
-  font-size: 1.4rem;
-  margin: 0;
+/* Menos de 900 px: la marca queda como una franja arriba (logo, slogan y frase) y el formulario debajo. */
+@media (max-width: 900px) {
+  .auth-split { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .auth-panel-marca { justify-content: flex-start; padding: 24px 20px 28px; }
+  .auth-panel-contenido { gap: 8px; }
+  .auth-frase { margin: 8px 0 0; font-size: 1.35rem; }
+  .auth-beneficios { display: none; }
+  .auth-split > .pagina.pagina-auth { padding: 28px 18px 40px; }
 }
-
-.auth-marca b { color: var(--acento-texto); }
 
 .auth-enlaces {
   display: flex;
@@ -75,7 +71,6 @@
 }
 
 @media (max-width: 520px) {
-  .pagina.pagina-auth { min-height: 100svh; padding: 36px 18px; }
   .pagina-auth > .tarjeta.formulario { padding: 22px 18px; }
 }
 
@@ -89,7 +84,6 @@
 /* Pie de página debajo de las pantallas de cuenta. */
 .pantalla-publica { display: flex; flex-direction: column; min-height: 100vh; }
 .pantalla-publica > main { flex: 1; }
-.pantalla-publica .pagina.pagina-auth { min-height: auto; }
 .auth-volver { align-self: flex-start; }
 
 /* Validación mientras se escribe: reglas visibles antes del error y ✓ cuando el campo ya cumple. */

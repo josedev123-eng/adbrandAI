@@ -39,3 +39,13 @@ val AmbarSuave = Color(0xFFFDF0D9)
 val DegradadoMarca = Brush.linearGradient(
     listOf(Color(0xFF5B52EC), Color(0xFF3F37C9))
 )
+
+// Encabezado de las pantallas de cuenta (login, crear cuenta, recuperar): degradado índigo con un toque
+// magenta al final, igual que la mitad de la marca de la web. Solo ahí; el resto de la app sigue plano.
+// Encima va texto blanco (contraste AA en todo el degradado).
+val DegradadoAcceso = Brush.linearGradient(
+    listOf(Color(0xFF312E81), IndigoAdbrand, Color(0xFF6D28D9), VioletaAdbrand)
+)
+val BlancoSuave = Color(0xDBFFFFFF)
+// El coral del ".AI" sobre el índigo, más claro para que se lea.
+val CoralSobreMarca = Color(0xFFFDBA74)

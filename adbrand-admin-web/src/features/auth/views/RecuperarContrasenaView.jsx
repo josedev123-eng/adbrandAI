@@ -2,7 +2,7 @@
 import InputContrasena from '../../../shared/components/InputContrasena'
 import { useRecuperarContrasena } from '../viewmodels/useRecuperarContrasena'
 import './LoginView.css'
-import { SLOGAN } from '../../../shared/components/MarcaAdbrand'
+import MarcoLogin from './MarcoLogin'
 
 function Campo({ etiqueta, error, ayuda, children }) {
   return (
@@ -19,12 +19,8 @@ export default function RecuperarContrasenaView({ irALogin, alTerminar }) {
     useRecuperarContrasena(alTerminar)
 
   return (
-    <main className="login">
+    <MarcoLogin>
       <section className="login-tarjeta">
-        <p className="login-marca">
-          AdBrand<b>.AI</b> <small>Admin</small>
-        </p>
-        <p className="login-slogan">{SLOGAN}</p>
         <h1>Recupera tu contraseña</h1>
         <p className="login-ayuda">
           {paso === 'correo'
@@ -98,6 +94,6 @@ export default function RecuperarContrasenaView({ irALogin, alTerminar }) {
           ← Volver a iniciar sesión
         </button>
       </section>
-    </main>
+    </MarcoLogin>
   )
 }

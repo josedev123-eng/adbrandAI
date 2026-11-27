@@ -1,5 +1,7 @@
 package com.adbrand.ui.auth.screens
 
+import com.adbrand.core.theme.CoralSobreMarca
+import com.adbrand.core.theme.BlancoSuave
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -297,81 +299,58 @@ private fun MarcoAuth(
     alVolver: () -> Unit,
     contenido: @Composable ColumnScope.() -> Unit
 ) {
-    FondoAuth {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 22.dp),
-            verticalArrangement = Arrangement.Center
-        ) {
-            Spacer(modifier = Modifier.height(14.dp))
-
+    MarcoAcceso(
+        encabezado = {
             EntradaAnimada(indice = 0) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
+                    // Botón Volver de 48 dp, en blanco translúcido sobre el degradado.
                     Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = SuperficieBlanca,
-                        border = BorderStroke(1.dp, BordeSuave)
+                        shape = RoundedCornerShape(12.dp),
+                        color = Blanco.copy(alpha = 0.16f),
+                        border = BorderStroke(1.dp, Blanco.copy(alpha = 0.28f))
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(42.dp)
+                                .size(48.dp)
                                 .clickable(onClick = alVolver),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = "Volver",
-                                tint = IndigoOscuro,
+                                tint = Blanco,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
                     }
-                    Spacer(modifier = Modifier.weight(1f))
-                    Text(
-                        text = "AdBrand.AI",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = IndigoAdbrand,
-                        fontWeight = FontWeight.ExtraBold
-                    )
+                    MarcaSobreDegradado()
                 }
             }
-
-            Spacer(modifier = Modifier.height(26.dp))
-
             EntradaAnimada(indice = 2) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Spacer(modifier = Modifier.height(10.dp))
                     Text(
                         text = etiqueta,
                         style = MaterialTheme.typography.labelMedium,
-                        color = IndigoAdbrand
+                        color = CoralSobreMarca
                     )
-                    Text(
-                        text = titulo,
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = TextoPrincipal
-                    )
-                    Text(
-                        text = subtitulo,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = TextoSecundario
-                    )
+                    Text(text = titulo, style = MaterialTheme.typography.headlineMedium, color = Blanco)
+                    Text(text = subtitulo, style = MaterialTheme.typography.bodyMedium, color = BlancoSuave)
                 }
             }
-
-            Spacer(modifier = Modifier.height(22.dp))
-
+        },
+        contenido = {
             EntradaAnimada(indice = 3) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
                     color = SuperficieBlanca,
-                    border = BorderStroke(1.dp, BordeSuave)
+                    border = BorderStroke(1.dp, BordeSuave),
+                    shadowElevation = 6.dp
                 ) {
                     Column(
                         modifier = Modifier.padding(20.dp),
@@ -398,34 +377,7 @@ private fun MarcoAuth(
 
             Spacer(modifier = Modifier.height(18.dp))
         }
-    }
-}
-
-// ---------------------------------------------------------------------------
-// Fondo y animación
-// ---------------------------------------------------------------------------
-
-@Composable
-private fun FondoAuth(contenido: @Composable () -> Unit) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    listOf(PapelHueso, FondoClaro, Color(0xFFEFEADD))
-                )
-            )
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .imePadding()
-                .clipToBounds()
-        ) {
-            contenido()
-        }
-    }
+    )
 }
 
 // Lista de reglas de la contraseña: ○ pendiente, ✓ cumplida (en verde).
