@@ -10,17 +10,61 @@ import './LandingView.css'
 
 const PASOS = [
   { titulo: 'Cuéntanos de tu negocio', texto: 'Rubro, productos, público y tus colores. Lo llenas una sola vez.' },
-  { titulo: 'La IA crea tu anuncio', texto: 'Elige la red social y la oferta: recibes el texto y la imagen listos en segundos.' },
+  { titulo: 'La IA crea tu anuncio', texto: 'Escribe tu oferta y recibes 4 opciones con texto e imagen, listas para Instagram, Facebook y WhatsApp.' },
   { titulo: 'Revisa y programa', texto: 'Apruébalo, ponlo en tu calendario y mide cómo le va a cada campaña.' },
 ]
 
 const FUNCIONES = [
-  { icono: '✦', titulo: 'Anuncios con IA', texto: 'Textos e imágenes para Instagram y Facebook con el tono de tu marca.' },
+  { icono: '✦', titulo: 'Anuncios con IA', texto: 'Textos e imágenes para Instagram, Facebook y WhatsApp con el tono de tu marca.' },
+  { icono: '▶', titulo: 'Videos para Reels y Estados', texto: 'Convierte tu anuncio en un video corto con tu logo y tu WhatsApp.' },
+  { icono: '★', titulo: 'Fechas que venden', texto: 'Navidad, Día de la Madre, Fiestas Patrias… la IA te prepara el anuncio antes de cada fecha.' },
   { icono: '◐', titulo: 'Kit de marca', texto: 'Paleta de colores, tipografías y estilo visual para que todo se vea de tu negocio.' },
   { icono: '▦', titulo: 'Calendario', texto: 'Organiza tus publicaciones por fecha y red social, sin hojas de cálculo.' },
   { icono: '↗', titulo: 'Informes', texto: 'Cuántos anuncios creaste, cuáles se aprobaron y qué campañas funcionan.' },
   { icono: '✓', titulo: 'Revisión de contenido', texto: 'Cada anuncio se revisa para que no publiques algo engañoso por error.' },
   { icono: '▢', titulo: 'Desde el celular', texto: 'Aprueba tus anuncios desde la app móvil, estés donde estés.' },
+]
+
+// Anuncios de muestra: las imágenes las creó la IA de AdBrand.AI en pruebas (no son fotos de internet).
+const GALERIA = [
+  { imagen: '/ejemplos/cafe.jpg', negocio: 'Cafetería', titular: 'Capuchino al 20 % de descuento', red: 'Instagram' },
+  { imagen: '/ejemplos/postre-black-friday.jpg', negocio: 'Pastelería', titular: 'Black Friday: postres con café', red: 'Facebook' },
+  { imagen: '/ejemplos/paneton.jpg', negocio: 'Panadería', titular: '2 panetones por S/ 35', red: 'WhatsApp' },
+  { imagen: '/ejemplos/pan-ilustracion.jpg', negocio: 'Panadería', titular: '2x1 en pan de yema', red: 'Instagram' },
+]
+
+// Sirve para cualquier rubro: la IA adapta las ideas y las fechas a cada tipo de negocio.
+const RUBROS = ['Panaderías', 'Cafeterías', 'Restaurantes', 'Bodegas', 'Tiendas de ropa', 'Cosméticos', 'Salones de belleza',
+  'Ferreterías', 'Florerías', 'Gimnasios', 'Librerías', 'Emprendimientos por redes']
+
+const CIFRAS = [
+  { valor: '4', texto: 'opciones de anuncio cada vez que pides uno' },
+  { valor: '3', texto: 'redes: Instagram, Facebook y WhatsApp' },
+  { valor: '18', texto: 'fechas peruanas que venden, con ideas para tu rubro' },
+  { valor: '1 min', texto: 'aprox. para tener tu anuncio listo' },
+]
+
+const PREGUNTAS = [
+  {
+    pregunta: '¿Necesito saber de diseño o de marketing?',
+    respuesta: 'No. Cuentas qué vendes y la IA escribe el texto, arma la imagen con tus colores y te dice cuándo publicar.',
+  },
+  {
+    pregunta: '¿Puedo usar la foto de mi producto?',
+    respuesta: 'Sí. Súbela al crear el anuncio: se usa tal cual o la IA la pone en una escena (por ejemplo, tu torta en una fiesta).',
+  },
+  {
+    pregunta: '¿Se publica solo en mis redes?',
+    respuesta: 'No. Tú revisas y apruebas cada anuncio; después lo copias, lo compartes por WhatsApp o lo programas en tu calendario.',
+  },
+  {
+    pregunta: '¿Cuánto cuesta?',
+    respuesta: 'Puedes empezar gratis, sin tarjeta. Cuando necesites más anuncios al mes, eliges un plan desde S/ 29.90.',
+  },
+  {
+    pregunta: '¿Qué pasa si pongo algo que no está permitido?',
+    respuesta: 'Cada anuncio pasa por una revisión automática (promesas engañosas, productos prohibidos) para cuidarte de multas.',
+  },
 ]
 
 export default function LandingView({ irARegistro, irALogin, abrir }) {
@@ -79,7 +123,34 @@ export default function LandingView({ irARegistro, irALogin, abrir }) {
           </ol>
         </Aparecer>
 
-        <Aparecer as="section" className="landing-seccion" aria-labelledby="landing-funciones">
+        <Aparecer as="section" className="landing-seccion" aria-labelledby="landing-galeria">
+          <h2 id="landing-galeria">Anuncios hechos con AdBrand.AI</h2>
+          <p className="landing-subtitulo">Imágenes creadas por nuestra IA en segundos, con el texto y la marca de cada negocio.</p>
+          <ul className="landing-galeria">
+            {GALERIA.map((ejemplo) => (
+              <li key={ejemplo.imagen} className="landing-galeria-item">
+                <img src={ejemplo.imagen} alt={`Anuncio de ejemplo: ${ejemplo.titular}`} loading="lazy" decoding="async" />
+                <div className="landing-galeria-texto">
+                  <span>{ejemplo.negocio} · {ejemplo.red}</span>
+                  <strong>{ejemplo.titular}</strong>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Aparecer>
+
+        <Aparecer as="section" className="landing-seccion landing-cifras" aria-label="AdBrand.AI en números">
+          <ul>
+            {CIFRAS.map((cifra) => (
+              <li key={cifra.texto}>
+                <strong>{cifra.valor}</strong>
+                <span>{cifra.texto}</span>
+              </li>
+            ))}
+          </ul>
+        </Aparecer>
+
+        <Aparecer as="section" className="landing-seccion landing-funciones-seccion" aria-labelledby="landing-funciones">
           <h2 id="landing-funciones">Todo lo que tu negocio necesita para publicar</h2>
           <ul className="landing-funciones">
             {FUNCIONES.map((funcion) => (
@@ -90,6 +161,16 @@ export default function LandingView({ irARegistro, irALogin, abrir }) {
                 <h3>{funcion.titulo}</h3>
                 <p>{funcion.texto}</p>
               </li>
+            ))}
+          </ul>
+        </Aparecer>
+
+        <Aparecer as="section" className="landing-seccion" aria-labelledby="landing-rubros">
+          <h2 id="landing-rubros">Para cualquier tipo de negocio</h2>
+          <p className="landing-subtitulo">La IA adapta las ideas, el tono y las fechas especiales a tu rubro.</p>
+          <ul className="landing-rubros">
+            {RUBROS.map((rubro) => (
+              <li key={rubro}>{rubro}</li>
             ))}
           </ul>
         </Aparecer>
@@ -116,6 +197,18 @@ export default function LandingView({ irARegistro, irALogin, abrir }) {
           </ul>
           {cargando && <Cargando texto="Cargando planes…" filas={3} />}
           {error && <p className="landing-nota">Los planes de pago se ven al crear tu cuenta.</p>}
+        </Aparecer>
+
+        <Aparecer as="section" className="landing-seccion" aria-labelledby="landing-preguntas">
+          <h2 id="landing-preguntas">Preguntas frecuentes</h2>
+          <div className="landing-preguntas">
+            {PREGUNTAS.map((item) => (
+              <details key={item.pregunta} className="tarjeta">
+                <summary>{item.pregunta}</summary>
+                <p>{item.respuesta}</p>
+              </details>
+            ))}
+          </div>
         </Aparecer>
 
         <Aparecer as="section" className="landing-cierre" aria-labelledby="landing-cierre">
