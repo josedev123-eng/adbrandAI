@@ -104,7 +104,7 @@ public class AvisosUsuario {
                     Entra a AdBrand.AI: %s
 
                     El equipo de AdBrand.AI
-                    (Puedes elegir qué avisos recibir en la app de AdBrand.AI → Cuenta → Preferencias de avisos.)""".formatted(empresa, cuerpo, enlace));
+                    (Puedes elegir qué avisos recibir en Mi cuenta → Avisos, en la web, o en la app → Cuenta → Preferencias de avisos.)""".formatted(empresa, cuerpo, enlace));
         } catch (RuntimeException ex) {
             log.warn("No se pudo mandar el correo de aviso a la empresa {}: {}", usuarioId, ex.getMessage());
         }

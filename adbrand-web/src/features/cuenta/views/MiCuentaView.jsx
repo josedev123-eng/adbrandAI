@@ -8,6 +8,7 @@ import UsoDelMes from '../../pagos/views/UsoDelMes'
 import { iniciales } from '../../../shared/components/opcionesMenuUsuario'
 import { useMiCuenta } from '../viewmodels/useMiCuenta'
 import CambiarContrasena from './CambiarContrasena'
+import PreferenciasAvisos from './PreferenciasAvisos'
 import './MiCuentaView.css'
 
 function Campo({ etiqueta, error, ayuda, children }) {
@@ -204,6 +205,9 @@ export default function MiCuentaView({ alGuardar, alVerTutorial, avatarImagen, a
       )}
 
       <CambiarContrasena />
+
+      {/* Qué avisos llegan al celular y por correo (lo mismo que en la app). */}
+      <PreferenciasAvisos />
 
       {alVerTutorial && (
         <section className="tarjeta cuenta-tutorial" aria-labelledby="cuenta-tutorial-titulo">

@@ -40,3 +40,12 @@
 .avatar-imagen-vista { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 1px solid var(--line); background: #ffffff; }
 .avatar-imagen-vacia { display: grid; place-items: center; color: var(--muted); font-size: 0.75rem; background: var(--surface-2); }
 .avatar-imagen-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* Avisos: las mismas casillas que la app móvil. */
+.cuenta-avisos-ayuda, .cuenta-avisos-nota { color: var(--muted); margin: 0 0 12px; font-size: 0.92rem; }
+.cuenta-avisos-nota { margin: 12px 0 0; font-size: 0.85rem; }
+.cuenta-avisos-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.cuenta-avisos-lista .interruptor { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
+.cuenta-avisos-lista .interruptor input { margin-top: 3px; }
+.cuenta-avisos-lista span { display: flex; flex-direction: column; gap: 2px; }
+.cuenta-avisos-lista small { color: var(--muted); }
