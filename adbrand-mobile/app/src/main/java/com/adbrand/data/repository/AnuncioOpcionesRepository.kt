@@ -15,6 +15,14 @@ interface AnuncioOpcionesRepository {
     suspend fun generar(oferta: String, redSocial: RedSocial, foto: String?): Resultado<OpcionesAnuncio> =
         generar(oferta, redSocial)
 
+    // Hasta 3 fotos: "foto" es la principal y "fotosExtra" las otras (cada opción usa una distinta).
+    suspend fun generar(
+        oferta: String,
+        redSocial: RedSocial,
+        foto: String?,
+        fotosExtra: List<String>
+    ): Resultado<OpcionesAnuncio> = generar(oferta, redSocial, foto)
+
     suspend fun elegir(opcionId: Long): Resultado<OpcionElegida>
 
     suspend fun retocar(opcionId: Long, instruccion: String): Resultado<VersionesAnuncio>

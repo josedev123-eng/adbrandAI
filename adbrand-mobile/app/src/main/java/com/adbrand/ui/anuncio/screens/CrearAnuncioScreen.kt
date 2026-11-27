@@ -74,6 +74,7 @@ import com.adbrand.domain.model.OpcionAnuncio
 import com.adbrand.ui.anuncio.components.ImagenIa
 import com.adbrand.ui.anuncio.viewmodel.CrearAnuncioEstado
 import com.adbrand.ui.anuncio.viewmodel.CrearAnuncioViewModel
+import com.adbrand.ui.anuncio.viewmodel.MAXIMO_FOTOS
 import com.adbrand.ui.anuncio.viewmodel.MAXIMO_INSTRUCCION
 import com.adbrand.ui.anuncio.viewmodel.MAXIMO_OFERTA
 import com.adbrand.ui.components.AvisoEstado
@@ -94,13 +95,15 @@ import com.adbrand.ui.components.TipoAviso
 @Composable
 fun CrearAnuncioScreen(
     alIrAPerfil: () -> Unit = {},
-    viewModel: CrearAnuncioViewModel = viewModel()
+    // Vive fuera de la navegación: al ir a otra pestaña (incluida Inicio) y volver, sigue todo como estaba.
+    viewModel: CrearAnuncioViewModel = viewModel(viewModelStoreOwner = com.adbrand.ui.AlmacenPantallas)
 ) {
     val estado by viewModel.estado.collectAsState()
     val contexto = LocalContext.current
     // HU 63: si viene de "Próximas fechas", la idea llega ya escrita en la oferta.
     androidx.compose.runtime.LaunchedEffect(Unit) {
-        com.adbrand.ui.panel.OfertaSugerida.tomar()?.let { viewModel.actualizarOferta(it.take(300)) }
+        // Llega con una idea nueva (desde una fecha del Inicio): se empieza de cero con esa idea.
+        com.adbrand.ui.panel.OfertaSugerida.tomar()?.let { viewModel.empezarConIdea(it) }
     }
     val portapapeles = remember(contexto) {
         contexto.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
@@ -174,7 +177,7 @@ fun CrearAnuncioScreen(
 
                 // HU 67: foto del producto (opcional).
                 FotoDelProducto(
-                    foto = estado.foto,
+                    fotos = estado.fotos,
                     error = estado.errorFoto,
                     alElegir = viewModel::ponerFoto,
                     alQuitar = viewModel::quitarFoto
@@ -971,42 +974,54 @@ private fun FilaVersion(
 // ("mi torta en una fiesta"), la IA arma esa escena con el producto en 2 de las opciones (planes de pago).
 @Composable
 private fun FotoDelProducto(
-    foto: String?,
+    fotos: List<String>,
     error: String?,
     alElegir: (String?, ByteArray?) -> Unit,
-    alQuitar: () -> Unit
+    alQuitar: (Int) -> Unit
 ) {
     val contexto = LocalContext.current
-    val elegirFoto = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()
-    ) { uri ->
-        if (uri != null) {
+    // Hasta 3 fotos de la galería (solo imágenes). El ViewModel acepta solo JPG o PNG y corta en 3.
+    val elegirFotos = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.PickMultipleVisualMedia(MAXIMO_FOTOS)
+    ) { uris ->
+        uris.forEach { uri ->
             val tipo = contexto.contentResolver.getType(uri)
             val bytes = runCatching { contexto.contentResolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull()
             alElegir(tipo, bytes)
         }
     }
     Text(
-        text = "Foto de tu producto (opcional)",
+        text = "Fotos de tu producto (opcional, hasta $MAXIMO_FOTOS)",
         style = MaterialTheme.typography.labelMedium,
         color = TextoSecundario
     )
-    if (foto != null) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            ImagenIa(dataUrl = foto, etiqueta = "Foto de tu producto", modifier = Modifier.size(84.dp))
-            androidx.compose.material3.TextButton(onClick = alQuitar) { Text("Quitar foto") }
+    if (fotos.isNotEmpty()) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            fotos.forEachIndexed { indice, foto ->
+                Box {
+                    ImagenIa(dataUrl = foto, etiqueta = "Foto de tu producto ${indice + 1}", modifier = Modifier.size(84.dp))
+                    androidx.compose.material3.SmallFloatingActionButton(
+                        onClick = { alQuitar(indice) },
+                        modifier = Modifier.align(Alignment.TopEnd).size(28.dp),
+                        containerColor = TextoPrincipal,
+                        contentColor = Blanco
+                    ) { Text("×") }
+                }
+            }
         }
-    } else {
+    }
+    if (fotos.size < MAXIMO_FOTOS) {
         androidx.compose.material3.OutlinedButton(onClick = {
-            elegirFoto.launch(
+            elegirFotos.launch(
                 androidx.activity.result.PickVisualMediaRequest(
                     androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly
                 )
             )
-        }) { Text("📷 Agregar una foto") }
+        }) { Text(if (fotos.isEmpty()) "📷 Subir fotos" else "📷 Agregar otra foto") }
     }
     Text(
-        text = error ?: "Se usa tal cual, o si en tu oferta dices dónde ponerlo (por ej. \"mi torta en una fiesta\"), " +
+        text = error ?: "Hasta $MAXIMO_FOTOS fotos (JPG o PNG); cada opción usa una distinta. Se usan tal cual, o si en tu " +
+            "oferta dices dónde ponerlo (por ej. \"mi torta en una fiesta\"), " +
             "la IA arma esa escena con tu producto en 2 de las opciones (planes de pago).",
         style = MaterialTheme.typography.bodySmall,
         color = if (error != null) MaterialTheme.colorScheme.error else TextoSecundario

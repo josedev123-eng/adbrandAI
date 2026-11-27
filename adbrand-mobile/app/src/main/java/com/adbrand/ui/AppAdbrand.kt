@@ -246,6 +246,9 @@ fun AppAdbrand() {
             }
 
             composable(RUTA_LOGIN) {
+                // Al volver al inicio de sesión se olvida lo que había en Crear anuncio y Kit de marca (otra cuenta
+                // no debe verlo).
+                androidx.compose.runtime.LaunchedEffect(Unit) { com.adbrand.ui.AlmacenPantallas.limpiar() }
                 LoginScreen(
                     alAutenticarse = {
                         navegador.navigate(RUTA_BIENVENIDA) {

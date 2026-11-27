@@ -11,11 +11,17 @@ object AnuncioOpcionesApi {
 
     private const val BASE = "contenido/anuncios/opciones"
 
-    suspend fun generar(oferta: String, redSocial: String, foto: String? = null): Result<RespuestaHttp> {
+    suspend fun generar(
+        oferta: String,
+        redSocial: String,
+        foto: String? = null,
+        fotosExtra: List<String> = emptyList()
+    ): Result<RespuestaHttp> {
         val cuerpo = JSONObject()
             .put("oferta", oferta)
             .put("redSocial", redSocial)
             .apply { if (foto != null) put("foto", foto) }
+            .apply { if (fotosExtra.isNotEmpty()) put("fotosExtra", org.json.JSONArray(fotosExtra)) }
             .toString()
         return ClienteApi.ejecutarAsync("POST", BASE, cuerpo)
     }

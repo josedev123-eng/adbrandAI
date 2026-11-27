@@ -76,7 +76,10 @@ import java.io.File
 // Kit de marca desde el celular (igual que en la web): la IA crea logo, colores, letras y eslogan a partir de un
 // cuestionario corto. Después, "Tu identidad": elegir eslogan, subir tu logo o elegir uno de la IA, y el manual en PDF.
 @Composable
-fun KitMarcaScreen(viewModel: KitMarcaViewModel = viewModel()) {
+fun KitMarcaScreen(
+    // Vive fuera de la navegación: si sales mientras la IA crea el kit, al volver lo sigue esperando.
+    viewModel: KitMarcaViewModel = viewModel(viewModelStoreOwner = com.adbrand.ui.AlmacenPantallas)
+) {
     val estado by viewModel.estado.collectAsState()
 
     LaunchedEffect(Unit) { viewModel.cargar() }

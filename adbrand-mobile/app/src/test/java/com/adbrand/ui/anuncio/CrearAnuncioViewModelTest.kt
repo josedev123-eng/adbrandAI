@@ -146,6 +146,11 @@ class CrearAnuncioViewModelTest {
         viewModel.ponerFoto("image/jpeg", byteArrayOf(1))
         viewModel.quitarFoto()
         assertNull(viewModel.estado.value.foto)
+
+        // Hasta 3 fotos: la cuarta se rechaza con un aviso.
+        repeat(4) { viewModel.ponerFoto("image/png", byteArrayOf(it.toByte())) }
+        assertEquals(3, viewModel.estado.value.fotos.size)
+        assertEquals("Puedes subir hasta 3 fotos.", viewModel.estado.value.errorFoto)
     }
 
     @Test
@@ -333,12 +338,27 @@ class CrearAnuncioViewModelTest {
         assertEquals("Fondo más claro", opciones.instruccionEnviada)
         assertEquals(2, viewModel.estado.value.historial?.versionActual)
         assertEquals("data:image/png;base64,NUEVA", viewModel.estado.value.opcionElegida?.imagen)
+        // La tarjeta de la opción retocada también muestra la imagen nueva.
+        assertEquals("data:image/png;base64,NUEVA", viewModel.estado.value.opciones.first { it.id == viewModel.estado.value.opcionElegida?.id }.imagen)
         assertEquals("", viewModel.estado.value.instruccion)
         assertEquals(
             "La IA retocó tu imagen. Puedes seguir ajustándola.",
             viewModel.estado.value.mensajeExito
         )
         assertFalse(viewModel.estado.value.retocando)
+    }
+
+    @Test
+    fun conUnaIdeaNuevaSeEmpiezaDeCero() = runTest {
+        val viewModel = CrearAnuncioViewModel(AnuncioFalso(), OpcionesFalso())
+        viewModel.actualizarOferta("Oferta válida")
+        viewModel.generar()
+        advanceUntilIdle()
+
+        viewModel.empezarConIdea("Panetones para Navidad")
+
+        assertEquals("Panetones para Navidad", viewModel.estado.value.oferta)
+        assertTrue(viewModel.estado.value.opciones.isEmpty())
     }
 
     @Test

@@ -19,8 +19,16 @@ class AnuncioOpcionesRepositoryRemoto : AnuncioOpcionesRepository {
     override suspend fun generar(oferta: String, redSocial: RedSocial): Resultado<OpcionesAnuncio> =
         generar(oferta, redSocial, null)
 
-    override suspend fun generar(oferta: String, redSocial: RedSocial, foto: String?): Resultado<OpcionesAnuncio> {
-        val respuesta = AnuncioOpcionesApi.generar(oferta, redSocial.valor, foto)
+    override suspend fun generar(oferta: String, redSocial: RedSocial, foto: String?): Resultado<OpcionesAnuncio> =
+        generar(oferta, redSocial, foto, emptyList())
+
+    override suspend fun generar(
+        oferta: String,
+        redSocial: RedSocial,
+        foto: String?,
+        fotosExtra: List<String>
+    ): Resultado<OpcionesAnuncio> {
+        val respuesta = AnuncioOpcionesApi.generar(oferta, redSocial.valor, foto, fotosExtra)
             .getOrElse { return AnuncioJson.errorDeRed(it) }
         if (!respuesta.esExitosa) {
             return AnuncioJson.error(respuesta, "No se pudieron generar las opciones. Intenta de nuevo.")

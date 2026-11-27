@@ -43,7 +43,8 @@ data class CrearAnuncioEstado(
     val propuesta: AnuncioGenerado? = null,
     val errorRegeneracion: String? = null,
     // HU 67: foto del producto (opcional) y el aviso si se usó tal cual cuando se pidió una escena.
-    val foto: String? = null,
+    // Hasta 3 fotos del producto (data URL JPG o PNG). La primera es la principal; cada opción usa una distinta.
+    val fotos: List<String> = emptyList(),
     val errorFoto: String? = null,
     val avisoFoto: String? = null
 ) {
@@ -52,9 +53,14 @@ data class CrearAnuncioEstado(
 
     val hayOpciones: Boolean
         get() = opciones.isNotEmpty()
+
+    // La foto principal (la primera de las que subió).
+    val foto: String?
+        get() = fotos.firstOrNull()
 }
 
 private val TIPOS_FOTO = setOf("image/jpeg", "image/png")
+const val MAXIMO_FOTOS = 3
 private const val TAMANO_MAXIMO_FOTO = 5 * 1024 * 1024
 
 class CrearAnuncioViewModel(
@@ -65,14 +71,20 @@ class CrearAnuncioViewModel(
     private val _estado = MutableStateFlow(CrearAnuncioEstado())
     val estado: StateFlow<CrearAnuncioEstado> = _estado.asStateFlow()
 
+    // Desde una fecha del Inicio: se olvida el anuncio anterior y se empieza con esa idea.
+    fun empezarConIdea(idea: String) {
+        _estado.value = CrearAnuncioEstado(oferta = idea.take(300))
+    }
+
     fun actualizarOferta(valor: String) {
         _estado.update { it.copy(oferta = valor, errorOferta = null) }
     }
 
-    // HU 67: la foto de lo que vende (JPG o PNG de hasta 5 MB). Se usa tal cual o, si el pedido dice dónde
-    // ponerla, la IA arma esa escena con el producto en 2 de las opciones (planes de pago).
+    // HU 67: las fotos de lo que vende (hasta 3, JPG o PNG de hasta 5 MB cada una). Se usan tal cual o, si el pedido
+    // dice dónde ponerlas, la IA arma esa escena con el producto en 2 de las opciones (planes de pago).
     fun ponerFoto(tipo: String?, bytes: ByteArray?) {
         val error = when {
+            _estado.value.fotos.size >= MAXIMO_FOTOS -> "Puedes subir hasta $MAXIMO_FOTOS fotos."
             bytes == null -> "No pudimos leer tu foto. Prueba con otra."
             tipo !in TIPOS_FOTO -> "Sube tu foto en JPG o PNG."
             bytes.size > TAMANO_MAXIMO_FOTO -> "La foto puede pesar hasta 5 MB."
@@ -83,11 +95,11 @@ class CrearAnuncioViewModel(
             return
         }
         val dataUrl = "data:$tipo;base64," + java.util.Base64.getEncoder().encodeToString(bytes)
-        _estado.update { it.copy(foto = dataUrl, errorFoto = null) }
+        _estado.update { it.copy(fotos = it.fotos + dataUrl, errorFoto = null) }
     }
 
-    fun quitarFoto() {
-        _estado.update { it.copy(foto = null, errorFoto = null) }
+    fun quitarFoto(indice: Int = 0) {
+        _estado.update { it.copy(fotos = it.fotos.filterIndexed { i, _ -> i != indice }, errorFoto = null) }
     }
 
     fun actualizarRedSocial(red: RedSocial) {
@@ -124,7 +136,9 @@ class CrearAnuncioViewModel(
                     errorInstruccion = null
                 )
             }
-            when (val resultado = opcionesRepositorio.generar(actual.oferta.trim(), actual.redSocial, actual.foto)) {
+            when (val resultado = opcionesRepositorio.generar(
+                actual.oferta.trim(), actual.redSocial, actual.foto, actual.fotos.drop(1)
+            )) {
                 is Resultado.Exito -> _estado.update { estado ->
                     val opciones = resultado.dato.opciones
                     estado.copy(
@@ -200,6 +214,11 @@ class CrearAnuncioViewModel(
                         retocando = false,
                         historial = resultado.dato,
                         opcionElegida = estado.opcionElegida?.copy(imagen = resultado.dato.imagenActual, diseno = null),
+                        // La tarjeta de la opción también muestra la imagen retocada (si se elige otra y se vuelve,
+                        // no parece que el retoque se perdió).
+                        opciones = estado.opciones.map { o ->
+                            if (o.id == opcion.id) o.copy(imagen = resultado.dato.imagenActual) else o
+                        },
                         instruccion = "",
                         mensajeExito = "La IA retocó tu imagen. Puedes seguir ajustándola."
                     )
@@ -225,6 +244,9 @@ class CrearAnuncioViewModel(
                         retocando = false,
                         historial = resultado.dato,
                         opcionElegida = estado.opcionElegida?.copy(imagen = resultado.dato.imagenActual, diseno = null),
+                        opciones = estado.opciones.map { o ->
+                            if (o.id == opcion.id) o.copy(imagen = resultado.dato.imagenActual) else o
+                        },
                         mensajeExito = "Ahora se usa la versión $numero de tu imagen."
                     )
                 }
