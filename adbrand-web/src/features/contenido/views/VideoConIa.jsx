@@ -1,5 +1,6 @@
 // View HU 66: botón "Video con IA" del plan Premium. Con otro plan sale con candado y lleva a Planes.
 import { useVideoConIa } from '../viewmodels/useVideoConIa'
+import IconoCandado, { IncluidoEnPlan } from '../../../shared/components/IconoCandado'
 
 export default function VideoConIa({ anuncioId, irAPlanes }) {
   const { disponibilidad, video, creando, error, crear } = useVideoConIa(anuncioId)
@@ -17,7 +18,7 @@ export default function VideoConIa({ anuncioId, irAPlanes }) {
           disabled={!irAPlanes}
           title="La IA anima la foto de tu anuncio: es del plan Premium"
         >
-          🔒 Video con IA · <span>plan Premium</span>
+          <IconoCandado /> Video con IA · <span>Disponible en Premium · Mejorar plan</span>
         </button>
       </div>
     )
@@ -25,6 +26,7 @@ export default function VideoConIa({ anuncioId, irAPlanes }) {
 
   return (
     <div className="video-ia">
+      <IncluidoEnPlan plan="Premium" />
       <button aria-busy={creando} type="button" className="boton-ia" onClick={crear} disabled={creando || quedan === 0}>
         {creando ? '✨ La IA está creando tu video' : '✨ Video con IA'}
       </button>

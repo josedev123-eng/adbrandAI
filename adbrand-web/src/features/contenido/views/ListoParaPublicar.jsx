@@ -4,6 +4,7 @@ import ImagenConMarca from "./ImagenConMarca";
 import VideoConIa from "./VideoConIa";
 import { REDES } from "../models/anunciosApi";
 import "./ListoParaPublicar.css";
+import IconoCandado, { IncluidoEnPlan } from '../../../shared/components/IconoCandado'
 
 // HU 64: "Tu oferta, sin multas". Lo que conviene corregir según las reglas de publicidad (INDECOPI),
 // con campos para completar hasta cuándo vale y cuántas unidades hay; se agregan solos al texto.
@@ -176,9 +177,11 @@ export default function ListoParaPublicar({
               disabled={!irAPlanes}
               title="El video para Reels y Estados está en los planes de pago"
             >
-              🔒 Video con plantilla · <span>planes de pago</span>
+              <IconoCandado /> Video con plantilla · <span>Disponible en planes de pago · Mejorar plan</span>
             </button>
           ) : (
+            <>
+            <IncluidoEnPlan />
             <button
               type="button"
               className="boton-ia"
@@ -187,6 +190,7 @@ export default function ListoParaPublicar({
             >
               {creandoVideo ? "🎬 Creando tu video…" : "🎬 Video con plantilla"}
             </button>
+            </>
           )}
           {/* HU 66: la IA anima la foto del anuncio (Premium). */}
           <VideoConIa anuncioId={anuncioId} irAPlanes={irAPlanes} />

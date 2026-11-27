@@ -98,6 +98,15 @@ button[aria-busy="true"]::after {
   83%, 100% { background-position: 0 50%, 50% 50%, 100% 50%; }
 }
 
+/* ---------- Candado según el plan (shared/components/IconoCandado.jsx) ----------
+   Cerrado: tu plan no incluye la función. Abierto (verde): sí la incluye; al aparecer el arco se levanta. */
+.icono-candado { flex-shrink: 0; vertical-align: -3px; }
+.icono-candado .candado-arco { transform-origin: 16px 11px; }
+.icono-candado-abierto .candado-arco { transform: rotate(-28deg) translate(-1px, -1px); animation: candado-abrir .5s cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes candado-abrir { from { transform: none; } to { transform: rotate(-28deg) translate(-1px, -1px); } }
+.etiqueta-incluido { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; padding: 4px 10px; border-radius: 999px; background: var(--ok-soft); color: var(--ok); font-size: 0.78rem; font-weight: 700; }
+.boton-bloqueado { display: inline-flex; align-items: center; gap: 6px; }
+
 /* Quien pidió menos movimiento en su sistema no ve animaciones. */
 @media (prefers-reduced-motion: reduce) {
   .aparecer { opacity: 1; transform: none; }

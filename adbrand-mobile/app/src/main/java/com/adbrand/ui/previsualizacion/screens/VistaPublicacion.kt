@@ -1,5 +1,7 @@
 package com.adbrand.ui.previsualizacion.screens
 
+import com.adbrand.ui.components.BotonBloqueadoPorPlan
+import com.adbrand.ui.components.IncluidoEnPlan
 import android.graphics.Bitmap
 import android.net.Uri
 import android.graphics.BitmapFactory
@@ -303,10 +305,13 @@ fun VistaPublicacion(
                 }
                 // HU 65: video vertical de 8 s con la imagen, el texto y la marca, listo para Reels o Estados.
                 if (!videoDisponible) {
-                    OutlinedButton(onClick = { abrirPlanesEnLaWeb(contexto) }, modifier = Modifier.fillMaxWidth()) {
-                        Text("🔒 Video para Reels y Estados · planes de pago")
-                    }
-                } else OutlinedButton(
+                    BotonBloqueadoPorPlan(
+                        texto = "Video para Reels y Estados",
+                        plan = "planes de pago",
+                        alPresionar = { abrirPlanesEnLaWeb(contexto) }
+                    )
+                } else IncluidoEnPlan()
+                if (videoDisponible) OutlinedButton(
                     onClick = {
                         alCrearVideo { bytes ->
                             textoPublicar?.let { copiarAlPortapapeles(contexto, it) }
@@ -326,10 +331,13 @@ fun VistaPublicacion(
                 // HU 66: la IA anima la foto del anuncio (plan Premium, 3 al mes).
                 videoIa?.let { disponibilidad ->
                     if (disponibilidad.motivo == "PLAN") {
-                        OutlinedButton(onClick = { abrirPlanesEnLaWeb(contexto) }, modifier = Modifier.fillMaxWidth()) {
-                            Text("🔒 Video con IA · plan Premium")
-                        }
+                        BotonBloqueadoPorPlan(
+                            texto = "Video con IA",
+                            plan = "Premium",
+                            alPresionar = { abrirPlanesEnLaWeb(contexto) }
+                        )
                     } else {
+                        IncluidoEnPlan(plan = "Premium")
                         Button(
                             onClick = {
                                 alCrearVideoIa { bytes ->
