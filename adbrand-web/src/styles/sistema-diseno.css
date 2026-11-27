@@ -68,8 +68,13 @@
 :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; border-radius: 6px; }
 .campo input:focus-visible, .campo select:focus-visible, .campo textarea:focus-visible { outline: 2px solid var(--primary-soft); outline-offset: 0; }
 
+/* ---------- Aparecer al hacer scroll (shared/components/Aparecer.jsx) ---------- */
+.aparecer { opacity: 0; transform: translateY(18px); transition: opacity .55s ease, transform .55s ease; }
+.aparecer.aparecer-visible { opacity: 1; transform: none; }
+
 /* Quien pidió menos movimiento en su sistema no ve animaciones. */
 @media (prefers-reduced-motion: reduce) {
+  .aparecer { opacity: 1; transform: none; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
