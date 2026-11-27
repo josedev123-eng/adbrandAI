@@ -391,7 +391,7 @@ fun VistaPublicacion(
                             when {
                                 creandoVideoIa -> "Tarda de 1 a 3 minutos. Al terminar se abre el menú para compartirlo."
                                 disponibilidad.quedan == 0 -> "Ya usaste tus ${disponibilidad.limite} videos con IA de este mes. Se renuevan el día 1."
-                                else -> "La IA anima la foto de tu anuncio y le pone tu marca. Te quedan ${disponibilidad.quedan} de ${disponibilidad.limite} este mes."
+                                else -> "La IA anima la foto de tu anuncio y le pone tu marca."
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant

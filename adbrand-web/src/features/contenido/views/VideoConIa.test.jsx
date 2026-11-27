@@ -58,7 +58,9 @@ describe('VideoConIa', () => {
     const clic = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
     render(<VideoConIa anuncioId={5} />)
 
-    expect(await screen.findByText(/Te quedan 2 de 3/)).toBeInTheDocument()
+    // Ya no se muestra cuántos videos quedan; solo el aviso cuando se acabaron.
+    expect(await screen.findByRole('button', { name: '✨ Video con IA' })).toBeEnabled()
+    expect(screen.queryByText(/Te quedan/)).not.toBeInTheDocument()
     vi.useFakeTimers({ shouldAdvanceTime: true })
     await userEvent.click(screen.getByRole('button', { name: '✨ Video con IA' }))
 

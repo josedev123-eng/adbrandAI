@@ -44,11 +44,11 @@ export default function VideoConIa({ anuncioId, irAPlanes }) {
       <button aria-busy={creando} type="button" className="boton-ia" onClick={crear} disabled={creando || quedan === 0}>
         {creando ? '✨ La IA está creando tu video' : '✨ Video con IA'}
       </button>
-      <p className="publicar-ayuda">
-        {quedan === 0
-          ? `Ya usaste tus ${disponibilidad.limite} videos con IA de este mes. Se renuevan el día 1.`
-          : `Te quedan ${quedan} de ${disponibilidad.limite} este mes.`}
-      </p>
+      {quedan === 0 && (
+        <p className="publicar-ayuda">
+          Ya usaste tus {disponibilidad.limite} videos con IA de este mes. Se renuevan el día 1.
+        </p>
+      )}
       {creando && (
         <div className="video-ia-avance" role="status">
           <div className="video-ia-barra" style={{ width: `${Math.max(8, video?.progreso ?? 8)}%` }} />
