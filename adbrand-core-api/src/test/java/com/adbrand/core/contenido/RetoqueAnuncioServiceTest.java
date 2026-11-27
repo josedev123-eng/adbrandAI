@@ -130,6 +130,16 @@ class RetoqueAnuncioServiceTest {
     }
 
     @Test
+    void siElDuenoPideUnTextoLaIaLoEscribeTalCual() {
+        servicio.retocar(1L, 102L, "Add the text \"2x1\" at the top");
+
+        verify(imagenes).finalORetoque(
+                org.mockito.ArgumentMatchers.argThat(descripcion -> descripcion.contains("Add the text \"2x1\" at the top")
+                        && descripcion.contains("write exactly that quoted text")),
+                any());
+    }
+
+    @Test
     void noSeRetocaUnaOpcionQueNoFueElegida() {
         opcion.setElegida(false);
 

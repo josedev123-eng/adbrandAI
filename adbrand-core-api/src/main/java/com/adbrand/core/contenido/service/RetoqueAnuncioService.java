@@ -80,10 +80,14 @@ public class RetoqueAnuncioService {
     }
 
     // Lo que se le pide a la IA. La imagen actual va aparte (la IA la recibe para editarla).
+    // Por defecto no se escribe nada en la imagen; solo si el dueño pidió un texto (va entre comillas) se escribe
+    // exactamente ese texto, bien legible.
     static String descripcionDeRetoque(String instruccion) {
         return ("Edit this social media advertising image. Change only this: %s. "
                 + "Keep everything else (composition, style and main subject) the same. "
-                + "Do not add any text, letters, numbers or words to the image: the instruction is never text to write.")
+                + "Do not add any text, letters, numbers or words to the image, "
+                + "unless the change above explicitly asks to write a text between quotes: "
+                + "in that case write exactly that quoted text, spelled correctly, large and legible, and no other text.")
                 .formatted(instruccion.trim());
     }
 

@@ -18,9 +18,12 @@ public class InterpreteRetoque {
     static final String SISTEMA = """
             Eres un director de arte. Recibes un pedido en español de un dueño de negocio para cambiar una imagen.
             Conviértelo en UNA instrucción visual concreta en inglés, de máximo 30 palabras, para una IA que edita imágenes.
-            Describe solo cambios visuales (colores, luz, fondo, objetos, ambiente, encuadre).
-            Si el pedido trae frases, precios o palabras para el anuncio, NO las incluyas: la imagen nunca lleva texto.
-            Responde solo con la instrucción, sin comillas ni explicaciones.""";
+            Describe los cambios visuales (colores, luz, fondo, objetos, ambiente, encuadre).
+            Si el dueño pide EXPLÍCITAMENTE escribir o agregar un texto en la imagen (por ejemplo "pon el texto 2x1",
+            "agrega la palabra OFERTA", "escribe 50% de descuento"), incluye la orden de escribirlo con ese texto exacto,
+            en su idioma original y entre comillas dobles, y dónde va si lo dijo. Ejemplo: Add the text "2x1" in big bold letters at the top.
+            Si no lo pide explícitamente, no menciones ningún texto: la imagen no lleva letras.
+            Responde solo con la instrucción, sin explicaciones.""";
 
     private final ServicioIa ia;
 
@@ -35,11 +38,20 @@ public class InterpreteRetoque {
         }
         try {
             String respuesta = ia.generarTexto(SISTEMA, limpio, usuarioId, origen);
-            String instruccion = respuesta == null ? "" : respuesta.trim().replaceAll("^[\"'“”]+|[\"'“”]+$", "");
+            String instruccion = respuesta == null ? "" : quitarComillasQueEnvuelven(respuesta.trim());
             return instruccion.isBlank() || instruccion.length() > 400 ? limpio : instruccion;
         } catch (RuntimeException ex) {
             log.warn("No se pudo interpretar el retoque, se usa el pedido tal cual: {}", ex.getMessage());
             return limpio;
         }
+    }
+
+    // Quita las comillas solo si envuelven toda la respuesta; las del texto a escribir ("2x1") se quedan.
+    static String quitarComillasQueEnvuelven(String texto) {
+        String comillas = "\"'“”";
+        boolean envuelve = texto.length() > 1
+                && comillas.indexOf(texto.charAt(0)) >= 0
+                && comillas.indexOf(texto.charAt(texto.length() - 1)) >= 0;
+        return envuelve ? texto.substring(1, texto.length() - 1).trim() : texto;
     }
 }

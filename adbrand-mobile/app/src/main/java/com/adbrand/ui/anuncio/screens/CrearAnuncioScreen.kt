@@ -626,7 +626,7 @@ private fun FormularioRetoque(
             valor = estado.instruccion,
             alCambiar = alCambiarInstruccion,
             etiqueta = "Retoque",
-            marcador = "Ej.: pon el fondo más claro",
+            marcador = "Ej.: pon el fondo más claro o escribe \"2x1\" arriba",
             ayuda = ayuda,
             error = estado.errorInstruccion,
             habilitado = !estado.retocando,

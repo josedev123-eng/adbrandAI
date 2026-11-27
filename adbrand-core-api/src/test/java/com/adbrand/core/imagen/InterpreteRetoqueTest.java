@@ -26,6 +26,16 @@ class InterpreteRetoqueTest {
     }
 
     @Test
+    void siPidenEscribirUnTextoLasComillasDelTextoSeQuedan() {
+        ServicioIa ia = mock(ServicioIa.class);
+        when(ia.generarTexto(anyString(), eq("pon el texto 2x1 arriba"), eq(4L), any(OrigenConsumo.class)))
+                .thenReturn("Add the text \"2x1\" in big bold letters at the top.");
+
+        assertThat(new InterpreteRetoque(ia).interpretar("pon el texto 2x1 arriba", 4L, OrigenConsumo.ANUNCIO))
+                .isEqualTo("Add the text \"2x1\" in big bold letters at the top.");
+    }
+
+    @Test
     void siLaIaFallaOEstaEnModoPruebaUsaElPedidoTalCual() {
         ServicioIa simulada = mock(ServicioIa.class);
         when(simulada.esSimulado()).thenReturn(true);
