@@ -92,7 +92,7 @@ export default function RecuperarContrasenaView({ irALogin, alTerminar }) {
           </>
         )}
 
-        <button aria-busy={paso === 1 && (enviando} className="boton-primario" type="submit" disabled={enviando}>
+        <button aria-busy={enviando} className="boton-primario" type="submit" disabled={enviando}>
           {paso === 1 && (enviando ? 'Enviando' : 'Enviar código')}
           {paso === 2 && (enviando ? 'Guardando' : 'Cambiar contraseña')}
         </button>

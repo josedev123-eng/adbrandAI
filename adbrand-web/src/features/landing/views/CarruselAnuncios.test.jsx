@@ -1,7 +1,8 @@
 // Carrusel de ejemplos de la landing: avanza cada 5 s, se pausa, responde al teclado y respeta "reducir movimiento".
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import CarruselAnuncios, { EJEMPLOS } from './CarruselAnuncios'
+import CarruselAnuncios from './CarruselAnuncios'
+import { EJEMPLOS } from '../models/ejemplosAnuncios'
 import { INTERVALO_CARRUSEL } from '../viewmodels/useCarrusel'
 
 function ejemploVisible() {

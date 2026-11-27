@@ -63,7 +63,7 @@ describe('ListoParaPublicar', () => {
     render(<ListoParaPublicar anuncioId={5} />)
     await userEvent.click(screen.getByRole('button', { name: '📣 Listo para publicar' }))
 
-    const redes = await screen.findByRole('group', { name: 'Red social' })
+    expect(await screen.findByRole('group', { name: 'Red social' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Instagram' })).toHaveAttribute('aria-pressed', 'true')
     await userEvent.click(screen.getByRole('button', { name: 'Facebook' }))
 

@@ -1,6 +1,6 @@
 // View: "Generar → Elegir". Formulario de la oferta, 4 opciones (texto + imagen) para elegir
 // y la tarjeta del anuncio elegido. La lógica está en useGenerarAnuncio.
-import { NOMBRES_TONO, REDES } from '../models/anunciosApi'
+import { NOMBRES_TONO } from '../models/anunciosApi'
 import { MAXIMO_OFERTA, useGenerarAnuncio } from '../viewmodels/useGenerarAnuncio'
 import { useSegundosEsperando } from '../viewmodels/useSegundosEsperando'
 import { generacionActual } from '../models/generacionEnCurso'
