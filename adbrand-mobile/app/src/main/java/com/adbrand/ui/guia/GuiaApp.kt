@@ -47,6 +47,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.adbrand.core.session.GestorSesion
 import com.adbrand.core.theme.BordeSuave
 import com.adbrand.core.theme.IndigoAdbrand
 import com.adbrand.core.theme.IndigoClaro
@@ -189,15 +190,33 @@ private fun Puntos(total: Int, actual: Int) {
     }
 }
 
-/** Recuerda en el teléfono si ya se vio la guía (se muestra sola solo la primera vez). */
+/**
+ * Recuerda si ya se vio la guía, **por cuenta**: si en el mismo celular entra una cuenta nueva, a ella también le
+ * sale el robot la primera vez. La cuenta se saca del token de la sesión (el "sub" del JWT es el id del usuario).
+ */
 object MemoriaGuia {
     private const val ARCHIVO = "adbrand_guia"
     private const val CLAVE = "vista"
 
     fun yaVista(contexto: Context): Boolean =
-        contexto.getSharedPreferences(ARCHIVO, Context.MODE_PRIVATE).getBoolean(CLAVE, false)
+        contexto.getSharedPreferences(ARCHIVO, Context.MODE_PRIVATE).getBoolean(clave(), false)
 
     fun marcarVista(contexto: Context) {
-        contexto.getSharedPreferences(ARCHIVO, Context.MODE_PRIVATE).edit().putBoolean(CLAVE, true).apply()
+        contexto.getSharedPreferences(ARCHIVO, Context.MODE_PRIVATE).edit().putBoolean(clave(), true).apply()
+    }
+
+    private fun clave(): String = claveDeCuenta(runCatching { GestorSesion.tokenAcceso() }.getOrNull())
+
+    /** "vista_15" para el usuario 15; si no se puede leer el token, la clave general de antes. */
+    fun claveDeCuenta(token: String?): String = cuentaDelToken(token)?.let { "${CLAVE}_$it" } ?: CLAVE
+
+    /** Id del usuario dentro del JWT (parte del medio, en Base64 URL). */
+    fun cuentaDelToken(token: String?): String? {
+        val partes = token?.split(".") ?: return null
+        if (partes.size < 2) return null
+        val json = runCatching {
+            String(java.util.Base64.getUrlDecoder().decode(partes[1].trimEnd('=')), Charsets.UTF_8)
+        }.getOrNull() ?: return null
+        return Regex("\"sub\"\\s*:\\s*\"([^\"]+)\"").find(json)?.groupValues?.get(1)
     }
 }
