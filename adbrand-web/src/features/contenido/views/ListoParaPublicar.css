@@ -67,3 +67,10 @@
 .whatsapp-opciones { display: flex; flex-direction: column; gap: 6px; }
 .whatsapp-opciones .boton-whatsapp { width: 100%; min-height: 44px; }
 .whatsapp-opciones .boton-enlace { align-self: center; font-size: 0.85rem; }
+
+/* Los dos videos lado a lado, cada uno en su columna: etiqueta del plan, botón y lo que sale debajo. */
+.publicar-videos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; align-items: start; }
+.video-opcion, .publicar-videos .video-ia { display: flex; flex-direction: column; gap: 8px; }
+.video-opcion > button, .publicar-videos .video-ia > button { width: 100%; min-height: 48px; }
+.video-ia-listo { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.video-ia-listo video { align-self: center; }

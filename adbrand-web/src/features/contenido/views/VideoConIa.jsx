@@ -47,7 +47,7 @@ export default function VideoConIa({ anuncioId, irAPlanes }) {
       <p className="publicar-ayuda">
         {quedan === 0
           ? `Ya usaste tus ${disponibilidad.limite} videos con IA de este mes. Se renuevan el día 1.`
-          : `La IA anima la foto de tu anuncio y le pone tu marca. Te quedan ${quedan} de ${disponibilidad.limite} este mes.`}
+          : `Te quedan ${quedan} de ${disponibilidad.limite} este mes.`}
       </p>
       {creando && (
         <div className="video-ia-avance" role="status">
@@ -69,7 +69,6 @@ export default function VideoConIa({ anuncioId, irAPlanes }) {
           {editando && (
             <EditarVideoIa video={video} aplicando={aplicando} alAplicar={aplicarEdicion} alCancelar={cerrarEdicion} />
           )}
-          <p className="publicar-ayuda">Este es el video de este anuncio. Si pides otro, se usa otro de tus {disponibilidad.limite} del mes.</p>
         </div>
       )}
       {error && <p className="campo-error">{error}</p>}

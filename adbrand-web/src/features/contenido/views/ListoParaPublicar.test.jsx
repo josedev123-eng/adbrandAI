@@ -69,7 +69,6 @@ describe('ListoParaPublicar', () => {
 
     expect(prepararPublicacion).toHaveBeenLastCalledWith(5, 'FACEBOOK')
     expect(await screen.findByText(/Texto más largo para Facebook/)).toBeInTheDocument()
-    expect(redes).toHaveTextContent('cambiar no gasta tokens')
   })
 
   it('sin celular no ofrece el afiche y explica cómo activarlo', async () => {

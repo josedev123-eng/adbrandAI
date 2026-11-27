@@ -169,10 +169,6 @@ export default function ListoParaPublicar({
       aria-label="Listo para publicar"
     >
       <h3>Listo para publicar</h3>
-      <p className="publicar-ayuda">
-        Copia el texto y pégalo en Instagram o Facebook, o envíalo directo por
-        WhatsApp.
-      </p>
       {/* HU 61: la imagen final con el logo, los colores y el eslogan del kit de marca. */}
       {/* HU 10: el anuncio ya viene escrito para cada red; cambiar no gasta tokens. */}
       {publicacion.redes?.length > 1 && (
@@ -188,7 +184,6 @@ export default function ListoParaPublicar({
               {red.nombre}
             </button>
           ))}
-          <small>Cada red tiene su texto listo: cambiar no gasta tokens.</small>
         </div>
       )}
       <ImagenConMarca
@@ -226,7 +221,8 @@ export default function ListoParaPublicar({
       </section>
       <section className="publicar-grupo" aria-label="Video">
         <h4>Video para Reels y Estados</h4>
-        <div className="publicar-acciones">
+        <div className="publicar-videos">
+          <div className="video-opcion">
           {publicacion.videoDisponible === false ? (
             <button
               type="button"
@@ -250,6 +246,7 @@ export default function ListoParaPublicar({
             </button>
             </>
           )}
+          </div>
           {/* HU 66: la IA anima la foto del anuncio (Premium). */}
           <VideoConIa anuncioId={anuncioId} irAPlanes={irAPlanes} />
         </div>
