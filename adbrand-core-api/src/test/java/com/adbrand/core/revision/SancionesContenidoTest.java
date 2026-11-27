@@ -32,6 +32,8 @@ class SancionesContenidoTest {
     private FiltroContenido filtro;
     @Autowired
     private UsuarioRepository usuarios;
+    @Autowired
+    private com.adbrand.core.notificacion.service.AvisosUsuario avisos;
 
     private Long cuenta;
 
@@ -82,7 +84,11 @@ class SancionesContenidoTest {
 
         sancionesEl("2026-12-03T15:00:00Z").reactivarVencidas();
         assertThat(estado()).isEqualTo("INACTIVO");
-        sancionesEl("2026-12-04T15:01:00Z").reactivarVencidas();
+        var alTerminar = sancionesEl("2026-12-04T15:01:00Z");
+        alTerminar.setAvisos(avisos);
+        alTerminar.reactivarVencidas();
         assertThat(estado()).isEqualTo("ACTIVO");
+        // Se le avisa que ya puede volver a entrar.
+        assertThat(avisos.bandeja(cuenta).avisos()).extracting(a -> a.titulo()).contains("Tu cuenta ya está activa");
     }
 }

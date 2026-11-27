@@ -18,6 +18,15 @@ import org.springframework.stereotype.Component;
 @Component
 public class ProgramadorRecordatoriosSuscripcion {
 
+    // Notificaciones (campanita, push y correo). Opcional para las pruebas que arman el servicio a mano.
+    private com.adbrand.core.notificacion.service.AvisosUsuario avisos;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setAvisos(com.adbrand.core.notificacion.service.AvisosUsuario avisos) {
+        this.avisos = avisos;
+    }
+
+
     private static final Logger log =
             LoggerFactory.getLogger(ProgramadorRecordatoriosSuscripcion.class);
 
@@ -57,11 +66,17 @@ public class ProgramadorRecordatoriosSuscripcion {
             payload.put("days_left", String.valueOf(aviso.diasRestantes()));
             payload.put("expires_at", aviso.suscripcion().getFechaVencimiento().toString());
 
-            enviados += notificaciones.enviarAUsuario(
+            int enviadosAhora = notificaciones.enviarAUsuario(
                     aviso.suscripcion().getUsuarioId(),
                     aviso.titulo(),
                     aviso.mensaje(),
                     payload);
+            enviados += enviadosAhora;
+            // El plan por vencer es importante: también va por correo.
+            if (avisos != null) {
+                avisos.despuesDelPush(aviso.suscripcion().getUsuarioId(), "SUSCRIPCION", TipoNotificacion.SUSCRIPCION,
+                        aviso.titulo(), aviso.mensaje(), "planes", true, enviadosAhora);
+            }
         }
 
         if (enviados > 0) {

@@ -20,6 +20,15 @@ import org.springframework.stereotype.Component;
 @Component
 public class ProgramadorRecordatoriosCampana {
 
+    // Notificaciones (campanita, push y correo). Opcional para las pruebas que arman el servicio a mano.
+    private com.adbrand.core.notificacion.service.AvisosUsuario avisos;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setAvisos(com.adbrand.core.notificacion.service.AvisosUsuario avisos) {
+        this.avisos = avisos;
+    }
+
+
     private static final Logger log = LoggerFactory.getLogger(ProgramadorRecordatoriosCampana.class);
 
     private final ConsultaRecordatoriosCampana consulta;
@@ -65,11 +74,16 @@ public class ProgramadorRecordatoriosCampana {
             payload.put("campaign_name", principal.getNombre());
             payload.put("campaign_count", String.valueOf(campanas.size()));
 
-            enviados += notificaciones.enviarAUsuario(
+            int enviadosAhora = notificaciones.enviarAUsuario(
                     entrada.getKey(),
                     titulo(campanas),
                     cuerpo(campanas),
                     payload);
+            enviados += enviadosAhora;
+            if (avisos != null) {
+                avisos.despuesDelPush(entrada.getKey(), "CAMPANA", TipoNotificacion.CAMPANA, titulo(campanas),
+                        cuerpo(campanas), "calendario", false, enviadosAhora);
+            }
         }
 
         if (enviados > 0) {

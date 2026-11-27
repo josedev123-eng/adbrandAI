@@ -22,6 +22,15 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ComprobanteService {
 
+    // Notificaciones (campanita, push y correo). Opcional para las pruebas que arman el servicio a mano.
+    private com.adbrand.core.notificacion.service.AvisosUsuario avisos;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setAvisos(com.adbrand.core.notificacion.service.AvisosUsuario avisos) {
+        this.avisos = avisos;
+    }
+
+
     private static final Logger log = LoggerFactory.getLogger(ComprobanteService.class);
     private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
@@ -58,6 +67,13 @@ public class ComprobanteService {
         boolean enviado = false;
         if (recienGenerado && correoDestino != null && !correoDestino.isBlank()) {
             enviado = enviarComprobante(correoDestino, cliente, nombrePlan, pago);
+            if (avisos != null) {
+                // El comprobante ya salió por correo: aquí solo la campanita y el celular.
+                avisos.despuesDelPush(pago.getUsuarioId(), "PAGO", com.adbrand.core.notificacion.entity.TipoNotificacion.SISTEMA,
+                        "Tu plan " + nombrePlan + " está activo",
+                        "Recibimos tu pago. Te enviamos el comprobante " + pago.getNumeroComprobante() + " a tu correo.",
+                        "planes", false, 1);
+            }
         }
 
         return new ComprobanteResponse(pago.getNumeroComprobante(), pago.getId(), cliente, correoDestino,

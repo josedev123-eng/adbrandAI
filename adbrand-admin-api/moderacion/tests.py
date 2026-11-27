@@ -393,16 +393,15 @@ class AvisoAlDuenoTests(APITestCase):
     def moderar(self, contenido, cuerpo):
         return self.client.post(f"/api/moderacion/contenidos/{contenido.id}/moderar/", cuerpo, format="json")
 
-    def test_al_aprobar_queda_el_aviso_y_le_llega_un_correo(self):
+    def test_al_aprobar_queda_el_aviso_y_llega_al_celular_sin_correo_directo(self):
+        """HU 49: aprobado va por push (lo manda Spring) y por correo solo si la empresa no tiene la app."""
         dudoso = crear_contenido("DUDOSO", "Pan de yema", motivo="Revisar")
 
         self.assertEqual(self.moderar(dudoso, {"accion": "APROBAR"}).status_code, 200)
 
         dudoso.refresh_from_db()
         self.assertTrue(dudoso.aviso_pendiente)
-        self.assertEqual(len(mail.outbox), 1)
-        self.assertEqual(mail.outbox[0].to, ["rosa@panaderia.pe"])
-        self.assertEqual(mail.outbox[0].subject, "Tu anuncio fue aprobado")
+        self.assertEqual(len(mail.outbox), 0)
 
     def test_al_rechazar_el_correo_explica_el_motivo(self):
         dudoso = crear_contenido("DUDOSO", "Cigarrillos importados", motivo="Revisar")

@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Locale;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,6 +24,15 @@ import org.springframework.transaction.annotation.Transactional;
 //   3 infracciones en 30 días -> 3 días · 5 -> 7 días · 8 o más -> 30 días.
 @Service
 public class SancionesContenido {
+
+    // Notificaciones (campanita, push y correo). Opcional para las pruebas que arman el servicio a mano.
+    private com.adbrand.core.notificacion.service.AvisosUsuario avisos;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setAvisos(com.adbrand.core.notificacion.service.AvisosUsuario avisos) {
+        this.avisos = avisos;
+    }
+
 
     private static final Logger log = LoggerFactory.getLogger(SancionesContenido.class);
     private static final ZoneId LIMA = ZoneId.of("America/Lima");
@@ -108,15 +118,30 @@ public class SancionesContenido {
                 usuarioId, LocalDate.now(reloj).toString().substring(0, 7),
                 recortar(empresa + " fue suspendida " + dias + " días automáticamente: " + motivo, 300));
         log.info("Empresa {} suspendida {} días por {} infracciones de contenido.", usuarioId, dias, infracciones);
+        if (avisos != null) {
+            avisos.despuesDelPush(usuarioId, "CUENTA", com.adbrand.core.notificacion.entity.TipoNotificacion.SISTEMA,
+                    "Tu cuenta fue suspendida por " + dias + " días", motivo, "inicio", true, 0);
+        }
     }
 
     // Cada 10 minutos se reactivan las cuentas cuya suspensión automática ya terminó.
     @Scheduled(fixedDelay = 600_000, initialDelay = 60_000)
     public void reactivarVencidas() {
-        int reactivadas = jdbc.update("""
-                UPDATE usuario SET estado = 'ACTIVO', motivo_suspension = NULL, fecha_suspension = NULL, suspendida_hasta = NULL
-                WHERE estado = 'INACTIVO' AND suspendida_hasta IS NOT NULL AND suspendida_hasta <= ?""",
-                OffsetDateTime.now(reloj));
+        List<Long> cuentas = jdbc.queryForList("""
+                SELECT id FROM usuario WHERE estado = 'INACTIVO' AND suspendida_hasta IS NOT NULL AND suspendida_hasta <= ?""",
+                Long.class, OffsetDateTime.now(reloj));
+        int reactivadas = 0;
+        for (Long cuenta : cuentas) {
+            reactivadas += jdbc.update("""
+                    UPDATE usuario SET estado = 'ACTIVO', motivo_suspension = NULL, fecha_suspension = NULL, suspendida_hasta = NULL
+                    WHERE id = ?""", cuenta);
+            // La empresa se entera por correo (y en la campanita) de que ya puede volver a entrar.
+            if (avisos != null) {
+                avisos.avisar(cuenta, "CUENTA", com.adbrand.core.notificacion.entity.TipoNotificacion.SISTEMA,
+                        "Tu cuenta ya está activa", "Terminó la suspensión. Ya puedes volver a entrar y crear tus anuncios.",
+                        "inicio", true, null);
+            }
+        }
         if (reactivadas > 0) {
             log.info("Se reactivaron {} cuentas al terminar su suspensión automática.", reactivadas);
         }

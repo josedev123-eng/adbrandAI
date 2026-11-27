@@ -4,6 +4,7 @@ import logging
 
 from django.conf import settings
 from django.core.mail import send_mail
+from django.db import connection, transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
@@ -54,6 +55,20 @@ def moderar_contenido(contenido_id, accion, moderador_id, motivo_rechazo=None):
     return contenido
 
 
+def _guardar_en_campanita(usuario_id, titulo, cuerpo, correo_si_no_llega=False):
+    """La decisión también aparece en la campanita de la web del usuario (tabla aviso_usuario, V90)."""
+    try:
+        # Punto de guardado propio: si falla, no deja la transacción de la moderación abortada.
+        with transaction.atomic(), connection.cursor() as cursor:
+            cursor.execute(
+                "INSERT INTO aviso_usuario (usuario_id, tipo, titulo, cuerpo, pantalla, push_pendiente, correo_si_no_llega) "
+                "VALUES (%s, %s, %s, %s, %s, TRUE, %s)",
+                [usuario_id, "MODERACION", titulo[:150], cuerpo[:500], "misAnuncios", correo_si_no_llega],
+            )
+    except Exception as error:  # la campanita no debe deshacer la moderación
+        log.warning("No se pudo guardar el aviso de moderación de la empresa %s: %s", usuario_id, error)
+
+
 def avisar_al_dueno(contenido):
     """Correo al dueño con lo que decidió el moderador. Si el correo falla, la moderación igual queda hecha."""
     empresa = Empresa.objects.filter(pk=contenido.usuario_id).first()
@@ -79,6 +94,11 @@ def avisar_al_dueno(contenido):
             'Puedes generar una versión nueva desde "Crear anuncio" en AdBrand.AI.',
         ]
     cuerpo = "\n".join(lineas + ["", "El equipo de AdBrand.AI"])
+    aprobado = contenido.estado == Contenido.APROBADO
+    _guardar_en_campanita(empresa.id, asunto, " ".join(linea for linea in lineas[2:] if linea), correo_si_no_llega=aprobado)
+    if aprobado:
+        # Aprobado: llega al celular (Spring manda el push) y por correo solo si no tiene la app.
+        return
     try:
         send_mail(asunto, cuerpo, settings.DEFAULT_FROM_EMAIL, [empresa.correo])
     except Exception as error:  # un correo caído no debe deshacer la moderación

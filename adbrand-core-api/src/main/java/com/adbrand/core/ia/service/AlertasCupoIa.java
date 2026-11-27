@@ -18,6 +18,15 @@ import org.springframework.stereotype.Service;
 @Service
 public class AlertasCupoIa {
 
+    // Notificaciones (campanita, push y correo). Opcional para las pruebas que arman el servicio a mano.
+    private com.adbrand.core.notificacion.service.AvisosUsuario avisos;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setAvisos(com.adbrand.core.notificacion.service.AvisosUsuario avisos) {
+        this.avisos = avisos;
+    }
+
+
     private static final Logger log = LoggerFactory.getLogger(AlertasCupoIa.class);
     private static final ZoneId LIMA = ZoneId.of("America/Lima");
     static final String AVISO = "CUPO_AVISO";
@@ -50,12 +59,26 @@ public class AlertasCupoIa {
                                     miles.format(consumo.limite()));
             String tipo = consumo.agotado() ? AGOTADO : AVISO;
             if (registrar(tipo, usuarioId, YearMonth.now(LIMA).toString(), mensaje)) {
+                avisarALaEmpresa(usuarioId, consumo.agotado(), consumo.porcentaje());
                 avisarPorCorreo(consumo.agotado() ? "Una empresa agotó sus tokens de IA" : "Una empresa llegó al aviso de tokens de IA",
                         mensaje);
             }
         } catch (RuntimeException ex) {
             log.warn("No se pudo revisar la alerta de cupo de la empresa {}: {}", usuarioId, ex.getMessage());
         }
+    }
+
+    // La empresa también se entera (campanita, celular y correo), una sola vez por mes y por tramo.
+    private void avisarALaEmpresa(Long usuarioId, boolean agotado, int porcentaje) {
+        if (avisos == null) {
+            return;
+        }
+        String titulo = agotado ? "Usaste todos tus tokens de IA del mes" : "Ya usaste el " + porcentaje + " % de tus tokens de IA";
+        String cuerpo = agotado
+                ? "No podrás crear anuncios con IA hasta el día 1. Si lo necesitas antes, mejora tu plan."
+                : "Te queda poco para este mes. Si vas a crear más anuncios, revisa los planes.";
+        avisos.avisar(usuarioId, "TOKENS", com.adbrand.core.notificacion.entity.TipoNotificacion.SISTEMA, titulo, cuerpo,
+                "planes", true, null);
     }
 
     // true si la alerta es nueva; false si ya existía este mes (no se repite).
