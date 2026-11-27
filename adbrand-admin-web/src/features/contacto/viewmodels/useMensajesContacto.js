@@ -1,10 +1,11 @@
 // ViewModel: mensajes de Contacto. Filtra los pendientes y marca cada uno como atendido.
+import { useRecordado } from '../../../shared/hooks/useRecordado'
 import { useCallback, useEffect, useState } from 'react'
 import { listarMensajes, marcarAtendido } from '../models/contactoApi'
 
 export function useMensajesContacto() {
   const [mensajes, setMensajes] = useState([])
-  const [soloPendientes, setSoloPendientes] = useState(true)
+  const [soloPendientes, setSoloPendientes] = useRecordado('contacto.soloPendientes', true)
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState(null)
   const [guardando, setGuardando] = useState(null)

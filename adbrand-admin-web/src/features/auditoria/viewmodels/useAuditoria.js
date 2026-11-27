@@ -1,4 +1,5 @@
 // ViewModel: carga el historial de acciones y maneja los filtros por administrador y fechas (HU-04).
+import { useRecordado } from '../../../shared/hooks/useRecordado'
 import { useEffect, useState } from 'react'
 import { listarAdministradores } from '../../admin/models/administradoresApi'
 import { listarAuditoria } from '../models/auditoriaApi'
@@ -10,8 +11,8 @@ export function useAuditoria() {
   const [registros, setRegistros] = useState([])
   const [administradores, setAdministradores] = useState([])
   // "filtros" es lo que se está escribiendo; "aplicados" es lo último que se consultó.
-  const [filtros, setFiltros] = useState(SIN_FILTROS)
-  const [aplicados, setAplicados] = useState(SIN_FILTROS)
+  const [filtros, setFiltros] = useRecordado('auditoria.filtros', SIN_FILTROS)
+  const [aplicados, setAplicados] = useRecordado('auditoria.aplicados', SIN_FILTROS)
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState(null)
   const [errorFiltros, setErrorFiltros] = useState(null)

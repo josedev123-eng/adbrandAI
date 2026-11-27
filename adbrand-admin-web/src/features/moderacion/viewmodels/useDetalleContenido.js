@@ -35,11 +35,12 @@ export function useDetalleContenido(id, onActualizado) {
   }
 
   async function rechazar(motivoRechazo = '') {
-    if (!window.confirm('¿Confirmas rechazar este contenido?')) return null
+    // Primero se pide el motivo; recién con motivo se pregunta si confirma (antes confirmaba y después daba error).
     if (!motivoRechazo.trim()) {
       setError('El motivo de rechazo es obligatorio.')
       return null
     }
+    if (!window.confirm('¿Confirmas rechazar este contenido?')) return null
 
     setModerando(true)
     setError(null)

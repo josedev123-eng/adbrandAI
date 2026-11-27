@@ -1,4 +1,5 @@
 // ViewModel: lista las suscripciones con deuda y permite filtrar por estado (HU-08).
+import { useRecordado } from '../../../shared/hooks/useRecordado'
 import { useEffect, useState } from 'react'
 import { listarSuscripcionesPorEstado } from '../models/suscripcionesApi'
 
@@ -6,7 +7,7 @@ export function useSuscripciones() {
   const [suscripciones, setSuscripciones] = useState([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState(null)
-  const [filtroEstado, setFiltroEstado] = useState('')
+  const [filtroEstado, setFiltroEstado] = useRecordado('suscripciones.estado', '')
 
   useEffect(() => {
     let vigente = true

@@ -1,4 +1,6 @@
 // Model: llamadas a la API de moderación (HU-14, HU-15).
+// Avisa al menú que cambió la bandeja, para que el contador de "Revisión de contenido" baje al instante.
+import { EVENTO_REVISION_CAMBIO } from '../../../shared/eventosRevision'
 import { apiRequest } from '../../../shared/services/apiClient'
 
 export const NOMBRES_RED = { INSTAGRAM: 'Instagram', FACEBOOK: 'Facebook' }
@@ -14,10 +16,14 @@ export function obtenerContenido(id) {
 }
 
 // El moderador no se manda: Django lo saca del token de sesión.
+
 export function moderarContenido(id, accion, motivoRechazo = '') {
   return apiRequest(`/moderacion/contenidos/${id}/moderar/`, {
     method: 'POST',
     body: { accion, ...(motivoRechazo ? { motivo_rechazo: motivoRechazo } : {}) },
+  }).then((respuesta) => {
+    window.dispatchEvent(new Event(EVENTO_REVISION_CAMBIO))
+    return respuesta
   })
 }
 

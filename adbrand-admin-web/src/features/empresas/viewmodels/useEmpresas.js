@@ -1,4 +1,5 @@
 // ViewModel: lista de empresas, búsqueda y suspender/reactivar con su motivo.
+import { useRecordado } from '../../../shared/hooks/useRecordado'
 import { useCallback, useEffect, useState } from 'react'
 import { listarEmpresas, MOTIVO_MAXIMO, MOTIVO_MINIMO, reactivarEmpresa, suspenderEmpresa } from '../models/empresasApi'
 
@@ -15,8 +16,8 @@ export function useEmpresas() {
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState(null)
   const [mensaje, setMensaje] = useState(null)
-  const [busqueda, setBusqueda] = useState('')
-  const [estado, setEstado] = useState('')
+  const [busqueda, setBusqueda] = useRecordado('empresas.busqueda', '')
+  const [estado, setEstado] = useRecordado('empresas.estado', '')
   // Empresa que se está suspendiendo (abre la ventana del motivo) o reactivando (pide confirmar).
   const [aSuspender, setASuspender] = useState(null)
   const [aReactivar, setAReactivar] = useState(null)

@@ -2,5 +2,10 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterEach } from 'vitest'
+import { olvidarRecordados } from './shared/hooks/useRecordado'
 
-afterEach(() => cleanup())
+// Los filtros recordados no pasan de una prueba a otra.
+afterEach(() => {
+  cleanup()
+  olvidarRecordados()
+})

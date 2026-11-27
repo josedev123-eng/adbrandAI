@@ -1,4 +1,5 @@
 // ViewModel: historial de contenidos aprobados y rechazados con filtros y páginas (HU-16).
+import { useRecordado } from '../../../shared/hooks/useRecordado'
 import { useEffect, useState } from 'react'
 import { listarHistorial } from '../models/moderacionApi'
 
@@ -8,9 +9,9 @@ const ERROR_CARGA = 'No se pudo cargar el historial. Revisa que el servidor de a
 
 export function useHistorialContenidos() {
   // "filtros" es lo que se está eligiendo; "aplicados" es lo último que se consultó.
-  const [filtros, setFiltros] = useState(SIN_FILTROS)
-  const [aplicados, setAplicados] = useState(SIN_FILTROS)
-  const [pagina, setPagina] = useState(1)
+  const [filtros, setFiltros] = useRecordado('historial.filtros', SIN_FILTROS)
+  const [aplicados, setAplicados] = useRecordado('historial.aplicados', SIN_FILTROS)
+  const [pagina, setPagina] = useRecordado('historial.pagina', 1)
   const [historial, setHistorial] = useState(null)
   const [aviso, setAviso] = useState(null)
   const [error, setError] = useState(null)
