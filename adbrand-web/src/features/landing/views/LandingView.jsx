@@ -6,6 +6,7 @@ import PiePagina from '../../../shared/components/PiePagina'
 import Aparecer from '../../../shared/components/Aparecer'
 import CarruselAnuncios from './CarruselAnuncios'
 import { formatearPrecio, formatearTokens, LIMITE_GRATUITO, usePlanesPublicos } from '../viewmodels/usePlanesPublicos'
+import { useNavegacionLanding } from '../viewmodels/useNavegacionLanding'
 import './LandingView.css'
 
 const PASOS = [
@@ -69,11 +70,20 @@ const PREGUNTAS = [
 
 export default function LandingView({ irARegistro, irALogin, abrir }) {
   const { planes, cargando, error } = usePlanesPublicos()
+  const { secciones, menuAbierto, alternarMenu, cerrarMenu, irASeccion } = useNavegacionLanding()
 
   return (
     <div className="landing">
-      <header className="landing-barra">
+      <header className={`landing-barra${menuAbierto ? ' landing-barra-abierta' : ''}`}>
         <MarcaAdbrand />
+        {/* Enlaces a cada sección: bajan suave y la URL se queda en "/". */}
+        <nav className="landing-secciones" aria-label="Secciones">
+          {secciones.map((seccion) => (
+            <button key={seccion.id} type="button" className="landing-seccion-enlace" onClick={() => irASeccion(seccion.id)}>
+              {seccion.texto}
+            </button>
+          ))}
+        </nav>
         <nav className="landing-barra-acciones" aria-label="Cuenta">
           <button type="button" className="boton-secundario" onClick={irALogin}>
             Iniciar sesión
@@ -81,7 +91,40 @@ export default function LandingView({ irARegistro, irALogin, abrir }) {
           <button type="button" className="boton-primario" onClick={irARegistro}>
             Crear cuenta gratis
           </button>
+          <button
+            type="button"
+            className="landing-menu-boton"
+            aria-label={menuAbierto ? 'Cerrar menú' : 'Abrir menú'}
+            aria-expanded={menuAbierto}
+            aria-controls="landing-menu"
+            onClick={alternarMenu}
+          >
+            <span aria-hidden="true">{menuAbierto ? '✕' : '☰'}</span>
+          </button>
         </nav>
+        {menuAbierto && (
+          <>
+            <div className="landing-menu-fondo" onClick={cerrarMenu} aria-hidden="true" />
+            <nav id="landing-menu" className="landing-menu" aria-label="Menú">
+              {secciones.map((seccion) => (
+                <button key={seccion.id} type="button" onClick={() => irASeccion(seccion.id)}>
+                  {seccion.texto}
+                  <span aria-hidden="true">→</span>
+                </button>
+              ))}
+              <button
+                type="button"
+                className="boton-secundario landing-menu-login"
+                onClick={() => {
+                  cerrarMenu()
+                  irALogin()
+                }}
+              >
+                Iniciar sesión
+              </button>
+            </nav>
+          </>
+        )}
       </header>
 
       <main>

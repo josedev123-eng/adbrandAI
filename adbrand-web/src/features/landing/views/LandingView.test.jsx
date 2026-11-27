@@ -1,5 +1,5 @@
 // Página de presentación: explica AdBrand.AI, muestra los planes y lleva a crear la cuenta o a iniciar sesión.
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { obtenerPlanes } from '../../pagos/models/pagosApi'
@@ -57,5 +57,51 @@ describe('LandingView', () => {
     expect(irARegistro).toHaveBeenCalled()
     expect(irALogin).toHaveBeenCalled()
     expect(abrir).toHaveBeenCalledWith('privacidad')
+  })
+})
+
+describe('LandingView: enlaces de la barra', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    obtenerPlanes.mockResolvedValue([])
+  })
+
+  it('cada enlace baja suave a su sección y la URL no cambia', async () => {
+    const bajar = vi.fn()
+    Element.prototype.scrollIntoView = bajar
+    const urlAntes = window.location.href
+    mostrar()
+    const secciones = screen.getByRole('navigation', { name: 'Secciones' })
+
+    await userEvent.click(within(secciones).getByRole('button', { name: 'Planes' }))
+
+    expect(bajar).toHaveBeenCalledWith(expect.objectContaining({ behavior: 'smooth', block: 'start' }))
+    expect(bajar.mock.contexts[0]).toBe(document.getElementById('landing-planes'))
+    expect(window.location.href).toBe(urlAntes)
+    expect(within(secciones).getAllByRole('button').map((boton) => boton.textContent)).toEqual([
+      'Cómo funciona',
+      'Ejemplos',
+      'Planes',
+      'Preguntas frecuentes',
+    ])
+    await screen.findByText('Gratuito')
+  })
+
+  it('el menú ☰ se abre, lleva a la sección y se cierra (también con Escape)', async () => {
+    const bajar = vi.fn()
+    Element.prototype.scrollIntoView = bajar
+    mostrar()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))
+    const menu = screen.getByRole('navigation', { name: 'Menú' })
+    await userEvent.click(within(menu).getByRole('button', { name: /Ejemplos/ }))
+
+    expect(bajar.mock.contexts[0]).toBe(document.getElementById('landing-galeria'))
+    expect(screen.queryByRole('navigation', { name: 'Menú' })).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))
+    expect(screen.getByRole('button', { name: 'Cerrar menú' })).toHaveAttribute('aria-expanded', 'true')
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('navigation', { name: 'Menú' })).not.toBeInTheDocument()
   })
 })

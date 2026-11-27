@@ -16,8 +16,105 @@
 }
 .landing-barra .menu-marca { font-family: var(--f-display); font-weight: 700; font-size: 1.2rem; }
 .landing-barra .menu-marca b { color: var(--acento-texto); }
-.landing-barra-acciones { display: flex; gap: 10px; }
+.landing-barra-acciones { display: flex; align-items: center; gap: 10px; }
 .landing-barra-acciones button { white-space: nowrap; }
+
+/* Enlaces a las secciones (centro de la barra). */
+.landing-secciones { display: flex; align-items: center; gap: 4px; margin: 0 auto; }
+.landing-seccion-enlace {
+  position: relative;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+.landing-seccion-enlace::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 4px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--primary);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.25s ease;
+}
+.landing-seccion-enlace:hover { color: var(--fg); background: var(--primary-soft); }
+.landing-seccion-enlace:hover::after { transform: scaleX(1); }
+.landing-seccion-enlace:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* Al bajar a una sección, el título no queda tapado por la barra fija. */
+.landing main h2[id] { scroll-margin-top: 96px; }
+
+/* Botón ☰ y menú para pantallas chicas (oculto en escritorio). */
+.landing-menu-boton {
+  display: none;
+  width: 42px;
+  height: 42px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.landing-menu-boton:hover { background: var(--primary-soft); }
+.landing-menu-boton:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+/* Detrás de la barra (z-index -1 dentro de ella) y encima de la página. */
+.landing-menu-fondo { position: fixed; inset: 0; z-index: -1; background: rgba(15, 23, 42, 0.25); }
+.landing-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 16px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  animation: landing-menu-entrar 0.2s ease-out;
+}
+.landing-menu button:not(.landing-menu-login) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.landing-menu button:not(.landing-menu-login) span { color: var(--muted); transition: transform 0.2s ease; }
+.landing-menu button:not(.landing-menu-login):hover { background: var(--primary-soft); }
+.landing-menu button:not(.landing-menu-login):hover span { transform: translateX(3px); color: var(--primary); }
+.landing-menu-login { display: none; margin: 6px 8px 4px; }
+@keyframes landing-menu-entrar {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-menu { animation: none; }
+  .landing-seccion-enlace, .landing-seccion-enlace::after { transition: none; }
+}
 
 .landing-hero {
   display: grid;
@@ -144,6 +241,14 @@
 }
 .landing-cierre h2 { font-size: clamp(1.4rem, 3.5vw, 2rem); }
 
+@media (max-width: 960px) {
+  .landing-secciones { display: none; }
+  .landing-menu-boton { display: inline-flex; }
+}
+@media (min-width: 961px) {
+  .landing-menu, .landing-menu-fondo { display: none; }
+}
+
 @media (max-width: 860px) {
   .landing-hero { grid-template-columns: 1fr; padding-top: 40px; gap: 36px; }
   .carrusel { width: 100%; max-width: 400px; justify-self: center; }
@@ -151,9 +256,13 @@
 }
 
 @media (max-width: 520px) {
-  .landing-barra { padding: 10px 16px; }
+  .landing-barra { padding: 10px 16px; gap: 8px; }
+  .landing-barra .menu-marca { font-size: 1.05rem; }
+  .landing-barra-acciones { gap: 6px; }
   .landing-barra-acciones .boton-secundario { display: none; }
-  .landing-barra-acciones .boton-primario { padding: 9px 14px; font-size: 0.9rem; }
+  .landing-menu-login { display: block; }
+  .landing-barra-acciones .boton-primario { padding: 8px 12px; font-size: 0.85rem; }
+  .landing-menu-boton { width: 38px; height: 38px; flex-shrink: 0; }
   .landing main { padding: 0 16px; }
 }
 
