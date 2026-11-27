@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { obtenerPlanes } from '../../pagos/models/pagosApi'
 
-export const LIMITE_GRATUITO = 10000
+export const LIMITE_GRATUITO = 30000
 
 export function formatearPrecio(precio) {
   return `S/ ${Number(precio).toFixed(2)}`

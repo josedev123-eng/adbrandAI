@@ -14,10 +14,16 @@ const SOLES = new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN
 
 // "irAMiCuenta": el enlace "Ver tu uso en Mi Cuenta" del aviso del plan actual.
 export default function PlanesView({ irAMiCuenta }) {
-  const { planes, cargando, error, planActual } = usePlanes()
+  const { planes, cargando, error, planActual, marcarPlanComprado } = usePlanes()
   const [planElegido, setPlanElegido] = useState(null)
   const [metodo, setMetodo] = useState(null)
   const [pago, setPago] = useState(null)
+
+  // Pago confirmado: el plan comprado queda marcado como "Tu plan actual" al volver a la lista.
+  function alPagar(pagoHecho) {
+    if (planElegido) marcarPlanComprado(planElegido.nombre)
+    setPago(pagoHecho)
+  }
 
   function reiniciar() {
     setPago(null)
@@ -30,11 +36,11 @@ export default function PlanesView({ irAMiCuenta }) {
   }
 
   if (planElegido && metodo === 'TARJETA') {
-    return <PagoConTarjetaView plan={planElegido} alPagar={setPago} alVolver={() => setMetodo(null)} />
+    return <PagoConTarjetaView plan={planElegido} alPagar={alPagar} alVolver={() => setMetodo(null)} />
   }
 
   if (planElegido && metodo === 'YAPE') {
-    return <PagoConYapeView plan={planElegido} alConfirmar={setPago} alVolver={() => setMetodo(null)} />
+    return <PagoConYapeView plan={planElegido} alConfirmar={alPagar} alVolver={() => setMetodo(null)} />
   }
 
   if (cargando) {

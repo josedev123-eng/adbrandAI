@@ -41,7 +41,7 @@ export const TEMAS_AYUDA = [
       {
         pregunta: '¿Qué son los tokens de IA?',
         respuesta:
-          'Es la medida de cuánto usas la IA al crear anuncios y kits. Cada plan trae una cantidad al mes; en Inicio ves cuánto llevas usado. El plan gratuito incluye 10 000 tokens al mes.',
+          'Es la medida de cuánto usas la IA al crear anuncios y kits. Cada plan trae una cantidad al mes; en Inicio ves cuánto llevas usado. El plan gratuito incluye 30 000 tokens al mes (unos 15 anuncios).',
       },
       {
         pregunta: '¿Cómo pago un plan?',

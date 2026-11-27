@@ -34,7 +34,7 @@ public class LimiteConsumoIa {
 
     static final ZoneId LIMA = ZoneId.of("America/Lima");
     // Si no existiera la fila por defecto, el plan gratuito usa estos valores.
-    static final long LIMITE_GRATUITO_DE_RESPALDO = 10_000;
+    static final long LIMITE_GRATUITO_DE_RESPALDO = 30_000;
     static final int AVISO_DE_RESPALDO = 80;
 
     private final ConsumoTokenRepository consumos;
