@@ -96,6 +96,8 @@ fun PanelScreen(
     // HU 63: "Crear anuncio para esta fecha" con la idea ya escrita.
     alCrearConIdea: (String) -> Unit = {},
     alAbrirAnuncio: (Long) -> Unit = {},
+    // La campanita de avisos (la misma bandeja que la web).
+    alAbrirAvisos: () -> Unit = {},
     viewModel: PanelViewModel = viewModel()
 ) {
     val estado by viewModel.estado.collectAsState()
@@ -118,10 +120,15 @@ fun PanelScreen(
                         titulo = "Panel de consulta",
                         subtitulo = "El estado de tu marca y tus campañas, en un vistazo.",
                         accion = {
-                            BotonActualizar(
-                                cargando = estado.cargando,
-                                alActualizar = viewModel::cargar
-                            )
+                            androidx.compose.foundation.layout.Row(
+                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                            ) {
+                                com.adbrand.ui.avisos.screens.BotonCampana(alAbrir = alAbrirAvisos)
+                                BotonActualizar(
+                                    cargando = estado.cargando,
+                                    alActualizar = viewModel::cargar
+                                )
+                            }
                         }
                     )
                 }

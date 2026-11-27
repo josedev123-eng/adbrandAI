@@ -79,6 +79,8 @@ private const val RUTA_PERFIL = "perfil"
 private const val RUTA_CAMPANA = "campana/{id}"
 private const val RUTA_PLAN = "plan"
 private const val RUTA_AVISOS = "avisos"
+// La campanita: la lista de avisos (anuncio listo, recordatorios, tokens, pagos, moderador, cuenta).
+private const val RUTA_BANDEJA = "bandeja-avisos"
 // Pestaña "Anuncios": por aprobar (HU 53 a 56) y vista previa en formatos (HU 46 a 48).
 // "?ver=id" abre directo un anuncio (al tocarlo en el panel).
 private const val RUTA_ANUNCIOS = "anuncios"
@@ -288,6 +290,24 @@ fun AppAdbrand() {
                         navegador.navigate("$RUTA_ANUNCIOS?ver=$id") {
                             popUpTo(RUTA_PANEL) { saveState = false }
                             launchSingleTop = true
+                        }
+                    },
+                    alAbrirAvisos = { navegador.navigate(RUTA_BANDEJA) }
+                )
+            }
+
+            composable(RUTA_BANDEJA) {
+                com.adbrand.ui.avisos.screens.BandejaAvisosScreen(
+                    alVolver = { navegador.popBackStack() },
+                    // Cada aviso lleva a su pantalla (las mismas que en la web).
+                    alAbrirPantalla = { pantalla ->
+                        when (pantalla) {
+                            "misAnuncios" -> irA(RUTA_ANUNCIOS)
+                            "planes" -> irA(RUTA_PLAN)
+                            "cuenta" -> irA(RUTA_CUENTA)
+                            "anuncio" -> irA(RUTA_CREAR)
+                            "metricas" -> irA(RUTA_METRICAS)
+                            else -> irA(RUTA_PANEL)
                         }
                     }
                 )

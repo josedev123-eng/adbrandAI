@@ -4,8 +4,8 @@ package com.adbrand.domain.model
 enum class CampoPreferencia(val clave: String, val titulo: String, val detalle: String) {
     CAMPANAS(
         clave = "campanas",
-        titulo = "Recordatorios de campañas",
-        detalle = "Te avisamos el día antes de que empiece o termine una campaña."
+        titulo = "Calendario y anuncios automáticos",
+        detalle = "Recordatorios de campañas, \"Hoy toca publicar\" y cuando la IA deja listo un anuncio para tus fechas."
     ),
     SUSCRIPCIONES(
         clave = "suscripciones",
