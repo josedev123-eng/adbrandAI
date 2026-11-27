@@ -12,7 +12,11 @@ import {
   usarVersion,
   versionesOpcion,
 } from '../models/anunciosApi'
-import { guardarPantallaCrearAnuncio, leerPantallaCrearAnuncio } from '../models/pantallaCrearAnuncio'
+import {
+  guardarPantallaCrearAnuncio,
+  leerPantallaCrearAnuncio,
+  olvidarPantallaCrearAnuncio,
+} from '../models/pantallaCrearAnuncio'
 import { leerImagen } from '../../../shared/services/leerImagen'
 import { comoDataUrl } from './useImagenConMarca'
 import { generacionActual, iniciarGeneracion, olvidarGeneracion } from '../models/generacionEnCurso'
@@ -347,7 +351,13 @@ export function useGenerarAnuncio() {
     }
   }
 
+  // El anuncio ya quedó guardado en Mis anuncios: al volver, "Crear anuncio" empieza en blanco.
+  function terminar() {
+    olvidarPantallaCrearAnuncio()
+  }
+
   return {
+    terminar,
     solicitud,
     avisoFoto,
     quitarOcasion,

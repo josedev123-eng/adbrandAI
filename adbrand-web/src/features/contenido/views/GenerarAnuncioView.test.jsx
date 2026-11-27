@@ -228,7 +228,7 @@ describe('GenerarAnuncioView (Generar → Elegir)', () => {
       retocarImagen.mockResolvedValue(historial(2))
       await elegirLaTercera()
 
-      await userEvent.type(screen.getByPlaceholderText('Ej.: pon el fondo más claro'), 'fondo más claro')
+      await userEvent.type(screen.getByPlaceholderText(/Ej.: pon el fondo más claro/), 'fondo más claro')
       await userEvent.click(screen.getByRole('button', { name: '✦ Retocar' }))
 
       expect(retocarImagen).toHaveBeenCalledWith(103, 'fondo más claro')
@@ -250,7 +250,7 @@ describe('GenerarAnuncioView (Generar → Elegir)', () => {
       retocarImagen.mockResolvedValue(historial(2))
       usarVersion.mockResolvedValue(historial(1))
       await elegirLaTercera()
-      await userEvent.type(screen.getByPlaceholderText('Ej.: pon el fondo más claro'), 'fondo más claro')
+      await userEvent.type(screen.getByPlaceholderText(/Ej.: pon el fondo más claro/), 'fondo más claro')
       await userEvent.click(screen.getByRole('button', { name: '✦ Retocar' }))
 
       await userEvent.click(await screen.findByRole('button', { name: 'Usar la versión 1 (original)' }))
@@ -261,7 +261,7 @@ describe('GenerarAnuncioView (Generar → Elegir)', () => {
     it('muestra cuántos retoques quedan y avisa al llegar al límite', async () => {
       retocarImagen.mockResolvedValueOnce({ ...historial(2), retoquesRestantes: 19 })
       await elegirLaTercera()
-      await userEvent.type(screen.getByPlaceholderText('Ej.: pon el fondo más claro'), 'fondo más claro')
+      await userEvent.type(screen.getByPlaceholderText(/Ej.: pon el fondo más claro/), 'fondo más claro')
       await userEvent.click(screen.getByRole('button', { name: '✦ Retocar' }))
 
       expect(await screen.findByText('Te quedan 19 retoques este mes.')).toBeInTheDocument()
@@ -270,7 +270,7 @@ describe('GenerarAnuncioView (Generar → Elegir)', () => {
         status: 400,
         codigo: 'LIMITE_RETOQUES',
       }))
-      await userEvent.type(screen.getByPlaceholderText('Ej.: pon el fondo más claro'), 'logo arriba')
+      await userEvent.type(screen.getByPlaceholderText(/Ej.: pon el fondo más claro/), 'logo arriba')
       await userEvent.click(screen.getByRole('button', { name: '✦ Retocar' }))
 
       expect(await screen.findByText('Llegaste a tu límite de 20 retoques de imagen este mes.')).toBeInTheDocument()
@@ -348,6 +348,25 @@ describe('GenerarAnuncioView: límite de tokens del plan', () => {
 
     expect(await screen.findAllByRole('article', { name: /Opción \d/ })).toHaveLength(4)
     expect(screen.getByDisplayValue('2x1 en pan de yema')).toBeInTheDocument()
+  })
+
+  it('"Terminar e ir a Mis anuncios" lleva allá y al volver la pantalla está en blanco', async () => {
+    elegirOpcion.mockResolvedValue({
+      anuncio: { id: 50, texto: 'Texto de la opción 2', redSocial: 'INSTAGRAM', tono: 'CERCANO', simulado: false, estado: 'APROBADO', motivoRevision: null },
+      opcion: { ...opcion(2), elegida: true },
+    })
+    const irAMisAnuncios = vi.fn()
+    const { unmount } = render(<GenerarAnuncioView irAMisAnuncios={irAMisAnuncios} />)
+    await pedirOpciones()
+    await userEvent.click((await screen.findAllByRole('button', { name: /Elegir/ }))[1])
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Terminar e ir a Mis anuncios →' }))
+    expect(irAMisAnuncios).toHaveBeenCalled()
+    unmount()
+
+    render(<GenerarAnuncioView irAMisAnuncios={irAMisAnuncios} />)
+    expect(screen.queryAllByRole('article', { name: /Opción \d/ })).toHaveLength(0)
+    expect(screen.queryByDisplayValue('2x1 en pan de yema')).not.toBeInTheDocument()
   })
 
   it('si vuelve mientras todavía se crean, sigue esperando y luego las muestra', async () => {

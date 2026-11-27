@@ -71,7 +71,14 @@ export default function GenerarAnuncioView({ irAPerfil, irAPlanes, irAMisAnuncio
     elegir,
     regenerar,
     copiar,
+    terminar,
   } = useGenerarAnuncio()
+
+  // Lleva a Mis anuncios y deja "Crear anuncio" limpio para el siguiente.
+  function terminarEIrAMisAnuncios() {
+    terminar()
+    irAMisAnuncios()
+  }
 
   // HU 13: si el filtro lo marcó como dudoso, no se puede copiar para publicarlo.
   const enRevision = anuncio?.estado === 'DUDOSO'
@@ -238,7 +245,7 @@ export default function GenerarAnuncioView({ irAPerfil, irAPlanes, irAMisAnuncio
                         type="text"
                         value={instruccion}
                         maxLength={300}
-                        placeholder="Ej.: pon el fondo más claro"
+                        placeholder="Ej.: pon el fondo más claro o escribe &quot;2x1&quot; arriba"
                         onChange={(e) => cambiarInstruccion(e.target.value)}
                         disabled={retocando}
                       />
@@ -312,11 +319,11 @@ export default function GenerarAnuncioView({ irAPerfil, irAPlanes, irAMisAnuncio
                 <div className="resultado-siguiente">
                   <p>
                     Tu anuncio ya está guardado. En <strong>Mis anuncios</strong> lo adaptas a Instagram, Facebook o
-                    WhatsApp y lo publicas.
+                    WhatsApp y lo publicas. Al terminar, esta pantalla queda lista para crear otro.
                   </p>
                   {irAMisAnuncios && (
-                    <button type="button" className="boton-secundario" onClick={irAMisAnuncios}>
-                      Ir a Mis anuncios →
+                    <button type="button" className="boton-primario" onClick={terminarEIrAMisAnuncios}>
+                      Terminar e ir a Mis anuncios →
                     </button>
                   )}
                 </div>
