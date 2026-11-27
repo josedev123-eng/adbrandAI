@@ -101,6 +101,21 @@ describe('ListoParaPublicar', () => {
     expect(screen.getByText(/Hasta agotar stock \(50 unidades\)\./)).toBeInTheDocument()
   })
 
+  it('HU 64: si el anuncio está en el calendario usa esa fecha y no la vuelve a pedir', async () => {
+    prepararPublicacion.mockResolvedValue({
+      ...CON_WHATSAPP,
+      vigenciaSugerida: '2026-12-24',
+      observaciones: [{ codigo: 'FALTA_VIGENCIA', titulo: 'Di hasta cuándo vale la promoción', detalle: '…' }],
+    })
+    render(<ListoParaPublicar anuncioId={5} />)
+    await userEvent.click(screen.getByRole('button', { name: '📣 Listo para publicar' }))
+
+    expect(await screen.findByText(/Válido hasta el 24\/12\/2026 \(de tu calendario\)/)).toBeInTheDocument()
+    expect(screen.queryByLabelText('Válido hasta')).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Cambiar' }))
+    expect(screen.getByLabelText('Válido hasta')).toHaveValue('2026-12-24')
+  })
+
   it('HU 64: sin observaciones dice que cumple las reglas', async () => {
     prepararPublicacion.mockResolvedValue({ ...CON_WHATSAPP, observaciones: [] })
     render(<ListoParaPublicar anuncioId={5} />)
@@ -196,9 +211,16 @@ describe('ListoParaPublicar', () => {
       qr: 'data:image/png;base64,CCC',
       telefono: telefonoDe('https://wa.me/51987654321?text=Hola'),
     })
-    expect(html).toContain('<strong>-20% en todos los cafés</strong>')
+    // La imagen ya trae el titular y la oferta: no se repiten ni se recorta.
+    expect(html).not.toContain('<strong>-20% en todos los cafés</strong>')
+    expect(html).not.toContain('<h2>Recarga tu jornada con estilo</h2>')
+    expect(html).toContain('object-fit: contain')
     expect(html).toContain('Válido hasta el 24/12/2026')
-    expect(html).toContain('<h2>Recarga tu jornada con estilo</h2>')
+    // Sin imagen, la oferta y el titular van como texto.
+    const sinImagen = htmlAfiche({ marca: { nombre: 'Café Aroma' }, imagen: null, titular: 'Recarga tu jornada con estilo',
+      oferta: '-20% en todos los cafés', vigencia: '', texto: '', qr: 'data:,', telefono: '' })
+    expect(sinImagen).toContain('<strong>-20% en todos los cafés</strong>')
+    expect(sinImagen).toContain('<h2>Recarga tu jornada con estilo</h2>')
     expect(html).toContain('+51 987 654 321')
     expect(html).toContain('size: A4 portrait; margin: 0')
   })

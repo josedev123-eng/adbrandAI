@@ -1,0 +1,33 @@
+/* La campanita de avisos en la barra superior. */
+.campana-avisos { position: relative; }
+.campana-boton {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px;
+  border-radius: 50%; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-size: 1.05rem;
+}
+.campana-boton:hover { border-color: var(--primary, #4f46e5); }
+.campana-contador {
+  position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+  background: #dc2626; color: #fff; font-size: 0.7rem; font-weight: 700; line-height: 18px; text-align: center;
+}
+.campana-panel {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 50; width: min(360px, calc(100vw - 32px));
+  max-height: 70vh; overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  box-shadow: 0 16px 40px rgba(17, 24, 39, 0.16); color: var(--fg);
+}
+.campana-cabecera {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px;
+  border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--surface);
+}
+.campana-vacia { margin: 0; padding: 18px 14px; color: var(--muted); }
+.campana-lista { list-style: none; margin: 0; padding: 0; }
+.campana-aviso {
+  display: flex; gap: 10px; width: 100%; text-align: left; padding: 12px 14px; border: none; background: none;
+  border-bottom: 1px solid var(--line); cursor: pointer; color: inherit; font: inherit;
+}
+.campana-aviso:hover { background: var(--fondo-suave, #f5f6ff); }
+.campana-aviso-nuevo { background: rgba(79, 70, 229, 0.06); }
+.campana-aviso-nuevo strong::before { content: '● '; color: var(--primary, #4f46e5); }
+.campana-icono { font-size: 1.2rem; line-height: 1.2; }
+.campana-texto { display: flex; flex-direction: column; gap: 2px; font-size: 0.88rem; }
+.campana-texto span { color: var(--muted); }
+.campana-texto small { color: var(--muted); font-size: 0.75rem; }

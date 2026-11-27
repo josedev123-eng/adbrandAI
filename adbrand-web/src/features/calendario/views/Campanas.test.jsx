@@ -142,7 +142,7 @@ describe('Campañas en el calendario', () => {
     await waitFor(() =>
       expect(crearCampana).toHaveBeenCalledWith(expect.objectContaining({ nombre: 'Navidad 2026', tipo: 'CAMPANA' })),
     )
-    expect(await screen.findByText('Campaña creada.')).toBeInTheDocument()
+    expect(await screen.findByText('Creada · sin anuncio sugerido.')).toBeInTheDocument()
     expect(screen.getByRole('list', { name: 'Campañas' })).toHaveTextContent('Navidad 2026')
   })
 

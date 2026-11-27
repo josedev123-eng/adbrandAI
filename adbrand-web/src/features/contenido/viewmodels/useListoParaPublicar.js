@@ -27,7 +27,14 @@ export function useListoParaPublicar(anuncioId) {
     setError(null)
     setCargando(true)
     try {
-      setPublicacion(await prepararPublicacion(anuncioId))
+      const preparada = await prepararPublicacion(anuncioId)
+      setPublicacion(preparada)
+      // INDECOPI: si el anuncio está en el calendario (campaña, publicación programada o fecha especial) y le falta
+      // decir hasta cuándo vale, se propone esa fecha. El dueño la puede cambiar o borrar.
+      const faltaVigencia = (preparada?.observaciones ?? []).some((o) => o.codigo === 'FALTA_VIGENCIA')
+      if (faltaVigencia && preparada?.vigenciaSugerida) {
+        setCondiciones((actuales) => (actuales.hasta ? actuales : { ...actuales, hasta: preparada.vigenciaSugerida }))
+      }
     } catch (e) {
       setError(e?.message || 'No se pudo preparar el anuncio.')
     } finally {
@@ -276,7 +283,7 @@ export function htmlAfiche({ marca, imagen, titular, oferta, vigencia, texto, qr
   .oferta strong { display: block; font-size: 36pt; line-height: 1.05; font-weight: 900; text-transform: uppercase; }
   .oferta span { display: block; font-size: 13pt; margin-top: 2mm; opacity: 0.95; }
   .foto { position: relative; flex: 1 1 auto; min-height: 0; border-radius: 6mm; overflow: hidden; background: color-mix(in srgb, ${principal} 12%, #fff); }
-  .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .foto img { width: 100%; height: 100%; object-fit: contain; display: block; }
   .foto h2 { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 14mm 7mm 5mm; font-size: 22pt; line-height: 1.15; color: #fff; background: linear-gradient(transparent, rgba(0,0,0,0.72)); }
   .foto.sin-imagen h2 { position: static; color: ${principal}; background: none; padding: 8mm; font-size: 26pt; }
   .texto { font-size: 13pt; line-height: 1.35; margin: 0; text-align: center; color: #33364a; }
@@ -289,8 +296,10 @@ export function htmlAfiche({ marca, imagen, titular, oferta, vigencia, texto, qr
   <header class="cabecera">${logo ? `<img src="${logo}" alt="Logo">` : ''}<div><h1>${escapar(marca.nombre)}</h1>${
     marca.eslogan ? `<p class="eslogan">“${escapar(marca.eslogan)}”</p>` : ''
   }</div></header>
-  ${oferta || vigencia ? `<section class="oferta">${oferta ? `<strong>${escapar(oferta)}</strong>` : ''}${vigencia ? `<span>${escapar(vigencia)}</span>` : ''}</section>` : ''}
-  <section class="foto${imagen ? '' : ' sin-imagen'}">${imagen ? `<img src="${imagen}" alt="">` : ''}${titular ? `<h2>${escapar(titular)}</h2>` : ''}</section>
+  ${/* La imagen final ya trae el titular y la oferta dibujados: se muestra entera (sin recortar) y no se repiten
+       encima. Sin imagen, la oferta y el titular van como texto. */ ''}
+  ${(!imagen && oferta) || vigencia ? `<section class="oferta">${!imagen && oferta ? `<strong>${escapar(oferta)}</strong>` : ''}${vigencia ? `<span>${escapar(vigencia)}</span>` : ''}</section>` : ''}
+  <section class="foto${imagen ? '' : ' sin-imagen'}">${imagen ? `<img src="${imagen}" alt="">` : ''}${!imagen && titular ? `<h2>${escapar(titular)}</h2>` : ''}</section>
   ${texto ? `<p class="texto">${escapar(texto)}</p>` : ''}
   <div class="pedido"><img src="${qr}" alt="QR para pedir por WhatsApp"><p>Escanea y pide<br>por WhatsApp${
     telefono ? `<span class="numero">📲 ${escapar(telefono)}</span>` : ''

@@ -2,7 +2,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { guardarAnunciosAutomaticos, guardarProducto, obtenerAnunciosAutomaticos } from '../models/anunciosAutomaticosApi'
+import { guardarAnunciosAutomaticos, guardarProducto, marcarEvento, obtenerAnunciosAutomaticos } from '../models/anunciosAutomaticosApi'
 import AnunciosAutomaticos from './AnunciosAutomaticos'
 
 vi.mock('../models/anunciosAutomaticosApi', () => ({
@@ -11,6 +11,7 @@ vi.mock('../models/anunciosAutomaticosApi', () => ({
   guardarProducto: vi.fn(),
   quitarProducto: vi.fn(),
   simularFecha: vi.fn(),
+  marcarEvento: vi.fn(),
 }))
 
 const FESTIVOS = [
@@ -67,13 +68,48 @@ describe('AnunciosAutomaticos', () => {
     const formulario = screen.getByRole('form', { name: 'Producto para Navidad' })
     await userEvent.type(within(formulario).getByLabelText('¿Qué vas a vender este día?'), 'Set de perfumes a S/ 89')
     await userEvent.upload(
-      within(formulario).getByLabelText('Foto del producto (opcional)'),
+      within(formulario).getByLabelText('Fotos del producto (opcional)'),
       new File(['png'], 'perfume.png', { type: 'image/png' }),
     )
     await userEvent.click(within(formulario).getByRole('button', { name: 'Guardar' }))
 
     // La foto se lee con FileReader (asíncrono): se espera a que se guarde.
-    await vi.waitFor(() => expect(guardarProducto).toHaveBeenCalledWith('NAVIDAD', 'Set de perfumes a S/ 89', expect.stringMatching(/^data:image\/png;base64,/)))
+    await vi.waitFor(() => expect(guardarProducto).toHaveBeenCalledWith('NAVIDAD', 'Set de perfumes a S/ 89', [expect.stringMatching(/^data:image\/png;base64,/)]))
     expect(await screen.findByText(/Set de perfumes a S\/ 89/)).toBeInTheDocument()
+  })
+
+  it('solo una fecha abierta a la vez, hasta 3 fotos y solo imágenes', async () => {
+    URL.createObjectURL = vi.fn(() => 'blob:foto')
+    URL.revokeObjectURL = vi.fn()
+    obtenerAnunciosAutomaticos.mockResolvedValue({ activo: true, festivos: FESTIVOS, eventos: [], listos: [] })
+    render(<AnunciosAutomaticos />)
+
+    const botones = await screen.findAllByRole('button', { name: '+ ¿Qué vas a vender este día?' })
+    await userEvent.click(botones[0])
+    expect(screen.getByRole('form', { name: 'Producto para Navidad' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: '+ ¿Qué vas a vender este día?' }))
+    expect(screen.queryByRole('form', { name: 'Producto para Navidad' })).toBeNull()
+    const formulario = screen.getByRole('form', { name: 'Producto para Fin de Año' })
+
+    const imagen = (nombre) => new File(['x'], nombre, { type: 'image/png' })
+    await userEvent.upload(within(formulario).getByLabelText('Fotos del producto (opcional)'),
+      [imagen('1.png'), imagen('2.png'), imagen('3.png'), imagen('4.png')])
+    expect(within(formulario).getAllByRole('img')).toHaveLength(3)
+    expect(within(formulario).getByText('Puedes subir hasta 3 fotos.')).toBeInTheDocument()
+    expect(within(formulario).queryByLabelText('Fotos del producto (opcional)')).toBeNull()
+  })
+
+  it('cada evento propio tiene su casilla de anuncio sugerido (viene desmarcada)', async () => {
+    const evento = { codigo: 'CAMPANA_12', nombre: 'Aniversario', fecha: '2026-12-03', activo: false }
+    obtenerAnunciosAutomaticos.mockResolvedValue({ activo: true, festivos: FESTIVOS, eventos: [evento], listos: [] })
+    marcarEvento.mockResolvedValue({ activo: true, festivos: FESTIVOS, eventos: [{ ...evento, activo: true }], listos: [] })
+    render(<AnunciosAutomaticos />)
+
+    const casilla = await screen.findByRole('checkbox', { name: 'Crear anuncio sugerido para Aniversario' })
+    expect(casilla).not.toBeChecked()
+    await userEvent.click(casilla)
+
+    expect(marcarEvento).toHaveBeenCalledWith(12, true)
+    expect(await screen.findByRole('checkbox', { name: 'Crear anuncio sugerido para Aniversario' })).toBeChecked()
   })
 })

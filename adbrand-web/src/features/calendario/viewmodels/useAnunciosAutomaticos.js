@@ -1,24 +1,19 @@
 // ViewModel: anuncios automáticos. Apagados por defecto; al encenderlos, todos los festivos quedan activos y el
 // dueño desmarca los que no quiera. Cada anuncio creado gasta tokens de su plan (se avisa en amarillo).
+import { leerImagen } from '../../../shared/services/leerImagen'
 import { useEffect, useRef, useState } from 'react'
 import {
   guardarAnunciosAutomaticos,
   guardarProducto,
   obtenerAnunciosAutomaticos,
+  marcarEvento,
   quitarProducto,
 } from '../models/anunciosAutomaticosApi'
 
-const TIPOS_FOTO = ['image/jpeg', 'image/png']
+// Solo imágenes JPG o PNG. Hasta 3 fotos por fecha.
+export const TIPOS_FOTO = ['image/jpeg', 'image/png']
+export const MAXIMO_FOTOS = 3
 const TAMANO_MAXIMO_FOTO = 5 * 1024 * 1024
-
-function leerFoto(archivo) {
-  return new Promise((resolver, rechazar) => {
-    const lector = new FileReader()
-    lector.onload = () => resolver(String(lector.result))
-    lector.onerror = () => rechazar(lector.error)
-    lector.readAsDataURL(archivo)
-  })
-}
 
 export function useAnunciosAutomaticos() {
   const [preferencia, setPreferencia] = useState(null)
@@ -75,27 +70,50 @@ export function useAnunciosAutomaticos() {
     }
   }
 
-  // El producto a promocionar en una fecha. "archivo" es la foto (opcional, JPG o PNG de hasta 5 MB).
-  async function elegirProducto(clave, descripcion, archivo) {
-    if (archivo && !TIPOS_FOTO.includes(archivo.type)) {
-      setAviso({ tipo: 'error', texto: 'La foto debe ser JPG o PNG.' })
+  // El producto a promocionar en una fecha. "archivos": hasta 3 fotos (opcionales; JPG o PNG de hasta 5 MB).
+  async function elegirProducto(clave, descripcion, archivos = []) {
+    const lista = (Array.isArray(archivos) ? archivos : [archivos]).filter(Boolean)
+    if (lista.length > MAXIMO_FOTOS) {
+      setAviso({ tipo: 'error', texto: `Puedes subir hasta ${MAXIMO_FOTOS} fotos.` })
       return false
     }
-    if (archivo && archivo.size > TAMANO_MAXIMO_FOTO) {
-      setAviso({ tipo: 'error', texto: 'La foto puede pesar hasta 5 MB.' })
+    if (lista.some((archivo) => !TIPOS_FOTO.includes(archivo.type))) {
+      setAviso({ tipo: 'error', texto: 'Solo se aceptan imágenes JPG o PNG.' })
+      return false
+    }
+    if (lista.some((archivo) => archivo.size > TAMANO_MAXIMO_FOTO)) {
+      setAviso({ tipo: 'error', texto: 'Cada foto puede pesar hasta 5 MB.' })
       return false
     }
     setGuardando(true)
     setAviso(null)
     try {
-      const foto = archivo ? await leerFoto(archivo) : null
-      setPreferencia(await guardarProducto(clave, descripcion, foto))
+      const fotos = await Promise.all(lista.map(leerImagen))
+      setPreferencia(await guardarProducto(clave, descripcion, fotos))
       return true
     } catch (e) {
       setAviso({ tipo: 'error', texto: e?.message || 'No se pudo guardar el producto.' })
       return false
     } finally {
       setGuardando(false)
+    }
+  }
+
+  // "CAMPANA_12": marca o desmarca el anuncio sugerido del evento 12. Se ve al instante y se guarda por detrás.
+  async function alternarEvento(codigo) {
+    const id = Number(String(codigo).replace('CAMPANA_', ''))
+    const evento = preferencia?.eventos?.find((e) => e.codigo === codigo)
+    if (!id || !evento) return
+    const activo = !evento.activo
+    setPreferencia((actual) => ({
+      ...actual,
+      eventos: actual.eventos.map((e) => (e.codigo === codigo ? { ...e, activo } : e)),
+    }))
+    try {
+      setPreferencia(await marcarEvento(id, activo))
+    } catch (e) {
+      setAviso({ tipo: 'error', texto: e?.message || 'No se pudo guardar el evento.' })
+      setPreferencia(await obtenerAnunciosAutomaticos().catch(() => preferencia))
     }
   }
 
@@ -110,5 +128,5 @@ export function useAnunciosAutomaticos() {
     }
   }
 
-  return { preferencia, guardando, aviso, alternar, alternarFestivo, elegirProducto, borrarProducto }
+  return { preferencia, guardando, aviso, alternar, alternarFestivo, elegirProducto, borrarProducto, alternarEvento }
 }

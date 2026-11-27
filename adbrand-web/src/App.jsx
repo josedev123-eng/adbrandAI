@@ -1,3 +1,4 @@
+import CampanaAvisos from './features/avisos/views/CampanaAvisos'
 import { guardarOfertaSugerida } from './features/contenido/models/ofertaSugerida'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import LandingView from './features/landing/views/LandingView'
@@ -324,7 +325,11 @@ function App() {
               </>
             )}
           </span>
-          <span className="barra-fecha">{fechaDeHoy}</span>
+          <span className="barra-derecha">
+            <span className="barra-fecha">{fechaDeHoy}</span>
+            {/* Avisos: los mismos que llegan al celular y, si son importantes, por correo. */}
+            <CampanaAvisos pantalla={pantalla} irA={setPantalla} />
+          </span>
         </div>
         <AvisoConexion />
         {/* key: al cambiar de pantalla, el aviso de error se reinicia */}

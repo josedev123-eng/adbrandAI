@@ -224,7 +224,8 @@
 .anuncios-auto-listos ul { margin: 0; padding-left: 4px; list-style: none; display: flex; flex-direction: column; gap: 4px; }
 .anuncios-auto-listos small { color: var(--muted); }
 .anuncios-auto-simular { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; padding-top: 6px; border-top: 1px dashed var(--line); }
-.anuncio-auto-casilla { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer; }
+/* Solo el cuadrito y su texto responden al clic (antes toda la fila, y se marcaba sin querer). */
+.anuncio-auto-casilla { display: inline-flex; align-self: flex-start; width: auto; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer; }
 
 /* Producto por fecha en los anuncios automáticos. */
 .anuncios-auto-festivos li { display: flex; flex-direction: column; gap: 4px; }
@@ -254,3 +255,28 @@
 .calendario-simular { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
 .calendario-simulando .calendario-celda:not(.calendario-celda-vacia) { cursor: crosshair; }
 .calendario-simulando .calendario-celda:not(.calendario-celda-vacia):hover { outline: 2px dashed var(--ia, #b5179e); }
+
+/* Foto del producto de una fecha: un botón con la vista previa en vez del "Elegir archivo" del navegador. */
+.producto-fecha-foto {
+  position: relative; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px;
+  border: 1px dashed var(--borde, #d1d5db); cursor: pointer; font-weight: 600; color: var(--primario, #4f46e5);
+}
+.producto-fecha-foto:hover { background: var(--primario-suave, #eef2ff); }
+.producto-fecha-foto input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.producto-fecha-foto img { width: 40px; height: 40px; object-fit: cover; border-radius: 8px; }
+.producto-fecha-foto > span[aria-hidden] { font-size: 1.4rem; }
+.producto-fecha-ayuda { color: var(--muted); font-size: 0.8rem; }
+.chip-producto { font-size: 0.85rem; margin-left: 4px; }
+.anuncios-auto-chips li { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+
+/* Miniaturas de las fotos elegidas (hasta 3), cada una con su botón para quitarla. */
+.producto-fecha-fotos { list-style: none; display: flex; gap: 8px; margin: 0; padding: 0; }
+.producto-fecha-fotos li { position: relative; }
+.producto-fecha-fotos img { width: 56px; height: 56px; object-fit: cover; border-radius: 10px; display: block; }
+.producto-fecha-fotos button {
+  position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%; border: none;
+  background: #111827; color: #fff; font-size: 14px; line-height: 22px; padding: 0; cursor: pointer;
+}
+
+.anuncios-auto-nota { margin: 0 0 8px; color: var(--muted); font-size: 0.85rem; }
+.evento-nombre { display: inline-flex; align-items: center; gap: 8px; }

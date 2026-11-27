@@ -13,6 +13,7 @@ import {
   versionesOpcion,
 } from '../models/anunciosApi'
 import { guardarPantallaCrearAnuncio, leerPantallaCrearAnuncio } from '../models/pantallaCrearAnuncio'
+import { leerImagen } from '../../../shared/services/leerImagen'
 import { comoDataUrl } from './useImagenConMarca'
 import { generacionActual, iniciarGeneracion, olvidarGeneracion } from '../models/generacionEnCurso'
 
@@ -27,7 +28,9 @@ function validar(solicitud) {
 }
 
 // Foto del producto (opcional): JPG o PNG de hasta 5 MB.
-const TIPOS_FOTO = ['image/jpeg', 'image/png']
+// Hasta 3 fotos del producto, solo imágenes JPG o PNG.
+export const TIPOS_FOTO = ['image/jpeg', 'image/png']
+export const MAXIMO_FOTOS = 3
 const TAMANO_MAXIMO_FOTO = 5 * 1024 * 1024
 
 export function useGenerarAnuncio() {
@@ -122,25 +125,41 @@ export function useGenerarAnuncio() {
     setSolicitud((actual) => ({ ...actual, ocasion: undefined }))
   }
 
-  // La foto de lo que vende: las 4 opciones la usan en vez de una imagen inventada por la IA.
-  function ponerFoto(archivo) {
-    if (!archivo) return
-    if (!TIPOS_FOTO.includes(archivo.type)) {
-      setErrores((actuales) => ({ ...actuales, foto: 'Sube tu foto en JPG o PNG.' }))
-      return
-    }
-    if (archivo.size > TAMANO_MAXIMO_FOTO) {
-      setErrores((actuales) => ({ ...actuales, foto: 'La foto puede pesar hasta 5 MB.' }))
-      return
-    }
-    const lector = new FileReader()
-    lector.onload = () => cambiarCampo('foto', String(lector.result))
-    lector.onerror = () => setErrores((actuales) => ({ ...actuales, foto: 'No pudimos leer tu foto. Prueba con otra.' }))
-    lector.readAsDataURL(archivo)
+  // Las fotos de lo que vende (hasta 3): las opciones las usan en vez de una imagen inventada por la IA, cada una
+  // con una foto distinta. Se guardan como "foto" (la principal) y "fotosExtra" (las otras).
+  const fotos = [solicitud.foto, ...(solicitud.fotosExtra ?? [])].filter(Boolean)
+
+  function ponerFotos(lista) {
+    setSolicitud((actual) => ({ ...actual, foto: lista[0], fotosExtra: lista.length > 1 ? lista.slice(1) : undefined }))
   }
 
-  function quitarFoto() {
-    cambiarCampo('foto', undefined)
+  async function ponerFoto(archivos) {
+    const elegidos = [...(archivos?.length !== undefined ? archivos : [archivos])].filter(Boolean)
+    if (elegidos.length === 0) return
+    setErrores((actuales) => ({ ...actuales, foto: undefined }))
+    if (elegidos.some((archivo) => !TIPOS_FOTO.includes(archivo.type))) {
+      setErrores((actuales) => ({ ...actuales, foto: 'Solo se aceptan imágenes JPG o PNG.' }))
+      return
+    }
+    if (elegidos.some((archivo) => archivo.size > TAMANO_MAXIMO_FOTO)) {
+      setErrores((actuales) => ({ ...actuales, foto: 'Cada foto puede pesar hasta 5 MB.' }))
+      return
+    }
+    const libres = MAXIMO_FOTOS - fotos.length
+    try {
+      const nuevas = await Promise.all(elegidos.slice(0, Math.max(0, libres)).map(leerImagen))
+      ponerFotos([...fotos, ...nuevas])
+      if (elegidos.length > libres) {
+        setErrores((actuales) => ({ ...actuales, foto: `Puedes subir hasta ${MAXIMO_FOTOS} fotos.` }))
+      }
+    } catch {
+      setErrores((actuales) => ({ ...actuales, foto: 'No pudimos leer tu foto. Prueba con otra.' }))
+    }
+  }
+
+  function quitarFoto(indice = 0) {
+    ponerFotos(fotos.filter((_, i) => i !== indice))
+    setErrores((actuales) => ({ ...actuales, foto: undefined }))
   }
 
   function cambiarCampo(campo, valor) {
@@ -348,6 +367,7 @@ export function useGenerarAnuncio() {
     historial,
     retocando,
     cambiarCampo,
+    fotos,
     ponerFoto,
     quitarFoto,
     cambiarInstruccion,

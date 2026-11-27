@@ -11,8 +11,14 @@ export function guardarAnunciosAutomaticos(activo, festivosExcluidos) {
 }
 
 // El producto a promocionar en una fecha ("clave": código del festivo o CAMPANA_<id>): una línea y una foto opcional.
-export function guardarProducto(clave, descripcion, foto) {
-  return apiRequest(`/anuncios-automaticos/productos/${clave}`, { method: 'PUT', body: { descripcion, foto } })
+// "fotos": hasta 3 (data URL JPG o PNG); la primera es la principal.
+export function guardarProducto(clave, descripcion, fotos = []) {
+  return apiRequest(`/anuncios-automaticos/productos/${clave}`, { method: 'PUT', body: { descripcion, fotos } })
+}
+
+// Marca o desmarca el anuncio sugerido de un evento propio.
+export function marcarEvento(campanaId, activo) {
+  return apiRequest(`/anuncios-automaticos/eventos/${campanaId}`, { method: 'PUT', body: { activo } })
 }
 
 export function quitarProducto(clave) {

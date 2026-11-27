@@ -74,3 +74,10 @@
 .video-opcion > button, .publicar-videos .video-ia > button { width: 100%; min-height: 48px; }
 .video-ia-listo { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
 .video-ia-listo video { align-self: center; }
+
+/* Cuando el video con IA ya está listo, ocupa todo el ancho y se centra (antes quedaba a la derecha con un gran
+   espacio vacío a la izquierda). */
+.publicar-videos > .video-ia:has(.video-ia-listo) { grid-column: 1 / -1; align-items: center; }
+.publicar-videos > .video-ia:has(.video-ia-listo) > * { width: 100%; max-width: 360px; }
+.video-ia-listo { align-items: center; }
+.video-ia-listo > button { width: 100%; max-width: 360px; }

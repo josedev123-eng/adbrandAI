@@ -41,6 +41,10 @@ function campanaVacia() {
   return { nombre: '', color: '#4F46E5', tipo: 'CAMPANA', fechaInicio: hoyIso(), fechaFin: hoyIso(), anuncioAuto: false }
 }
 
+// "Simular un día" solo para la presentación: se muestra si el .env de la web tiene VITE_SIMULAR_DIA=true
+// (crea anuncios de verdad y gasta tokens, por eso no sale a los usuarios).
+const SIMULAR_DIA = import.meta.env.VITE_SIMULAR_DIA === 'true'
+
 export default function CalendarioView({ alCrearAnuncio }) {
   const {
     mes,
@@ -76,6 +80,8 @@ export default function CalendarioView({ alCrearAnuncio }) {
   const [aviso, setAviso] = useState(null)
   const [nuevaCampana, setNuevaCampana] = useState(campanaVacia())
   const [avisoCampana, setAvisoCampana] = useState(null)
+  // Cambia al crear un evento: así la lista de anuncios automáticos se vuelve a cargar con él.
+  const [eventosCreados, setEventosCreados] = useState(0)
 
   const totalDias = diasDelMes(mes)
   const huecos = primerDiaSemana(mes)
@@ -144,7 +150,12 @@ export default function CalendarioView({ alCrearAnuncio }) {
     setAvisoCampana(null)
     const guardada = await agregarCampana(nuevaCampana)
     if (guardada) {
-      setAvisoCampana({ tipo: 'exito', texto: 'Campaña creada.' })
+      // Se dice claro si quedó con anuncio sugerido o no (la casilla viene desmarcada).
+      setAvisoCampana({
+        tipo: 'exito',
+        texto: nuevaCampana.anuncioAuto ? 'Creada · con anuncio sugerido.' : 'Creada · sin anuncio sugerido.',
+      })
+      setEventosCreados((n) => n + 1)
       setNuevaCampana(campanaVacia())
     }
   }
@@ -158,7 +169,7 @@ export default function CalendarioView({ alCrearAnuncio }) {
 
       <MesContenido alCrearAnuncio={alCrearAnuncio} />
 
-      <AnunciosAutomaticos key={simulacion.version} />
+      <AnunciosAutomaticos key={`${simulacion.version}-${eventosCreados}`} />
 
       <section className="tarjeta calendario">
         <div className="calendario-barra">
@@ -169,7 +180,7 @@ export default function CalendarioView({ alCrearAnuncio }) {
           <button type="button" className="boton-secundario" onClick={() => cambiarMes(1)} aria-label="Mes siguiente">
             →
           </button>
-          {import.meta.env.DEV && (
+          {SIMULAR_DIA && (
             <div className="calendario-simular">
               <button
                 type="button"

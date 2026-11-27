@@ -116,14 +116,29 @@ describe('GenerarAnuncioView (Generar → Elegir)', () => {
   it('deja agregar una foto del producto y la manda para que las 4 opciones la usen', async () => {
     render(<GenerarAnuncioView />)
     const foto = new File(['png'], 'pan.png', { type: 'image/png' })
-    await userEvent.upload(screen.getByLabelText('Agregar una foto de tu producto'), foto)
+    await userEvent.upload(screen.getByLabelText('Subir fotos de tu producto'), foto)
 
-    expect(await screen.findByRole('img', { name: 'Foto de tu producto' })).toHaveAttribute('src', expect.stringMatching(/^data:image\/png;base64,/))
+    expect(await screen.findByRole('img', { name: 'Foto de tu producto 1' })).toHaveAttribute('src', expect.stringMatching(/^data:image\/png;base64,/))
     await pedirOpciones()
     expect(generarOpciones).toHaveBeenCalledWith(expect.objectContaining({ foto: expect.stringMatching(/^data:image\/png/) }))
 
-    await userEvent.click(screen.getByRole('button', { name: 'Quitar foto' }))
-    expect(screen.queryByRole('img', { name: 'Foto de tu producto' })).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Quitar la foto 1' }))
+    expect(screen.queryByRole('img', { name: 'Foto de tu producto 1' })).toBeNull()
+  })
+
+  it('hasta 3 fotos: la primera es la principal y las otras van como extra', async () => {
+    render(<GenerarAnuncioView />)
+    const imagen = (nombre) => new File(['png'], nombre, { type: 'image/png' })
+    await userEvent.upload(screen.getByLabelText('Subir fotos de tu producto'), [imagen('1.png'), imagen('2.png'), imagen('3.png'), imagen('4.png')])
+
+    expect(await screen.findByRole('img', { name: 'Foto de tu producto 3' })).toBeInTheDocument()
+    expect(screen.getByText('Puedes subir hasta 3 fotos.')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Subir fotos de tu producto')).toBeNull()
+    await pedirOpciones()
+    expect(generarOpciones).toHaveBeenCalledWith(expect.objectContaining({
+      foto: expect.stringMatching(/^data:image\/png/),
+      fotosExtra: [expect.stringMatching(/^data:image\/png/), expect.stringMatching(/^data:image\/png/)],
+    }))
   })
 
   it('HU 67: si la escena con la foto no se pudo, explica que se usó la foto tal cual', async () => {
@@ -142,10 +157,10 @@ describe('GenerarAnuncioView (Generar → Elegir)', () => {
 
   it('una foto que no es JPG ni PNG se rechaza', async () => {
     render(<GenerarAnuncioView />)
-    await userEvent.upload(screen.getByLabelText('Agregar una foto de tu producto'), new File(['x'], 'a.gif', { type: 'image/gif' }), {
+    await userEvent.upload(screen.getByLabelText('Subir fotos de tu producto'), new File(['x'], 'a.gif', { type: 'image/gif' }), {
       applyAccept: false,
     })
-    expect(await screen.findByText('Sube tu foto en JPG o PNG.')).toBeInTheDocument()
+    expect(await screen.findByText('Solo se aceptan imágenes JPG o PNG.')).toBeInTheDocument()
   })
 
   it('sin oferta no pide opciones', async () => {

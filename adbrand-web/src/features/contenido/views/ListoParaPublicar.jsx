@@ -9,7 +9,10 @@ import IconoCandado, { IncluidoEnPlan } from '../../../shared/components/IconoCa
 
 // HU 64: "Tu oferta, sin multas". Lo que conviene corregir según las reglas de publicidad (INDECOPI),
 // con campos para completar hasta cuándo vale y cuántas unidades hay; se agregan solos al texto.
-function RevisionLegal({ observaciones, condiciones, alCambiar }) {
+function RevisionLegal({ observaciones, condiciones, alCambiar, vigenciaSugerida }) {
+  // Si el anuncio está en el calendario, su fecha ya se usó: no se vuelve a pedir (se puede cambiar).
+  const [cambiarFecha, setCambiarFecha] = useState(false)
+  const delCalendario = Boolean(vigenciaSugerida) && condiciones.hasta === vigenciaSugerida
   if (observaciones.length === 0) {
     return (
       <p className="publicar-legal-ok">
@@ -38,7 +41,15 @@ function RevisionLegal({ observaciones, condiciones, alCambiar }) {
       </ul>
       {(pideFecha || pideStock) && (
         <div className="publicar-legal-campos">
-          {pideFecha && (
+          {pideFecha && delCalendario && !cambiarFecha && (
+            <p className="publicar-legal-sugerida">
+              Válido hasta el {condiciones.hasta.split('-').reverse().join('/')} (de tu calendario).{' '}
+              <button type="button" className="boton-enlace" onClick={() => setCambiarFecha(true)}>
+                Cambiar
+              </button>
+            </p>
+          )}
+          {pideFecha && (!delCalendario || cambiarFecha) && (
             <label className="campo">
               <span>Válido hasta</span>
               <input
@@ -197,6 +208,7 @@ export default function ListoParaPublicar({
         observaciones={publicacion.observaciones ?? []}
         condiciones={condiciones}
         alCambiar={cambiarCondicion}
+        vigenciaSugerida={publicacion.vigenciaSugerida}
       />
       <pre className="publicar-texto">{textoFinal}</pre>
       <ul className="publicar-hashtags" aria-label="Hashtags">

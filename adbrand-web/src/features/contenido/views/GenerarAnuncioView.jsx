@@ -61,6 +61,7 @@ export default function GenerarAnuncioView({ irAPerfil, irAPlanes, irAMisAnuncio
     historial,
     retocando,
     cambiarCampo,
+    fotos,
     ponerFoto,
     quitarFoto,
     cambiarInstruccion,
@@ -150,23 +151,29 @@ export default function GenerarAnuncioView({ irAPerfil, irAPlanes, irAMisAnuncio
 
           {/* Foto del producto (opcional): así el anuncio muestra lo que de verdad vende. */}
           <div className={errores.foto ? 'campo campo-foto campo-con-error' : 'campo campo-foto'}>
-            <span>Foto de tu producto (opcional)</span>
-            {solicitud.foto ? (
-              <div className="foto-producto">
-                <img src={solicitud.foto} alt="Foto de tu producto" />
-                <button type="button" className="boton-enlace" onClick={quitarFoto}>
-                  Quitar foto
-                </button>
-              </div>
-            ) : (
+            <span>Fotos de tu producto (opcional, hasta 3)</span>
+            {fotos.length > 0 && (
+              <ul className="fotos-producto" aria-label="Fotos de tu producto">
+                {fotos.map((foto, indice) => (
+                  <li key={indice}>
+                    <img src={foto} alt={`Foto de tu producto ${indice + 1}`} />
+                    <button type="button" onClick={() => quitarFoto(indice)} aria-label={`Quitar la foto ${indice + 1}`}>
+                      ×
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {fotos.length < 3 && (
               <label className="foto-subir">
-                📷 Agregar una foto
+                📷 {fotos.length === 0 ? 'Subir fotos' : 'Agregar otra foto'}
                 <input
                   type="file"
+                  multiple
                   accept="image/png,image/jpeg"
-                  aria-label="Agregar una foto de tu producto"
+                  aria-label="Subir fotos de tu producto"
                   onChange={(e) => {
-                    ponerFoto(e.target.files?.[0])
+                    ponerFoto(e.target.files)
                     e.target.value = ''
                   }}
                 />
@@ -176,7 +183,7 @@ export default function GenerarAnuncioView({ irAPerfil, irAPlanes, irAMisAnuncio
               <small className="campo-error">{errores.foto}</small>
             ) : (
               <small className="campo-ayuda">
-                Sube la foto de lo que promocionas. Se usa tal cual, o si en tu pedido dices dónde ponerlo (por ej. "mi torta en una fiesta"), la IA arma esa escena con tu producto en 2 de las opciones (planes de pago).
+                Sube hasta 3 fotos (JPG o PNG) de lo que promocionas; cada opción usa una distinta. Se usan tal cual, o si en tu pedido dices dónde ponerlo (por ej. "mi torta en una fiesta"), la IA arma esa escena con tu producto en 2 de las opciones (planes de pago).
               </small>
             )}
           </div>
