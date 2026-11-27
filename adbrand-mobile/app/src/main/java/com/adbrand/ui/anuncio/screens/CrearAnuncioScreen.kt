@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -28,7 +27,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
@@ -73,7 +71,6 @@ import com.adbrand.core.theme.VioletaAdbrand
 import com.adbrand.core.theme.VioletaClaro
 import com.adbrand.domain.model.AnuncioGenerado
 import com.adbrand.domain.model.OpcionAnuncio
-import com.adbrand.domain.model.RedSocial
 import com.adbrand.ui.anuncio.components.ImagenIa
 import com.adbrand.ui.anuncio.viewmodel.CrearAnuncioEstado
 import com.adbrand.ui.anuncio.viewmodel.CrearAnuncioViewModel
@@ -182,23 +179,6 @@ fun CrearAnuncioScreen(
                     alElegir = viewModel::ponerFoto,
                     alQuitar = viewModel::quitarFoto
                 )
-
-                Text(
-                    text = "Red social",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = TextoSecundario
-                )
-
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    RedSocial.entries.forEach { red ->
-                        TarjetaRedSocial(
-                            red = red,
-                            seleccionado = estado.redSocial == red,
-                            modifier = Modifier.weight(1f),
-                            alElegir = { viewModel.actualizarRedSocial(red) }
-                        )
-                    }
-                }
             }
         }
 
@@ -751,7 +731,6 @@ private fun ContenidoAnuncio(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         ChipSuave(texto = "Tono ${anuncio.tono.etiqueta.lowercase()}")
-        ChipSuave(texto = anuncio.redSocial.etiqueta)
         if (anuncio.simulado) {
             ChipSuave(
                 texto = "Simulado",
@@ -984,71 +963,6 @@ private fun FilaVersion(
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (destacado) TextoPrincipal else TextoSecundario
             )
-        }
-    }
-}
-
-// ---------------------------------------------------------------------------
-// Selector de red social
-// ---------------------------------------------------------------------------
-
-@Composable
-private fun RowScope.TarjetaRedSocial(
-    red: RedSocial,
-    seleccionado: Boolean,
-    modifier: Modifier = Modifier,
-    alElegir: () -> Unit
-) {
-    Surface(
-        modifier = modifier.clickable(onClick = alElegir),
-        shape = RoundedCornerShape(16.dp),
-        color = if (seleccionado) IndigoClaro else SuperficieBlanca,
-        border = BorderStroke(
-            width = if (seleccionado) 1.5.dp else 1.dp,
-            color = if (seleccionado) IndigoAdbrand else BordeSuave
-        )
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(9.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(32.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(if (seleccionado) IndigoAdbrand else IndigoClaro),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = red.iniciales,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (seleccionado) Blanco else IndigoOscuro,
-                    fontWeight = FontWeight.ExtraBold
-                )
-            }
-            Text(
-                text = red.etiqueta,
-                style = MaterialTheme.typography.labelLarge,
-                color = if (seleccionado) IndigoOscuro else TextoPrincipal
-            )
-            Spacer(modifier = Modifier.weight(1f))
-            if (seleccionado) {
-                Box(
-                    modifier = Modifier
-                        .size(18.dp)
-                        .clip(CircleShape)
-                        .background(IndigoAdbrand),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Check,
-                        contentDescription = null,
-                        tint = Blanco,
-                        modifier = Modifier.size(12.dp)
-                    )
-                }
-            }
         }
     }
 }
