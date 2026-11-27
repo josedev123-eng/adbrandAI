@@ -114,3 +114,8 @@
 .consumo-alertas-admin li.alerta-agotado { border-left-color: var(--bad, #b91c1c); }
 .consumo-alertas-admin li small { grid-column: 1; color: var(--muted); font-size: 0.8rem; }
 .consumo-alertas-admin li .boton-enlace { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+
+/* Cada aviso de "cerca del límite" se puede marcar como revisado y desaparece. */
+.consumo-alertas-cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.consumo-alertas li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.consumo-alertas li .boton-enlace { white-space: nowrap; }

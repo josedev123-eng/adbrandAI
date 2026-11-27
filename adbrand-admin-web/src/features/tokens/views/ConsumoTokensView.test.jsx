@@ -50,6 +50,18 @@ describe('ConsumoTokensView (HU-17)', () => {
     expect(screen.getByText(/octubre de 2026/)).toBeInTheDocument()
   })
 
+  it('un aviso de cerca del límite se marca como revisado y desaparece', async () => {
+    localStorage.clear()
+    const alerta = { usuario_id: 1, empresa: 'Panadería Doña Rosa', tokens: 9000, limite: 10000, porcentaje: 90 }
+    obtenerConsumoActual.mockResolvedValue(consumoCon(9000, [ROSA], [alerta]))
+    render(<ConsumoTokensView />)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Marcar como revisada la alerta de Panadería Doña Rosa' }))
+
+    expect(screen.queryByText(/consumió el 90/)).toBeNull()
+    localStorage.clear()
+  })
+
   it('avisa cuando ninguna empresa usó la IA este mes', async () => {
     obtenerConsumoActual.mockResolvedValue(consumoCon(0))
     render(<ConsumoTokensView />)

@@ -7,18 +7,31 @@ import './ConsumoTokensView.css'
 import Cargando from '../../../shared/components/Cargando'
 import SinResultados from '../../../shared/components/SinResultados'
 
-function AlertasConsumo({ alertas }) {
+function AlertasConsumo({ alertas, alRevisar }) {
   if (!alertas?.length) return null
   // Si alguna ya pasó el 100 % se pinta como error; si no, como advertencia.
   const excedida = alertas.some((alerta) => alerta.porcentaje >= 100)
   return (
     <div className={`consumo-alertas ${excedida ? 'consumo-alertas-excedida' : ''}`} role="alert">
-      <strong>Consumo cerca del límite mensual</strong>
+      <div className="consumo-alertas-cabecera">
+        <strong>Consumo cerca del límite mensual</strong>
+        {alertas.length > 1 && (
+          <button type="button" className="boton-enlace" onClick={() => alRevisar(alertas)}>
+            Marcar todas como revisadas
+          </button>
+        )}
+      </div>
       <ul>
         {alertas.map((alerta) => (
           <li key={alerta.usuario_id} className={alerta.porcentaje >= 100 ? 'consumo-alerta-excedida' : undefined}>
-            {alerta.empresa} consumió el {formatearPorcentaje(alerta.porcentaje)}% de su límite mensual (
-            {formatearTokens(alerta.tokens)} de {formatearTokens(alerta.limite)} tokens)
+            <span>
+              {alerta.empresa} consumió el {formatearPorcentaje(alerta.porcentaje)}% de su límite mensual (
+              {formatearTokens(alerta.tokens)} de {formatearTokens(alerta.limite)} tokens)
+            </span>
+            <button type="button" className="boton-enlace" onClick={() => alRevisar([alerta])}
+              aria-label={`Marcar como revisada la alerta de ${alerta.empresa}`}>
+              ✓ Revisada
+            </button>
           </li>
         ))}
       </ul>
@@ -170,7 +183,7 @@ function ImagenesDelMes({ imagenes }) {
 }
 
 export default function ConsumoTokensView() {
-  const { consumo, cargando, error, actualizando, actualizar, leerAlerta } = useConsumoTokens()
+  const { consumo, cargando, error, actualizando, actualizar, leerAlerta, alertasVisibles, marcarRevisada } = useConsumoTokens()
 
   return (
     <main className="pagina pagina-consumo">
@@ -197,7 +210,7 @@ export default function ConsumoTokensView() {
             <span className="consumo-total-etiqueta">tokens</span>
           </section>
 
-          <AlertasConsumo alertas={consumo.alertas} />
+          <AlertasConsumo alertas={alertasVisibles} alRevisar={marcarRevisada} />
 
           <section className="tarjeta">
             <h2>Por empresa</h2>

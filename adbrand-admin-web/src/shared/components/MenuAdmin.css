@@ -54,3 +54,11 @@
   .menu-contenido { min-height: 0; }
   .menu-secciones { min-height: 0; overflow-y: auto; overflow-x: hidden; margin-right: -6px; padding-right: 6px; }
 }
+
+/* Barra de desplazamiento del menú: fina y casi invisible; se nota solo al pasar el mouse. */
+.menu-admin, .menu-secciones { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+.menu-admin:hover, .menu-secciones:hover { scrollbar-color: rgba(100, 100, 120, 0.35) transparent; }
+.menu-admin::-webkit-scrollbar, .menu-secciones::-webkit-scrollbar { width: 6px; }
+.menu-admin::-webkit-scrollbar-track, .menu-secciones::-webkit-scrollbar-track { background: transparent; }
+.menu-admin::-webkit-scrollbar-thumb, .menu-secciones::-webkit-scrollbar-thumb { background: transparent; border-radius: 999px; }
+.menu-admin:hover::-webkit-scrollbar-thumb, .menu-secciones:hover::-webkit-scrollbar-thumb { background: rgba(100, 100, 120, 0.35); }
