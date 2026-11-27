@@ -159,6 +159,8 @@ function App() {
 
   function irAVerificar(correo, desdeLogin) {
     setPorVerificar({ correo, desdeLogin })
+    // Recién creada la cuenta, "atrás" del navegador vuelve al inicio de sesión (no a la presentación ni al registro).
+    if (!desdeLogin) navegar(RUTAS_PUBLICAS.login, { reemplazar: true })
     setPantallaPublica('verificar')
   }
 
@@ -336,7 +338,7 @@ function App() {
           >
             {pantalla === 'inicio' && <InicioView empresa={usuario.nombreEmpresa} alAbrir={setPantalla} />}
             {pantalla === 'perfil' && <PerfilNegocioView />}
-            {pantalla === 'anuncio' && <GenerarAnuncioView irAPerfil={() => setPantalla('perfil')} irAPlanes={() => setPantalla('planes')} irAMiCuenta={() => setPantalla('cuenta')} />}
+            {pantalla === 'anuncio' && <GenerarAnuncioView irAPerfil={() => setPantalla('perfil')} irAPlanes={() => setPantalla('planes')} irAMisAnuncios={() => setPantalla('misAnuncios')} />}
             {pantalla === 'misAnuncios' && (
               <MisAnunciosView
                 alVerAvisos={limpiarAvisos}

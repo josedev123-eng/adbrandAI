@@ -9,6 +9,7 @@ import {
   ESTILOS_VISUALES,
 } from '../models/brandkitApi'
 import { obtenerPerfil } from '../../negocio/models/perfilNegocioApi'
+import { guardarKitEnCurso, leerKitEnCurso } from '../models/kitEnCurso'
 
 const FORMULARIO_VACIO = {
   nombreNegocio: '',
@@ -31,12 +32,40 @@ function validar(formulario) {
 }
 
 export function useSolicitarKitMarca() {
-  const [formulario, setFormulario] = useState(FORMULARIO_VACIO)
+  // Lo que había al salir de la pantalla (formulario, kit creado o el pedido que sigue en curso).
+  const [previo] = useState(leerKitEnCurso)
+  const [formulario, setFormulario] = useState(previo?.formulario ?? FORMULARIO_VACIO)
   const [errores, setErrores] = useState({})
-  const [kit, setKit] = useState(null)
-  const [mostrarResultado, setMostrarResultado] = useState(false)
+  const [kit, setKit] = useState(previo?.kit ?? null)
+  const [mostrarResultado, setMostrarResultado] = useState(Boolean(previo?.kit))
   const [aviso, setAviso] = useState(null)
-  const [generando, setGenerando] = useState(false)
+  const [generando, setGenerando] = useState(Boolean(previo?.promesa))
+
+  // Se guarda lo escrito para encontrarlo igual al volver de otra ventana.
+  useEffect(() => {
+    guardarKitEnCurso({ formulario })
+  }, [formulario])
+
+  // Si el kit se seguía creando al salir, se espera ese mismo pedido (no se pide otro).
+  useEffect(() => {
+    if (!previo?.promesa) return undefined
+    let activo = true
+    previo.promesa
+      .then((creado) => {
+        if (!activo) return
+        setKit(creado)
+        setMostrarResultado(true)
+        setAviso({ tipo: 'exito', texto: '¡Kit de Marca generado correctamente!' })
+        listarKitsMarca().then(setKitsGuardados).catch(() => {})
+      })
+      .catch((error) => activo && setAviso({ tipo: 'error', texto: error?.message || 'No se pudo generar el Kit de Marca.' }))
+      .finally(() => activo && setGenerando(false))
+    return () => {
+      activo = false
+    }
+    // Solo al abrir la pantalla.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   // HU-32: kits ya guardados de la empresa y si se está editando el kit abierto.
   const [kitsGuardados, setKitsGuardados] = useState([])
   const [editando, setEditando] = useState(false)
@@ -83,7 +112,13 @@ export function useSolicitarKitMarca() {
 
     setGenerando(true)
     try {
-      const creado = await generarKitMarca({ ...formulario })
+      const promesa = generarKitMarca({ ...formulario })
+      guardarKitEnCurso({ promesa, kit: null })
+      promesa.then(
+        (creado) => guardarKitEnCurso({ promesa: null, kit: creado }),
+        () => guardarKitEnCurso({ promesa: null }),
+      )
+      const creado = await promesa
       setKit(creado)
       // V77: el kit nuevo queda activo y el anterior deja de serlo.
       setKitsGuardados((actuales) => [...actuales.map((k) => ({ ...k, activo: false })), creado])

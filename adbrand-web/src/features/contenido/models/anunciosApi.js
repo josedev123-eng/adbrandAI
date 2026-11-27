@@ -60,12 +60,23 @@ export function retocarImagen(opcionId, instruccion) {
 }
 
 // Deshacer: volver a usar una versión anterior. Devuelve el mismo historial.
+// Las versiones (retoques) que ya tiene una opción: al volver a elegirla se ven otra vez.
+export function versionesOpcion(opcionId) {
+  return apiRequest(`/contenido/anuncios/opciones/${opcionId}/versiones`)
+}
+
 export function usarVersion(opcionId, numero) {
   return apiRequest(`/contenido/anuncios/opciones/${opcionId}/versiones/${numero}/usar`, { method: 'POST' })
 }
 
 // Listo para publicar: texto con hashtags (marca + rubro + Perú) y enlace "Pedir por WhatsApp" si hay celular.
 // HU 10: "red" pide la versión del anuncio para esa red (ya escrita al crearlo: no gasta tokens).
+// Interacciones (V88): el dueño copió, compartió o descargó su anuncio. Se avisa en segundo plano y, si falla,
+// no molesta al dueño (es solo para Métricas).
+export function registrarInteraccion(contenidoId, tipo, red) {
+  return apiRequest('/metricas/interacciones', { method: 'POST', body: { contenidoId, tipo, red } }).catch(() => {})
+}
+
 export function prepararPublicacion(id, red) {
   return apiRequest(`/contenido/anuncios/${id}/publicar${red ? `?red=${red}` : ''}`)
 }

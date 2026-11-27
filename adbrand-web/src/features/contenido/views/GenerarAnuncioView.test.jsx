@@ -6,6 +6,7 @@ import { elegirOpcion, generarOpciones, retocarImagen, usarVersion } from '../mo
 import { obtenerPerfil } from '../../negocio/models/perfilNegocioApi'
 import GenerarAnuncioView from './GenerarAnuncioView'
 import { olvidarGeneracion } from '../models/generacionEnCurso'
+import { olvidarPantallaCrearAnuncio } from '../models/pantallaCrearAnuncio'
 
 vi.mock('../models/anunciosApi', async (importOriginal) => ({
   ...(await importOriginal()),
@@ -14,6 +15,7 @@ vi.mock('../models/anunciosApi', async (importOriginal) => ({
   regenerarAnuncio: vi.fn(),
   retocarImagen: vi.fn(),
   usarVersion: vi.fn(),
+  versionesOpcion: vi.fn(() => Promise.resolve({ versiones: [] })),
   descargarImagenFinal: vi.fn(() => Promise.reject(new Error('sin diseño'))),
 }))
 
@@ -23,6 +25,9 @@ vi.mock('../../negocio/models/perfilNegocioApi', async (importOriginal) => ({
   ...(await importOriginal()),
   obtenerPerfil: vi.fn(() => Promise.resolve({ nombreComercial: 'Panadería Rosa' })),
 }))
+
+// Cada prueba empieza con la pantalla vacía (lo guardado de otra prueba no debe aparecer).
+beforeEach(() => olvidarPantallaCrearAnuncio())
 
 const ESTILOS = ['Foto realista', 'Ilustración', 'Minimalista', 'Colorido']
 
@@ -49,12 +54,31 @@ describe('GenerarAnuncioView (Generar → Elegir)', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     olvidarGeneracion()
+    olvidarPantallaCrearAnuncio()
     generarOpciones.mockResolvedValue({
       generacionId: 7,
       oferta: '2x1 en pan de yema',
       redSocial: 'INSTAGRAM',
       opciones: [1, 2, 3, 4].map((numero) => opcion(numero)),
     })
+  })
+
+  it('si va a otra ventana y vuelve, siguen las opciones y el anuncio elegido', async () => {
+    elegirOpcion.mockResolvedValue({
+      anuncio: { id: 50, texto: 'Texto de la opción 2', redSocial: 'INSTAGRAM', tono: 'CERCANO', simulado: false, estado: 'APROBADO', motivoRevision: null },
+      opcion: { ...opcion(2), elegida: true },
+    })
+    const { unmount } = render(<GenerarAnuncioView />)
+    await pedirOpciones()
+    await userEvent.click((await screen.findAllByRole('button', { name: /Elegir/ }))[1])
+    expect(await screen.findByText('Texto de la opción 2', { selector: '.resultado-texto' })).toBeInTheDocument()
+    unmount()
+
+    render(<GenerarAnuncioView />)
+
+    expect(screen.getByText('Texto de la opción 2', { selector: '.resultado-texto' })).toBeInTheDocument()
+    expect(screen.getAllByRole('img', { name: /Foto realista|Ilustración|Minimalista|Colorido|Tu anuncio/ }).length).toBeGreaterThan(0)
+    expect(screen.queryByText('Red social')).not.toBeInTheDocument()
   })
 
   it('muestra las 4 opciones con su imagen, su estilo y su texto', async () => {

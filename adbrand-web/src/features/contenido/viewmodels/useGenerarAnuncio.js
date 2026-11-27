@@ -10,7 +10,9 @@ import {
   regenerarAnuncio,
   retocarImagen,
   usarVersion,
+  versionesOpcion,
 } from '../models/anunciosApi'
+import { guardarPantallaCrearAnuncio, leerPantallaCrearAnuncio } from '../models/pantallaCrearAnuncio'
 import { comoDataUrl } from './useImagenConMarca'
 import { generacionActual, iniciarGeneracion, olvidarGeneracion } from '../models/generacionEnCurso'
 
@@ -21,7 +23,6 @@ function validar(solicitud) {
   const errores = {}
   if (!solicitud.oferta.trim()) errores.oferta = 'Escribe la oferta que quieres anunciar.'
   else if (solicitud.oferta.length > MAXIMO_OFERTA) errores.oferta = `Máximo ${MAXIMO_OFERTA} caracteres.`
-  if (!solicitud.redSocial) errores.redSocial = 'Selecciona la red social.'
   return errores
 }
 
@@ -34,9 +35,12 @@ export function useGenerarAnuncio() {
   // para que el texto y la imagen se ambienten en ella. Desde "Crear anuncio" directo no hay ocasión.
   // Si el dueño salió mientras se creaban las opciones, al volver se retoma ese pedido (sigue o ya terminó).
   const [alAbrir] = useState(generacionActual)
+  // Lo que había en pantalla la última vez (si el dueño fue a otra ventana y volvió).
+  // Si llega con una idea nueva (desde el calendario o una fecha especial), se empieza de cero con esa idea.
+  const [previo] = useState(() => (generacionActual() || leerOfertaSugerida() ? null : leerPantallaCrearAnuncio()))
   const [solicitud, setSolicitud] = useState(
     () =>
-      alAbrir?.solicitud ?? {
+      alAbrir?.solicitud ?? previo?.solicitud ?? {
         oferta: leerOfertaSugerida().slice(0, MAXIMO_OFERTA),
         redSocial: 'INSTAGRAM',
         ocasion: leerOcasionSugerida() || undefined,
@@ -44,12 +48,14 @@ export function useGenerarAnuncio() {
   )
   useEffect(() => olvidarOfertaSugerida(), [])
   const [errores, setErrores] = useState({})
-  const [opciones, setOpciones] = useState(() => (alAbrir?.estado === 'lista' ? (alAbrir.respuesta?.opciones ?? []) : []))
-  const [anuncio, setAnuncio] = useState(null)
-  const [opcionElegida, setOpcionElegida] = useState(null)
+  const [opciones, setOpciones] = useState(() =>
+    alAbrir?.estado === 'lista' ? (alAbrir.respuesta?.opciones ?? []) : (previo?.opciones ?? []),
+  )
+  const [anuncio, setAnuncio] = useState(previo?.anuncio ?? null)
+  const [opcionElegida, setOpcionElegida] = useState(previo?.opcionElegida ?? null)
   const [aviso, setAviso] = useState(null)
   // HU 67: por qué la foto se usó tal cual cuando se pidió una escena (plan gratis, tope o falla de la IA).
-  const [avisoFoto, setAvisoFoto] = useState(null)
+  const [avisoFoto, setAvisoFoto] = useState(previo?.avisoFoto ?? null)
   const [faltaPerfil, setFaltaPerfil] = useState(false)
   // Ya usó los tokens de IA de su plan este mes: se muestra el aviso con el botón para ver los planes.
   const [sinCupo, setSinCupo] = useState(null)
@@ -61,8 +67,13 @@ export function useGenerarAnuncio() {
   // Retoques de la imagen elegida y su historial de versiones (v1 = original).
   const [instruccion, setInstruccion] = useState('')
   const [errorInstruccion, setErrorInstruccion] = useState(null)
-  const [historial, setHistorial] = useState(null)
+  const [historial, setHistorial] = useState(previo?.historial ?? null)
   const [retocando, setRetocando] = useState(false)
+
+  // Se guarda lo que hay en pantalla para encontrarlo igual al volver de otra ventana.
+  useEffect(() => {
+    guardarPantallaCrearAnuncio({ solicitud, opciones, anuncio, opcionElegida, historial, avisoFoto })
+  }, [solicitud, opciones, anuncio, opcionElegida, historial, avisoFoto])
 
   // Criterio 1 (HU 9): si todavía no hay perfil del negocio, se avisa desde que entra, no recién al generar.
   useEffect(() => {
@@ -147,6 +158,11 @@ export function useGenerarAnuncio() {
       // Criterio 2: si la IA falla (o se llegó al límite de retoques), se muestra un mensaje claro.
       // Va antes del 400 genérico porque OPCION_NO_ELEGIDA y LIMITE_RETOQUES también son 400.
       setAviso(error.message)
+    } else if (error.codigo === 'PEDIDO_NO_PERMITIDO') {
+      // Moderación: el pedido trae palabras o productos prohibidos (se avisa junto al campo).
+      setErrores({ oferta: error.message })
+    } else if (error.codigo === 'CUENTA_SUSPENDIDA_AUTOMATICAMENTE') {
+      setAviso(error.message)
     } else if (error.codigo === 'FOTO_INVALIDA') {
       setErrores({ foto: error.message })
     } else if (error.status === 400) {
@@ -187,11 +203,30 @@ export function useGenerarAnuncio() {
       setHistorial(null)
       setInstruccion('')
       setOpciones((actuales) => actuales.map((opcion) => ({ ...opcion, elegida: opcion.id === opcionId })))
+      // Si esta opción ya se había retocado antes, vuelven su imagen retocada, su diseño y sus versiones.
+      cargarVersiones(opcionId, respuesta.anuncio?.id)
     } catch (error) {
       mostrarError(error, 'No se pudo guardar la opción elegida.')
     } finally {
       setEligiendoId(null)
     }
+  }
+
+  async function cargarVersiones(opcionId, anuncioId) {
+    try {
+      const versiones = await versionesOpcion(opcionId)
+      if (!montado.current || !versiones?.versiones || versiones.versiones.length < 2) return
+      setHistorial(versiones)
+      setOpcionElegida((actual) => (actual?.id === opcionId ? { ...actual, imagen: versiones.imagenActual } : actual))
+      actualizarDiseno(anuncioId)
+    } catch {
+      // Sin versiones se ve la opción como vino: no es un error para el dueño.
+    }
+  }
+
+  // La imagen retocada también se ve en la tarjeta de su opción (así no parece que el retoque se perdió).
+  function ponerImagenEnOpcion(opcionId, imagen) {
+    setOpciones((actuales) => actuales.map((opcion) => (opcion.id === opcionId ? { ...opcion, imagen } : opcion)))
   }
 
   // HU 12: regenerar el texto del anuncio elegido con los mismos parámetros (la imagen se mantiene).
@@ -241,6 +276,7 @@ export function useGenerarAnuncio() {
       const respuesta = await retocarImagen(opcionElegida.id, texto)
       setHistorial(respuesta)
       setOpcionElegida((actual) => ({ ...actual, imagen: respuesta.imagenActual }))
+      ponerImagenEnOpcion(opcionElegida.id, respuesta.imagenActual)
       setInstruccion('')
       actualizarDiseno()
     } catch (error) {
@@ -252,10 +288,10 @@ export function useGenerarAnuncio() {
   }
 
   // Ajuste 14: después de retocar la foto, el diseño del anuncio se vuelve a armar con la foto nueva.
-  async function actualizarDiseno() {
-    if (!anuncio?.id) return
+  async function actualizarDiseno(anuncioId = anuncio?.id) {
+    if (!anuncioId) return
     try {
-      const diseno = await descargarImagenFinal(anuncio.id, 'CUADRADO').then(comoDataUrl)
+      const diseno = await descargarImagenFinal(anuncioId, 'CUADRADO').then(comoDataUrl)
       setOpcionElegida((actual) => (actual ? { ...actual, diseno } : actual))
     } catch {
       // Sin diseño nuevo se sigue viendo la foto: no es un error para el dueño.
@@ -272,6 +308,7 @@ export function useGenerarAnuncio() {
       const respuesta = await usarVersion(opcionElegida.id, numero)
       setHistorial(respuesta)
       setOpcionElegida((actual) => ({ ...actual, imagen: respuesta.imagenActual }))
+      ponerImagenEnOpcion(opcionElegida.id, respuesta.imagenActual)
       actualizarDiseno()
     } catch (error) {
       mostrarError(error, 'No se pudo cambiar de versión.')

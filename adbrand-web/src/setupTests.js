@@ -2,5 +2,12 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterEach } from 'vitest'
+import { olvidarKitEnCurso } from './features/brandkit/models/kitEnCurso'
+import { olvidarPantallaCrearAnuncio } from './features/contenido/models/pantallaCrearAnuncio'
 
-afterEach(() => cleanup())
+// Lo que las pantallas guardan al salir (para encontrarlo igual al volver) no pasa de una prueba a otra.
+afterEach(() => {
+  cleanup()
+  olvidarKitEnCurso()
+  olvidarPantallaCrearAnuncio()
+})

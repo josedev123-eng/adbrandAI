@@ -4,7 +4,6 @@ import { NOMBRES_TONO, REDES } from '../models/anunciosApi'
 import { MAXIMO_OFERTA, useGenerarAnuncio } from '../viewmodels/useGenerarAnuncio'
 import { useSegundosEsperando } from '../viewmodels/useSegundosEsperando'
 import { generacionActual } from '../models/generacionEnCurso'
-import ListoParaPublicar from './ListoParaPublicar'
 import './GenerarAnuncioView.css'
 
 function TarjetaOpcion({ opcion, eligiendoId, alElegir }) {
@@ -41,7 +40,7 @@ function TarjetaOpcion({ opcion, eligiendoId, alElegir }) {
   )
 }
 
-export default function GenerarAnuncioView({ irAPerfil, irAPlanes, irAMiCuenta }) {
+export default function GenerarAnuncioView({ irAPerfil, irAPlanes, irAMisAnuncios }) {
   const {
     solicitud,
     avisoFoto,
@@ -182,28 +181,6 @@ export default function GenerarAnuncioView({ irAPerfil, irAPlanes, irAMiCuenta }
             )}
           </div>
 
-          <fieldset className="redes">
-            <legend>Red social</legend>
-            <div className="redes-opciones">
-              {REDES.map((red) => (
-                <label key={red.valor} className={solicitud.redSocial === red.valor ? 'red red-activa' : 'red'}>
-                  <input
-                    type="radio"
-                    name="redSocial"
-                    value={red.valor}
-                    checked={solicitud.redSocial === red.valor}
-                    onChange={(e) => cambiarCampo('redSocial', e.target.value)}
-                  />
-                  {red.nombre}
-                </label>
-              ))}
-            </div>
-            {errores.redSocial ? (
-              <small className="campo-error">{errores.redSocial}</small>
-            ) : (
-              <small className="campo-ayuda">{REDES.find((red) => red.valor === solicitud.redSocial)?.detalle}</small>
-            )}
-          </fieldset>
 
           <button aria-busy={generando} className="boton-ia" type="submit" disabled={cargando || eligiendoId !== null || faltaPerfil}>
             {generando ? 'Creando 4 opciones' : '✦ Generar 4 opciones'}
@@ -305,7 +282,6 @@ export default function GenerarAnuncioView({ irAPerfil, irAPlanes, irAMiCuenta }
               </p>
               <div className="resultado-datos">
                 <span>Tono: {NOMBRES_TONO[anuncio.tono]}</span>
-                <span>{REDES.find((red) => red.valor === anuncio.redSocial)?.nombre}</span>
                 {anuncio.simulado && <span className="etiqueta-simulado">Respuesta simulada</span>}
               </div>
               <div className="resultado-acciones">
@@ -326,13 +302,17 @@ export default function GenerarAnuncioView({ irAPerfil, irAPlanes, irAMiCuenta }
                 </button>
               </div>
               {!enRevision && anuncio.id && (
-                <ListoParaPublicar
-                  key={anuncio.id}
-                  anuncioId={anuncio.id}
-                  redSocial={anuncio.redSocial}
-                  irAMiCuenta={irAMiCuenta}
-                  irAPlanes={irAPlanes}
-                />
+                <div className="resultado-siguiente">
+                  <p>
+                    Tu anuncio ya está guardado. En <strong>Mis anuncios</strong> lo adaptas a Instagram, Facebook o
+                    WhatsApp y lo publicas.
+                  </p>
+                  {irAMisAnuncios && (
+                    <button type="button" className="boton-secundario" onClick={irAMisAnuncios}>
+                      Ir a Mis anuncios →
+                    </button>
+                  )}
+                </div>
               )}
             </>
           )}

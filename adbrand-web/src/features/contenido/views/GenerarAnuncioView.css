@@ -94,3 +94,21 @@
 /* HU 67: enfoque y titular de cada opción. */
 .opcion-angulo { align-self: flex-start; margin: 0; padding: 2px 10px; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-size: .72rem; font-weight: 700; }
 .opcion-titular { margin: 0; font-weight: 800; font-size: 1rem; line-height: 1.25; }
+
+/* Después de elegir: se publica desde Mis anuncios (ahí se adapta a cada red). */
+.resultado-siguiente {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--color-fondo-suave, #f3f4ff);
+}
+
+.resultado-siguiente p {
+  margin: 0;
+  flex: 1 1 260px;
+}

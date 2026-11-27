@@ -17,9 +17,9 @@ export default function RegistroView({ irALogin, abrir, irAInicio, irAVerificar 
 
   return (
     <MarcoAuth>
-      {irAInicio && (
-        <button type="button" className="boton-enlace auth-volver" onClick={irAInicio}>
-          ← Volver al inicio
+      {(irALogin || irAInicio) && (
+        <button type="button" className="boton-enlace auth-volver" onClick={irALogin ?? irAInicio}>
+          {irALogin ? '← Volver a iniciar sesión' : '← Volver al inicio'}
         </button>
       )}
       <header className="pagina-cabecera">
