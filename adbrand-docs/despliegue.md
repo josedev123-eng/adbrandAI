@@ -6,46 +6,11 @@ Guía para publicar AdBrand.AI en un servidor Linux (por ejemplo, un VPS con **U
 
 ## Diagramas
 
-Antes de los pasos, los tres diagramas del sistema. Cada uno está en Mermaid (GitHub lo dibuja) y debajo va la misma imagen, guardada en [`diagramas/`](diagramas/).
+Antes de los pasos, los tres diagramas del sistema. Las imágenes están en [`diagramas/`](diagramas/).
 
 ### Arquitectura
 
 La web del usuario y la app móvil hablan solo con Spring Boot (`adbrand-core-api`); la web del administrador, solo con Django (`adbrand-admin-api`). Las dos APIs no se llaman entre sí: comparten la base PostgreSQL. En el servidor, Nginx recibe todo por HTTPS y lo reparte como se ve en la [sección 1](#1-qué-se-despliega).
-
-```mermaid
-flowchart LR
-    subgraph Usuario["Lado del usuario (PYME)"]
-        WEB["Web del usuario<br/>React + Vite (MVVM)"]
-        MOV["App móvil<br/>Kotlin + Jetpack Compose (MVVM)"]
-    end
-    subgraph Admin["Lado de administración"]
-        AWEB["Web del administrador<br/>React + Vite (MVVM)"]
-    end
-    subgraph Servidor["Servidor"]
-        SPRING["adbrand-core-api<br/>Spring Boot 4 · Java 17<br/>JWT · Flyway"]
-        DJANGO["adbrand-admin-api<br/>Django 5 + DRF"]
-        DB[("PostgreSQL 17<br/>base única 'adbrand'")]
-    end
-    subgraph Externos["Servicios externos"]
-        IA["IA de texto<br/>Gemini"]
-        IMG["IA de imágenes y video<br/>Cloudflare · OpenRouter (Veo)"]
-        FB["Firebase<br/>push y login móvil"]
-        MP["Mercado Pago<br/>tarjeta y Yape"]
-        MAIL["Gmail SMTP<br/>correos"]
-    end
-
-    WEB -- "HTTPS / JSON" --> SPRING
-    MOV -- "HTTPS / JSON" --> SPRING
-    AWEB -- "HTTPS / JSON" --> DJANGO
-    SPRING --> DB
-    DJANGO --> DB
-    SPRING --> IA
-    SPRING --> IMG
-    SPRING --> FB
-    SPRING --> MP
-    SPRING --> MAIL
-    DJANGO --> MAIL
-```
 
 ![Diagrama de arquitectura](diagramas/arquitectura.png)
 
@@ -53,167 +18,11 @@ flowchart LR
 
 Las tablas principales y sus relaciones. Spring crea la base con Flyway al arrancar (migraciones V1 a V91), como se explica en la [sección 3](#3-base-de-datos); Django solo la lee. Las tablas de apoyo y todas las migraciones están en [`modelo-datos/tablas.md`](modelo-datos/tablas.md).
 
-```mermaid
-erDiagram
-    usuario ||--o| perfil_negocio : "tiene"
-    usuario ||--o{ kit_marca : "crea"
-    kit_marca ||--o{ kit_marca_version : "versiones"
-    usuario ||--o{ generacion_anuncio : "pide"
-    generacion_anuncio ||--|{ opcion_anuncio : "4 opciones"
-    opcion_anuncio ||--o{ version_anuncio : "retoques"
-    opcion_anuncio |o--o| contenido : "al elegir"
-    usuario ||--o{ contenido : "anuncios"
-    contenido ||--o{ video_ia : "videos con IA"
-    contenido ||--o{ interaccion_anuncio : "clics y compartidos"
-    usuario ||--o{ campana : "campañas y eventos"
-    campana ||--o{ publicacion_programada : "agrupa"
-    contenido |o--o{ publicacion_programada : "se programa"
-    usuario ||--o| preferencia_anuncio_auto : "anuncios automáticos"
-    usuario ||--o{ producto_auto : "producto por fecha"
-    usuario ||--o{ anuncio_sugerido : "creados por la IA"
-    plan ||--o{ suscripcion : "se contrata"
-    usuario ||--o{ suscripcion : "tiene"
-    usuario ||--o{ pago : "paga"
-    usuario ||--o{ consumo_token : "gasta tokens"
-    usuario ||--o{ consumo_imagen : "gasta imágenes"
-    usuario ||--o{ aviso_usuario : "campanita"
-    usuario ||--o{ user_devices : "celulares (push)"
-    usuario ||--o| notification_preferences : "preferencias"
-    usuario ||--o{ infraccion_contenido : "infracciones"
-    rol ||--o{ usuario_admin : "permisos"
-    usuario_admin ||--o{ auditoria_admin : "acciones"
-    usuario_admin |o--o{ contenido : "modera"
-
-    usuario {
-        bigint id PK
-        varchar correo
-        varchar nombre_empresa
-        varchar estado
-        timestamptz suspendida_hasta
-    }
-    perfil_negocio {
-        bigint id PK
-        bigint usuario_id FK
-        varchar rubro
-        varchar publico_objetivo
-        varchar tono
-    }
-    kit_marca {
-        bigint id PK
-        bigint usuario_id FK
-        text logo_imagen
-        varchar paleta_colores
-        varchar eslogan
-        boolean activo
-    }
-    contenido {
-        bigint id PK
-        bigint usuario_id FK
-        varchar oferta
-        text texto
-        varchar estado
-        varchar red_social
-    }
-    opcion_anuncio {
-        bigint id PK
-        bigint generacion_id FK
-        int numero
-        text imagen_base64
-        boolean elegida
-    }
-    campana {
-        bigint id PK
-        bigint usuario_id FK
-        varchar nombre
-        date fecha_inicio
-        date fecha_fin
-        boolean anuncio_auto
-    }
-    publicacion_programada {
-        bigint id PK
-        bigint contenido_id FK
-        bigint campana_id FK
-        date fecha
-        time hora
-        varchar estado
-    }
-    plan {
-        bigint id PK
-        varchar nombre
-        numeric precio
-        int anuncios_mes
-        bigint limite_tokens
-    }
-    suscripcion {
-        bigint id PK
-        bigint usuario_id FK
-        varchar plan
-        date fecha_vencimiento
-    }
-    consumo_token {
-        bigint id PK
-        bigint usuario_id FK
-        varchar origen
-        int tokens_total
-    }
-    video_ia {
-        bigint id PK
-        bigint contenido_id FK
-        varchar estado
-        numeric costo
-    }
-    aviso_usuario {
-        bigint id PK
-        bigint usuario_id FK
-        varchar tipo
-        varchar titulo
-        boolean leido
-    }
-    usuario_admin {
-        bigint id PK
-        bigint rol_id FK
-        varchar correo
-    }
-```
-
 ![Diagrama MER](diagramas/mer.png)
 
 ### GANTT
 
 Cronograma de los cuatro sprints, desde la planificación del repositorio hasta la entrega final.
-
-```mermaid
-gantt
-    title AdBrand.AI — cronograma del proyecto (2026)
-    dateFormat YYYY-MM-DD
-    axisFormat %d %b
-
-    section Sprint 1
-    Planificación y estructura del repo        :done, s1a, 2026-09-30, 3d
-    Admins, roles y auditoría (HU 1-4)         :done, s1b, 2026-10-02, 6d
-    Panel financiero (HU 5-8)                  :done, s1c, 2026-10-03, 6d
-    Perfil, anuncios con IA y kit (HU 9-12)    :done, s1d, 2026-10-03, 8d
-    Filtro y moderación (HU 13-15)             :done, s1e, 2026-10-06, 6d
-
-    section Sprint 2
-    Historial, tokens y servidor (HU 16-20)    :done, s2a, 2026-10-13, 10d
-    Cuenta del usuario y sesión (HU 21-24)     :done, s2b, 2026-10-13, 10d
-    Pagos tarjeta y Yape (HU 25-28)            :done, s2c, 2026-10-16, 12d
-    Edición del kit y calendario (HU 32-33)    :done, s2d, 2026-10-20, 12d
-
-    section Sprint 3
-    Personalización del kit (HU 29-31)         :done, s3a, 2026-11-03, 7d
-    Campañas y programación (HU 34-36)         :done, s3b, 2026-11-03, 7d
-    Informes PDF y Word (HU 37-40)             :done, s3c, 2026-11-03, 7d
-    App móvil, login y sesión (HU 41-45)       :done, s3d, 2026-11-03, 7d
-
-    section Sprint 4
-    App móvil completa (HU 46-60)              :done, s4a, 2026-11-11, 12d
-    Opciones, retoques, afiche y video (HU 61-67) :done, s4b, 2026-11-14, 14d
-    Anuncios automáticos y notificaciones      :done, s4c, 2026-11-24, 6d
-    Pruebas, mejoras y guía de despliegue      :done, s4d, 2026-11-26, 5d
-    Informe, PPT y videos de demostración      :active, s4e, 2026-11-30, 4d
-```
 
 ![Diagrama de Gantt](diagramas/gantt.png)
 
