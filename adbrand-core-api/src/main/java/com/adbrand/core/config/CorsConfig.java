@@ -15,10 +15,13 @@ import org.springframework.web.filter.CorsFilter;
 @Configuration
 public class CorsConfig {
 
+    // Despliegue: las webs permitidas vienen de cors.origenes (CORS_ORIGENES), separadas por coma.
     @Bean
-    public FilterRegistrationBean<CorsFilter> filtroCors() {
+    public FilterRegistrationBean<CorsFilter> filtroCors(
+            @org.springframework.beans.factory.annotation.Value("${cors.origenes:http://localhost:5173}") String origenes) {
         CorsConfiguration reglas = new CorsConfiguration();
-        reglas.setAllowedOrigins(List.of("http://localhost:5173"));
+        reglas.setAllowedOrigins(java.util.Arrays.stream(origenes.split(",")).map(String::trim)
+                .filter(origen -> !origen.isEmpty()).toList());
         reglas.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         reglas.setAllowedHeaders(List.of("Content-Type", "Authorization"));
         reglas.setMaxAge(3600L);

@@ -24,12 +24,13 @@ load_dotenv(BASE_DIR / ".env")
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-^v#e%pbgb=&$nysnns36(qho74zdu39$$*j#x**ot_9p5a5znd'
+# Despliegue (ver adbrand-docs/despliegue.md): en el servidor DJANGO_SECRET_KEY, DJANGO_DEBUG=false y
+# DJANGO_ALLOWED_HOSTS vienen del .env. Los valores por defecto son solo para desarrollo local.
+SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'django-insecure-^v#e%pbgb=&$nysnns36(qho74zdu39$$*j#x**ot_9p5a5znd')
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv('DJANGO_DEBUG', 'true').lower() == 'true'
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [h.strip() for h in os.getenv('DJANGO_ALLOWED_HOSTS', '').split(',') if h.strip()]
 
 
 # Application definition
@@ -91,11 +92,11 @@ WSGI_APPLICATION = 'config.wsgi.application'
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
-        "NAME": "adbrand",
-        "USER": "postgres",
+        "NAME": os.getenv("DB_NAME", "adbrand"),
+        "USER": os.getenv("DB_USER", "postgres"),
         "PASSWORD": os.getenv("DB_PASSWORD"),
-        "HOST": "localhost",
-        "PORT": "5432",
+        "HOST": os.getenv("DB_HOST", "localhost"),
+        "PORT": os.getenv("DB_PORT", "5432"),
         "OPTIONS": {
             "options": "-c client_encoding=UTF8",
         },
@@ -138,12 +139,15 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = 'static/'
+# Despliegue: "python manage.py collectstatic" junta aquí los archivos del admin de Django para que los sirva Nginx.
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
-CORS_ALLOWED_ORIGINS = ["http://localhost:5174"]
+# Despliegue: la URL pública de la web de administración (separadas por coma si son varias).
+CORS_ALLOWED_ORIGINS = [o.strip() for o in os.getenv("CORS_ORIGENES", "http://localhost:5174").split(",") if o.strip()]
 # El header Authorization (token del login) ya viene permitido por defecto en django-cors-headers.
 TEST_RUNNER = "core.test_runner.PruebasConTablasFlyway"
 # HU 18: dirección de Spring Boot para revisar si el backend y la IA están activos.

@@ -28,3 +28,5 @@ fix_*.sql
 clean_insert_content.sql
 insert_test_data.sql
 /query
+# Despliegue: archivos estáticos de Django (python manage.py collectstatic)
+adbrand-admin-api/staticfiles/

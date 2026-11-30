@@ -88,6 +88,10 @@ Cada aplicación tiene su propio README con el detalle de sus carpetas.
 
 Para crear el primer administrador: `venv\Scripts\python manage.py crear_superadmin` dentro de `adbrand-admin-api`.
 
+## Despliegue en un servidor
+
+Cómo desplegar la aplicación en un servidor y los diagramas de arquitectura, MER y GANTT: [`adbrand-docs/despliegue.md`](adbrand-docs/despliegue.md).
+
 ## Pruebas
 
 | Parte | Comando |
@@ -106,6 +110,7 @@ Las pruebas de Spring que pasan por el inicio de sesión usan la base local; cad
 | Sprint 1 | HU 1 a 15: administradores, auditoría, panel financiero, perfil del negocio, anuncios con IA, kit de marca, filtro y moderación |
 | Sprint 2 | HU 16 a 28, 32 y 33: historial de moderación, tokens de IA, estado del servidor, cuenta del usuario PYME, pagos, edición del kit y calendario |
 | Sprint 3 | HU 29 a 31 y 34 a 45: personalización del kit, campañas, programación, informes en PDF y Word, y app móvil |
+| Sprint 4 | HU 46 a 68: app móvil completa (aprobar, compartir, métricas e interacciones), 4 opciones de anuncio con fotos, retoques, afiche con QR, videos, mes de contenido y anuncios automáticos, reglas de INDECOPI, kit activo, notificaciones y guía de despliegue |
 
 El detalle de cada historia, los endpoints y las migraciones está en la [guía de desarrollo](adbrand-docs/guia-desarrollo.md).
 
