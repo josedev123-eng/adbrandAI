@@ -1,0 +1,5 @@
+target/
+.env
+*.json
+!src/**/*.json
+.mvn/wrapper/maven-wrapper.jar

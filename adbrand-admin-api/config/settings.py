@@ -99,6 +99,8 @@ DATABASES = {
         "PORT": os.getenv("DB_PORT", "5432"),
         "OPTIONS": {
             "options": "-c client_encoding=UTF8",
+            # Neon (base en la nube) exige SSL: DB_SSLMODE=require. En local se deja "prefer".
+            "sslmode": os.getenv("DB_SSLMODE", "prefer"),
         },
     }
 }

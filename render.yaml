@@ -1,0 +1,103 @@
+# Render (render.com): los dos backends en el plan gratis.
+# En Render: New → Blueprint → elegir este repositorio. Pide las variables marcadas con "sync: false".
+# Las webs van en Vercel y la base de datos en Neon (ver adbrand-docs/despliegue.md).
+services:
+  - type: web
+    name: adbrand-core-api
+    runtime: docker
+    plan: free
+    rootDir: adbrand-core-api
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/planes
+    envVars:
+      - key: DB_URL            # jdbc:postgresql://<host directo de Neon>/neondb?sslmode=require
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: URL_PUBLICA       # https://adbrand-core-api.onrender.com
+        sync: false
+      - key: URL_WEB           # https://<web del usuario>.vercel.app
+        sync: false
+      - key: CORS_ORIGENES     # la misma URL de la web del usuario en Vercel
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: AI_MOCK
+        value: "false"
+      - key: AI_IMAGE_MOCK
+        value: "false"
+      - key: AI_BASE_URL
+        sync: false
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_MODEL
+        sync: false
+      - key: AI_CHAT_PATH
+        sync: false
+      - key: CF_ACCOUNT_ID
+        sync: false
+      - key: CF_API_TOKEN
+        sync: false
+      - key: AI_IMAGE_API_KEY
+        sync: false
+      - key: MP_ACCESS_TOKEN
+        sync: false
+      - key: MP_PUBLIC_KEY
+        sync: false
+      - key: MAIL_MOCK
+        sync: false
+      - key: MAIL_HOST
+        sync: false
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: FIREBASE_ENABLED
+        sync: false
+      - key: FIREBASE_PROJECT_ID
+        sync: false
+      - key: FIREBASE_CREDENTIALS  # /etc/secrets/firebase.json (subido como "Secret File" en Render)
+        sync: false
+
+  - type: web
+    name: adbrand-admin-api
+    runtime: python
+    plan: free
+    rootDir: adbrand-admin-api
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: DB_HOST           # host directo de Neon (sin "-pooler")
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_SSLMODE
+        value: require
+      - key: CORS_ORIGENES     # https://<web del admin>.vercel.app
+        sync: false
+      - key: CORE_API_URL      # https://adbrand-core-api.onrender.com
+        sync: false
+      - key: MAIL_HOST
+        sync: false
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: MAIL_FROM
+        sync: false
